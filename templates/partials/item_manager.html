@@ -5,64 +5,6 @@ catalogue as a workbook. It lives on the items page only — the dashboard shows
 the overview and the site-request queue, so the same table is not rendered twice.
 {% endcomment %}
 
-<section class="sap-card d-none" id="addItemSection">
-    <div class="sap-card__header">
-        <div class="sap-card__heading">
-            <h2 class="sap-card__title">
-                <svg class="sap-icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-                {% trans "Create warehouse item" %}
-            </h2>
-            <p class="sap-card__subtitle">{% trans "Add a new item code to the warehouse catalogue" %}</p>
-        </div>
-    </div>
-    <div class="sap-card__body" id="addItemSectionInner">
-        <div class="sap-form-grid">
-            <div class="sap-field">
-                <label class="sap-label" for="sku">{% trans "Item code" %}</label>
-                <input type="text" id="sku" class="sap-input" placeholder="{% trans 'e.g. NSCOM-1001' %}"
-                    autocomplete="off">
-            </div>
-            <div class="sap-field">
-                <label class="sap-label" for="description">{% trans "Description" %}</label>
-                <input type="text" id="description" class="sap-input" placeholder="{% trans 'Description' %}"
-                    autocomplete="off">
-            </div>
-            <div class="sap-field">
-                <label class="sap-label" for="retail_price">{% trans "Retail price" %}</label>
-                <input type="number" step="0.01" min="0.00" id="retail_price" class="sap-input"
-                    placeholder="0.00">
-            </div>
-            <div class="sap-field">
-                <label class="sap-label" for="quantity">{% trans "Quantity" %}</label>
-                <input type="number" min="0" id="quantity" class="sap-input" placeholder="0">
-            </div>
-            <div class="sap-field">
-                <label class="sap-label" for="unit">{% trans "Unit" %}</label>
-                <input type="text" id="unit" class="sap-input" list="unitOptions"
-                    placeholder="{% trans 'e.g. piece, metre, kg' %}" autocomplete="off">
-                <datalist id="unitOptions">
-                    <option value="قطعة"></option>
-                    <option value="متر"></option>
-                    <option value="كجم"></option>
-                    <option value="لفة"></option>
-                    <option value="كرتونة"></option>
-                    <option value="لتر"></option>
-                    <option value="عبوة"></option>
-                    <option value="PCS"></option>
-                    <option value="MTR"></option>
-                    <option value="KG"></option>
-                </datalist>
-            </div>
-        </div>
-        <div class="sap-form-actions">
-            <button id="addItem" class="sap-btn sap-btn--emphasized" type="button">
-                <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg>
-                {% trans "Add item" %}
-            </button>
-        </div>
-    </div>
-</section>
-
 <section class="sap-card warehouse-stock" id="warehouse">
     <div class="sap-card__header">
         <div class="sap-card__heading">
@@ -167,21 +109,6 @@ the overview and the site-request queue, so the same table is not rendered twice
                             <use href="#i-download"></use>
                         </svg>
                         {% trans "Download balances sheet" %}
-                    </button>
-                </div>
-            </div>
-            <div class="sap-field" id="importPanel">
-                <label class="sap-label" for="uploadStockData">
-                    {% trans "Import" %} <span class="sap-label__hint">{% trans "(.xlsx — the sheet is the source of truth)" %}</span>
-                </label>
-                <input type="file" id="uploadStockData" class="sap-input d-none" accept=".xlsx">
-                <div class="sap-form-actions">
-                    <button id="uploadStockDataButton" class="sap-btn sap-btn--ghost d-none"
-                        type="button">
-                        <svg class="sap-icon sap-icon--sm" aria-hidden="true">
-                            <use href="#i-upload"></use>
-                        </svg>
-                        {% trans "Upload stock data" %}
                     </button>
                 </div>
             </div>

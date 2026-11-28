@@ -1,41 +1,11 @@
 /*
- * The items page: add/update/delete/transfer, the Excel exchange and the
+ * The items page: update/delete/transfer, the Excel export and the
  * maintenance-mode switch. Loaded only by /stock/.
  */
 (() => {
     'use strict';
 
     const W = window.Warehouse;
-
-    // Add a new item using AJAX POST.
-    const addItem = () => {
-        const retailPrice = $('#retail_price').val();
-        if (!/^\d+(\.\d{1,2})?$/.test(retailPrice)) {
-            W.notify(W.tr('Retail price must be a valid number with up to 2 decimal places.'), 'warning');
-            return;
-        }
-        const data = {
-            sku: $('#sku').val(),
-            description: $('#description').val(),
-            retail_price: retailPrice,
-            quantity: $('#quantity').val(),
-            unit: $('#unit').val()
-        };
-        $.ajax({
-            url: '/api/items/',
-            type: 'POST',
-            contentType: 'application/json',
-            data: JSON.stringify(data),
-            success: () => {
-                W.fetchItems(1);
-                $('#sku, #description, #retail_price, #quantity, #unit').val('');
-                W.notify(W.tr('Item created successfully.'), 'success');
-            },
-            error: xhr => {
-                W.notify(W.errorDetail(xhr, W.tr('Could not create the item.')), 'error');
-            }
-        });
-    };
 
     // Update an item using AJAX PUT.
     const updateItem = (tableNum, sku, fieldName, value) => {
@@ -114,53 +84,6 @@
         window.location.href = '/api/export_balances/';
     };
 
-    // Handle stock data upload.
-    const uploadStockData = async () => {
-        const fileInput = document.getElementById('uploadStockData');
-        const file = fileInput.files[0];
-        if (!file) {
-            W.notify(W.tr('Please select a file to upload.'), 'warning');
-            return;
-        }
-
-        // Check for destructive upload config.
-        if (window.allowUploadDeletions) {
-            const confirmed = await W.confirmDialog({
-                title: 'Destructive upload',
-                message: W.tr('The system is configured to delete all warehouse and site data that is not included in this upload.') + ' ' + W.tr('This action cannot be undone. Continue?'),
-                confirmLabel: W.tr('Upload anyway'),
-                cancelLabel: 'Cancel',
-                destructive: true
-            });
-            if (!confirmed) {
-                return;
-            }
-        }
-
-        const formData = new FormData();
-        formData.append('file', file);
-
-        $.ajax({
-            url: '/api/import_data/',
-            type: 'POST',
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: (data) => {
-                let msg = W.tr('Stock data uploaded successfully.');
-                if (data && data.detail) msg = data.detail;
-                if (data && Array.isArray(data.skipped_skus) && data.skipped_skus.length) {
-                    msg += '\n\nThe following SKUs had invalid retail_price values and were skipped:\n' + data.skipped_skus.join(', ');
-                }
-                W.notify(msg, 'success');
-                W.fetchItems(1);
-            },
-            error: xhr => {
-                W.notify(W.errorDetail(xhr, W.tr('Failed to upload stock data.')), 'error');
-            }
-        });
-    };
-
     // Mark edited fields so unsaved changes are visible.
     const attachQntChangeColorUpdateListener = () => {
         W.tablesOnPage().forEach(tableNum => {
@@ -176,7 +99,6 @@
         W.setEditLockStatus(current_lock_status);
     };
 
-    W.addItem = addItem;
     W.updateItem = updateItem;
     W.deleteItem = deleteItem;
     W.transferItem = transferItem;
@@ -217,12 +139,10 @@
     });
 
     $(document).ready(() => {
-        $('#addItem').click(addItem);
         $('#updateModeToggle').change(updateModeChangeHandler);
         attachQntChangeColorUpdateListener();
         $('#refreshWarehouse').click(() => W.fetchItems(1));
         $('#downloadStockData').click(() => downloadStockData());
         $('#downloadBalances').click(() => downloadBalances());
-        $('#uploadStockDataButton').click(uploadStockData);
     });
 })();

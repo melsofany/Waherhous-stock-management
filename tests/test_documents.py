@@ -529,8 +529,12 @@ class TestUnitOfMeasure:
         assert response.status_code == 201, response.content
         assert StockDocumentLine.objects.get().unit == "BOX"
 
-    def test_the_stock_page_shows_the_unit(self, client, manager, make_item):
-        make_item(sku="SKU-1", unit="متر")
+    def test_the_stock_page_shows_the_unit(self, client, manager, make_item, shop_user):
+        # The unit is shown on the site stock table, so the page needs a site
+        # line to render. (It used to match the unit-picker's option list, which
+        # is no longer on this page.)
+        item = make_item(sku="SKU-1", unit="متر")
+        ShopItem.objects.create(shop_user=shop_user, item=item, quantity=4)
         client.force_login(manager)
         client.cookies["django_language"] = "ar"
 
