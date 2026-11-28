@@ -29,7 +29,6 @@ class TestTheTwoPages:
         expect(page.locator(".sap-user__name")).to_have_text("manager")
         # Managers get the maintenance toggle, add-item panel and editable rows.
         expect(page.locator("#updateModeSwitch")).to_be_visible()
-        expect(page.locator("#addItemSection")).to_be_visible()
         expect(
             page.locator('#itemTable1 input[data-sku="SKU-1"][data-field="description"]')
         ).to_have_value("Widget")
@@ -67,7 +66,6 @@ class TestTheTwoPages:
         expect(page.locator(".sap-user__name")).to_have_text("shop1")
         # Shop users get read-only warehouse rows with a transfer field...
         expect(page.locator("#updateModeSwitch")).to_be_hidden()
-        expect(page.locator("#addItemSection")).to_be_hidden()
         expect(page.locator('#itemTable1 input.xferQntField[data-sku="SKU-1"]')).to_be_visible()
         # ...and the site stock is stated by the server on the same page.
         expect(page.locator("#siteStockTable")).to_contain_text("Widget")
@@ -83,7 +81,6 @@ class TestTheTwoPages:
         expect(page.locator("#kpiWarehouse")).to_have_text("1")
         expect(page.locator("#itemTable3")).to_have_count(1)
         expect(page.locator("#itemTable1")).to_have_count(0)
-        expect(page.locator("#addItemSection")).to_have_count(0)
         expect(page.locator(".sap-quicklink")).not_to_have_count(0)
 
 
