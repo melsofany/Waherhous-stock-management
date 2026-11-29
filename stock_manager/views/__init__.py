@@ -30,7 +30,13 @@ from .issues import (
     release_site_requests,
 )
 from .items import ItemViewSet, ShopItemViewSet
-from .labels import item_barcode, item_card_settings, print_item_cards, print_labels
+from .labels import (
+    item_barcode,
+    item_card_settings,
+    manual_item_cards,
+    print_item_cards,
+    print_labels,
+)
 from .receipts import list_receipts, receipts_page, receive_from_supplier
 from .oracle import oracle_balance_page
 from .reconcile import (
@@ -87,6 +93,7 @@ __all__ = [
     "issues_report_page",
     "item_barcode",
     "item_card_settings",
+    "manual_item_cards",
     "list_receipts",
     "list_sites",
     "oracle_balance_page",

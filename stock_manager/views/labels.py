@@ -1,6 +1,7 @@
 """Item labels: the barcode image, the label picker and the printable item cards."""
 
 from collections import defaultdict
+from types import SimpleNamespace
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -182,6 +183,156 @@ def print_item_cards(request):
             "card_orientation": settings["orientation"],
         },
     )
+
+
+MANUAL_CARD_ROWS = 60
+
+
+@login_required
+def manual_item_cards(request):
+    """Cards for items that are not in the catalogue, typed in by the operator.
+
+    Used for other projects and stores: the card carries whatever the operator
+    types, and nothing is saved. No item is created, no stock balance is
+    touched and no audit event is written. The barcode is drawn from the typed
+    internal code, the same way the catalogue cards draw it.
+    """
+    if request.method != "POST":
+        return render(
+            request,
+            "pages/manual_item_cards.html",
+            {"form": _manual_form_defaults(), "errors": []},
+        )
+
+    data = request.POST
+    project_name = (data.get("project_name") or "").strip()[:120]
+    project_code = (data.get("project_code") or "").strip()[:20]
+    direction = data.get("card_direction") or "rtl"
+    orientation = data.get("card_orientation") or "portrait"
+    if direction not in {"rtl", "ltr"}:
+        direction = "rtl"
+    if orientation not in {"portrait", "landscape"}:
+        orientation = "portrait"
+
+    columns = {
+        name: data.getlist(name)
+        for name in (
+            "internal_code",
+            "oracle_codes",
+            "sub_inventory",
+            "unit",
+            "description",
+            "arabic_name",
+            "copies",
+        )
+    }
+    row_count = min(len(columns["description"]), MANUAL_CARD_ROWS)
+
+    cards, errors = [], []
+    for index in range(row_count):
+        def field(name, limit):
+            values = columns[name]
+            return (values[index] if index < len(values) else "").strip()[:limit]
+
+        internal_code = field("internal_code", 100)
+        description = field("description", 250)
+        if not (internal_code or description):
+            continue  # a blank row
+        try:
+            copies = min(max(int(field("copies", 3) or 1), 0), 60)
+        except ValueError:
+            copies = 1
+        if copies == 0:
+            continue
+
+        svg = ""
+        if internal_code:
+            try:
+                svg = render_barcode_svg(internal_code)
+            except BarcodeError as exc:
+                errors.append(f"{internal_code}: {exc}")
+                continue
+        oracle_codes = [
+            code.strip()[:100]
+            for code in field("oracle_codes", 1000).replace("\n", ",").split(",")
+            if code.strip()
+        ]
+        card = {
+            "item": SimpleNamespace(
+                sub_inventory=field("sub_inventory", 120),
+                unit=field("unit", 20),
+                description=description,
+                arabic_name=field("arabic_name", 250),
+            ),
+            "internal_code": internal_code,
+            "oracle_codes": oracle_codes,
+            "barcode_svg": svg,
+        }
+        cards.extend([card] * copies)
+
+    if not cards:
+        errors.append(_("Fill in at least one item card: an internal code or a description."))
+        return render(
+            request,
+            "pages/manual_item_cards.html",
+            {
+                "form": {
+                    "project_name": project_name,
+                    "project_code": project_code,
+                    "direction": direction,
+                    "orientation": orientation,
+                    "rows": _rows_from_post(columns, row_count),
+                },
+                "errors": errors,
+            },
+        )
+
+    return render(
+        request,
+        "item_cards.html",
+        {
+            "cards": cards,
+            "errors": errors,
+            "project": {"name": project_name, "code": project_code},
+            "card_direction": direction,
+            "card_orientation": orientation,
+        },
+    )
+
+
+def _manual_form_defaults():
+    settings = Admin.get_card_settings()
+    return {
+        "project_name": settings["name"],
+        "project_code": settings["code"],
+        "direction": settings["direction"],
+        "orientation": settings["orientation"],
+        "rows": [_blank_row()],
+    }
+
+
+def _blank_row():
+    return {
+        "internal_code": "",
+        "oracle_codes": "",
+        "sub_inventory": "",
+        "unit": "",
+        "description": "",
+        "arabic_name": "",
+        "copies": "1",
+    }
+
+
+def _rows_from_post(columns, row_count):
+    rows = []
+    for index in range(row_count):
+        row = _blank_row()
+        for name in row:
+            values = columns.get(name, [])
+            if index < len(values):
+                row[name] = values[index]
+        rows.append(row)
+    return rows or [_blank_row()]
 
 
 CARD_SETTINGS_URL = "/labels/card-settings/"

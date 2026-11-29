@@ -23,6 +23,28 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 LOCALE_DIR = BASE_DIR / "locale" / "ar" / "LC_MESSAGES"
 
 ARABIC = {
+    # --- column filters (static/js/table-filter.js, base_app.html) -------
+    "Filter column": "فلتر العمود",
+    "Search values": "بحث في القيم",
+    "Clear filter": "مسح الفلتر",
+    "OK": "موافق",
+    "(Blanks)": "(فارغ)",
+    "Clear all filters": "مسح كل الفلاتر",
+    "Rows shown": "الصفوف المعروضة",
+
+    # --- cards for other projects (views/labels.py, pages/manual_item_cards.html) ---
+    "Cards for other projects": "كروت لمشاريع أخرى",
+    "Type the card fields for items of another store or project. Nothing is saved: no item is created and no stock is recorded.": "اكتب بيانات الكروت لأصناف مخزن أو مشروع آخر. لا يتم حفظ أي شيء: لا يُنشأ صنف ولا يُسجَّل رصيد.",
+    "Card header": "بيانات الكارت",
+    "Cards": "الكروت",
+    "Item codes, comma separated": "أكواد الصنف، مفصولة بفاصلة",
+    "Item codes": "أكواد الصنف",
+    "Item description": "وصف الصنف",
+    "Arabic item name": "اسم الصنف بالعربي",
+    "Copies": "عدد النسخ",
+    "Open the cards": "فتح الكروت",
+    "The cards open on their own page, ready to print or save as PDF.": "الكروت تفتح في صفحة مستقلة، جاهزة للطباعة أو الحفظ كـ PDF.",
+    "Fill in at least one item card: an internal code or a description.": "املأ كارت صنف واحد على الأقل: كود داخلي أو وصف.",
     # --- one account, one phone ------------------------------------------
     "Phone bound to": "الهاتف المرتبط",
     "Any phone": "أي هاتف",

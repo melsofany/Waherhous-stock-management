@@ -89,6 +89,16 @@
         </main>
     </div>
 
+    <div id="tableFilterStrings" hidden
+        data-column="{% trans 'Filter column' %}"
+        data-search="{% trans 'Search values' %}"
+        data-select-all="{% trans 'Select all' %}"
+        data-clear="{% trans 'Clear filter' %}"
+        data-ok="{% trans 'OK' %}"
+        data-blanks="{% trans '(Blanks)' %}"
+        data-clear-all="{% trans 'Clear all filters' %}"
+        data-shown="{% trans 'Rows shown' %}"
+        data-none="{% trans 'No rows match the filters.' %}"></div>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script>
         (function () {
@@ -124,6 +134,7 @@
         })();
     </script>
     {% block scripts %}{% endblock %}
+    <script src="{% static 'js/table-filter.js' %}"></script>
 </body>
 
 </html>

@@ -19,6 +19,9 @@ msgstr "الصنف %(sku)s موجود بالفعل في صرفية؛ سجّل ر
 msgid "(.xlsx — the sheet is the source of truth)"
 msgstr "(‎.xlsx — الملف هو مصدر البيانات)"
 
+msgid "(Blanks)"
+msgstr "(فارغ)"
+
 msgid "A build published as a release on %(repo)s is the whole step: nothing has to be typed here. Use the form only to pin a build that is not there yet, or to keep the phones on an older one."
 msgstr "نشر النسخة كـrelease على %(repo)s هو الخطوة كلها: مفيش حاجة تتكتب هنا. استخدم الفورم بس لتثبيت نسخة لسه مش موجودة، أو لتخلي الموبايلات على نسخة أقدم."
 
@@ -211,6 +214,9 @@ msgstr "اعتمده"
 msgid "Arabic Item"
 msgstr "اسم الصنف بالعربي"
 
+msgid "Arabic item name"
+msgstr "اسم الصنف بالعربي"
+
 msgid "Area"
 msgstr "المجال"
 
@@ -292,6 +298,15 @@ msgstr "إلغاء الطلب"
 msgid "Card direction"
 msgstr "اتجاه الكارت"
 
+msgid "Card header"
+msgstr "بيانات الكارت"
+
+msgid "Cards"
+msgstr "الكروت"
+
+msgid "Cards for other projects"
+msgstr "كروت لمشاريع أخرى"
+
 msgid "Change my password"
 msgstr "تغيير كلمة المرور"
 
@@ -351,6 +366,12 @@ msgstr "اختر نوع الصرف."
 
 msgid "Clear"
 msgstr "مسح"
+
+msgid "Clear all filters"
+msgstr "مسح كل الفلاتر"
+
+msgid "Clear filter"
+msgstr "مسح الفلتر"
 
 msgid "Clear the filters"
 msgstr "مسح الفلاتر"
@@ -429,6 +450,9 @@ msgstr "تأكيد كلمة المرور الجديدة"
 
 msgid "Construction sites"
 msgstr "مواقع الإنشاءات"
+
+msgid "Copies"
+msgstr "عدد النسخ"
 
 msgid "Copies per item"
 msgstr "عدد النسخ لكل صنف"
@@ -736,11 +760,17 @@ msgstr "تعذّر رفع بيانات المخزون."
 msgid "File size (bytes)"
 msgstr "حجم الملف (بايت)"
 
+msgid "Fill in at least one item card: an internal code or a description."
+msgstr "املأ كارت صنف واحد على الأقل: كود داخلي أو وصف."
+
 msgid "Fill in the required fields."
 msgstr "أكمل الحقول المطلوبة."
 
 msgid "Filter"
 msgstr "تصفية"
+
+msgid "Filter column"
+msgstr "فلتر العمود"
 
 msgid "First name"
 msgstr "الاسم الأول"
@@ -967,6 +997,12 @@ msgstr "تعديل صنف"
 msgid "Item code"
 msgstr "كود الصنف"
 
+msgid "Item codes"
+msgstr "أكواد الصنف"
+
+msgid "Item codes, comma separated"
+msgstr "أكواد الصنف، مفصولة بفاصلة"
+
 msgid "Item created"
 msgstr "إضافة صنف"
 
@@ -978,6 +1014,9 @@ msgstr "حذف صنف"
 
 msgid "Item deleted."
 msgstr "تم حذف الصنف."
+
+msgid "Item description"
+msgstr "وصف الصنف"
 
 msgid "Item not found."
 msgstr "الصنف غير موجود."
@@ -1297,6 +1336,9 @@ msgstr "الرقم %(number)s مسجّل بالفعل كإذن على المست
 msgid "Number %(number)s is already recorded as an issue voucher."
 msgstr "الرقم %(number)s مسجّل بالفعل كإذن صرف."
 
+msgid "OK"
+msgstr "موافق"
+
 msgid "One code of ours over every Oracle code that names the same item."
 msgstr "كود خاص بنا يجمع كل أكواد أوراكل التي تسمّي الصنف نفسه."
 
@@ -1365,6 +1407,9 @@ msgstr "فتح"
 
 msgid "Open full size"
 msgstr "فتح بالحجم الكامل"
+
+msgid "Open the cards"
+msgstr "فتح الكروت"
 
 msgid "Open the download link on the phone and install the file (allow installing apps from this source if the phone asks)."
 msgstr "افتح رابط التنزيل على الهاتف ونصّب الملف (واسمح بتثبيت التطبيقات من هذا المصدر إذا طلب الهاتف)."
@@ -1786,6 +1831,9 @@ msgstr "الصف %(row)s: %(field)s ليس رقمًا: %(value)s."
 msgid "Row %(row)s: the Oracle code is longer than %(max)s characters."
 msgstr "الصف %(row)s: كود الأوراكل أطول من %(max)s حرفًا."
 
+msgid "Rows shown"
+msgstr "الصفوف المعروضة"
+
 msgid "Save"
 msgstr "حفظ"
 
@@ -1830,6 +1878,9 @@ msgstr "ابحث في مخزون الموقع بالكود أو الوصف..."
 
 msgid "Search sites by item code or site..."
 msgstr "ابحث بكود الصنف أو الموقع..."
+
+msgid "Search values"
+msgstr "بحث في القيم"
 
 msgid "Sections"
 msgstr "الأقسام"
@@ -2176,6 +2227,9 @@ msgstr "الإصدار الذي يُنصَّب على الهاتف، وكيف ي
 msgid "The build was published."
 msgstr "تم نشر الإصدار."
 
+msgid "The cards open on their own page, ready to print or save as PDF."
+msgstr "الكروت تفتح في صفحة مستقلة، جاهزة للطباعة أو الحفظ كـ PDF."
+
 msgid "The checksum must be 64 hexadecimal characters."
 msgstr "البصمة يجب أن تكون 64 حرفًا سادس عشريًا."
 
@@ -2460,6 +2514,9 @@ msgstr "النقل متاح"
 
 msgid "Type"
 msgstr "النوع"
+
+msgid "Type the card fields for items of another store or project. Nothing is saved: no item is created and no stock is recorded."
+msgstr "اكتب بيانات الكروت لأصناف مخزن أو مشروع آخر. لا يتم حفظ أي شيء: لا يُنشأ صنف ولا يُسجَّل رصيد."
 
 msgid "Type the internal code you want to move to."
 msgstr "اكتب الكود الداخلي الذي تريد النقل إليه."

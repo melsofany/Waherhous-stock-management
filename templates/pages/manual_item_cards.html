@@ -1,0 +1,103 @@
+{% extends "base_app.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Cards for other projects" %}{% endblock %}
+{% block crumb %}{% trans "Barcode printing" %}{% endblock %}
+{% block heading %}{% trans "Cards for other projects" %}{% endblock %}
+{% block subheading %}
+{% trans "Type the card fields for items of another store or project. Nothing is saved: no item is created and no stock is recorded." %}
+{% endblock %}
+
+{% block content %}
+{% for error in errors %}
+<div class="sap-msgstrip sap-msgstrip--error" role="alert">
+    <span class="sap-msgstrip__title">{{ error }}</span>
+</div>
+{% endfor %}
+
+<form method="post" action="{% url 'manual_item_cards' %}" class="sap-card" id="manualCardsForm">
+    {% csrf_token %}
+    <div class="sap-card__header">
+        <h2 class="sap-card__title">{% trans "Card header" %}</h2>
+    </div>
+    <div class="sap-card__body">
+        <div class="sap-form-grid">
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Project name" %}</span>
+                <input class="sap-input" type="text" name="project_name" maxlength="120" value="{{ form.project_name }}">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Project code" %}</span>
+                <input class="sap-input" type="text" name="project_code" maxlength="20" value="{{ form.project_code }}" dir="ltr">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Card direction" %}</span>
+                <select class="sap-input" name="card_direction">
+                    <option value="rtl" {% if form.direction == "rtl" %}selected{% endif %}>{% trans "Right to left" %}</option>
+                    <option value="ltr" {% if form.direction == "ltr" %}selected{% endif %}>{% trans "Left to right" %}</option>
+                </select>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Paper orientation" %}</span>
+                <select class="sap-input" name="card_orientation">
+                    <option value="portrait" {% if form.orientation == "portrait" %}selected{% endif %}>{% trans "Portrait" %}</option>
+                    <option value="landscape" {% if form.orientation == "landscape" %}selected{% endif %}>{% trans "Landscape" %}</option>
+                </select>
+            </label>
+        </div>
+    </div>
+
+    <div class="sap-card__header">
+        <h2 class="sap-card__title">{% trans "Cards" %}</h2>
+    </div>
+    <div class="sap-card__body">
+        <div class="sap-lines" id="cardRows">
+            {% for row in form.rows %}
+            <div class="sap-line sap-line--card">
+                <input class="sap-input" type="text" name="internal_code" value="{{ row.internal_code }}" placeholder="{% trans 'Internal code' %}" aria-label="{% trans 'Internal code' %}" dir="ltr">
+                <input class="sap-input" type="text" name="oracle_codes" value="{{ row.oracle_codes }}" placeholder="{% trans 'Item codes, comma separated' %}" aria-label="{% trans 'Item codes' %}" dir="ltr">
+                <input class="sap-input" type="text" name="sub_inventory" value="{{ row.sub_inventory }}" placeholder="{% trans 'Sub Inventory' %}" aria-label="{% trans 'Sub Inventory' %}">
+                <input class="sap-input sap-input--unit" type="text" name="unit" value="{{ row.unit }}" placeholder="{% trans 'Unit' %}" aria-label="{% trans 'Unit' %}">
+                <input class="sap-input" type="text" name="description" value="{{ row.description }}" placeholder="{% trans 'Item description' %}" aria-label="{% trans 'Item description' %}">
+                <input class="sap-input" type="text" name="arabic_name" value="{{ row.arabic_name }}" placeholder="{% trans 'Arabic item name' %}" aria-label="{% trans 'Arabic item name' %}" dir="rtl">
+                <input class="sap-input sap-input--qty" type="number" name="copies" value="{{ row.copies }}" min="1" max="60" aria-label="{% trans 'Copies' %}" placeholder="{% trans 'Copies' %}">
+                <button type="button" class="sap-btn sap-btn--icon sap-btn--ghost remove-line" aria-label="{% trans 'Remove line' %}" title="{% trans 'Remove line' %}">
+                    <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-x-circle"></use></svg>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="sap-form-actions">
+            <button type="button" class="sap-btn sap-btn--ghost" id="addCardRow">
+                <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg>
+                {% trans "Add line" %}
+            </button>
+            <button type="submit" class="sap-btn sap-btn--emphasized">
+                <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
+                {% trans "Open the cards" %}
+            </button>
+        </div>
+        <p class="sap-muted">{% trans "The cards open on their own page, ready to print or save as PDF." %}</p>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var rows = document.getElementById("cardRows");
+        document.getElementById("addCardRow").addEventListener("click", function () {
+            var row = rows.lastElementChild.cloneNode(true);
+            row.querySelectorAll("input").forEach(function (input) {
+                input.value = input.name === "copies" ? "1" : "";
+            });
+            rows.appendChild(row);
+        });
+        rows.addEventListener("click", function (event) {
+            var button = event.target.closest(".remove-line");
+            if (!button || rows.children.length === 1) { return; }
+            button.closest(".sap-line").remove();
+        });
+    })();
+</script>
+{% endblock %}

@@ -2373,3 +2373,118 @@ body.sap-login {
     background: #fff4d6;
     color: #8a5a00;
 }
+
+/* ==========================================================================
+   Excel-style column filters (static/js/table-filter.js)
+   ========================================================================== */
+
+.sap-tfilter-btn {
+    margin-inline-start: 0.25rem;
+    padding: 0 0.35rem;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--sap-text-secondary);
+    font: inherit;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.sap-tfilter-btn:hover {
+    background: var(--sap-surface-hover);
+    border-color: var(--sap-border);
+}
+
+.sap-tfilter-btn--active {
+    color: var(--sap-brand);
+    border-color: var(--sap-brand);
+    background: var(--sap-brand-light);
+}
+
+.sap-tfilter-hidden {
+    display: none !important;
+}
+
+.sap-tfilter-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-block-end: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--sap-text-secondary);
+}
+
+.sap-tfilter-status[hidden],
+.sap-tfilter-status__none[hidden],
+.sap-tfilter-pop[hidden],
+.sap-tfilter-pop__item[hidden] {
+    display: none;
+}
+
+.sap-tfilter-status__none {
+    color: var(--sap-critical);
+}
+
+.sap-tfilter-pop {
+    position: fixed;
+    z-index: 1000;
+    width: 16rem;
+    max-width: calc(100vw - 1rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: var(--sap-surface);
+    border: 1px solid var(--sap-border);
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    text-align: start;
+}
+
+.sap-tfilter-pop__tools,
+.sap-tfilter-pop__foot {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+}
+
+.sap-tfilter-pop__list {
+    max-height: 14rem;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.sap-tfilter-pop__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.sap-tfilter-pop__item > span:first-of-type {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.sap-tfilter-pop__count {
+    color: var(--sap-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Manual item cards: eight fields on one row, a remove button at the end.
+   Below 860px the shared two-column stack from the media query takes over. */
+.sap-line--card {
+    grid-template-columns:
+        minmax(6rem, 1fr) minmax(8rem, 1.3fr) minmax(6rem, 1fr) minmax(4.5rem, 0.7fr)
+        minmax(8rem, 1.3fr) minmax(7rem, 1.1fr) minmax(4.5rem, 0.6fr) 2.25rem;
+}
+
+@media (max-width: 860px) {
+    .sap-line--card {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
