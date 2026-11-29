@@ -17,6 +17,7 @@
             </label>
             <button class="sap-btn sap-btn--emphasized" type="submit" id="printLabelsBtn">{% trans "Print" %}</button>
             <button class="sap-btn" type="submit" id="printCardsBtn" formaction="{% url 'print_item_cards' %}">{% trans "Print item cards" %}</button>
+            <a class="sap-btn sap-btn--ghost" href="{% url 'manual_item_cards' %}">{% trans "Cards for other projects" %}</a>
             {% if is_manager %}
             <a class="sap-btn sap-btn--ghost" href="/labels/card-settings/">{% trans "Item card settings" %}</a>
             {% endif %}

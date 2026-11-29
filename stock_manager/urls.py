@@ -20,6 +20,7 @@ from .views import (
     list_sites,
     item_barcode,
     item_card_settings,
+    manual_item_cards,
     print_item_cards,
     print_labels,
     issue_to_site,
@@ -119,6 +120,7 @@ urlpatterns = [
     path("labels/cards/", print_item_cards, name="print_item_cards"),
     # The project header, card direction and each item's SUB / Arabic name.
     path("labels/card-settings/", item_card_settings, name="item_card_settings"),
+    path("labels/manual-cards/", manual_item_cards, name="manual_item_cards"),
     # Our own code over several Oracle codes: read it, merge, and move.
     path("items/groups/", item_groups_page, name="item_groups_page"),
     path("users/", users_page, name="users_page"),
