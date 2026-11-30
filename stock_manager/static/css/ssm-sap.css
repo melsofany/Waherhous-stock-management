@@ -2488,3 +2488,22 @@ body.sap-login {
     }
 }
 
+
+/* Item record: a key/value summary and muted rows for lines not yet in the stock. */
+.sap-kv {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px 24px;
+    margin: 0;
+}
+.sap-kv dt {
+    font-size: 0.8125rem;
+    opacity: 0.7;
+}
+.sap-kv dd {
+    margin: 0;
+    font-weight: 600;
+}
+.sap-row--muted td {
+    opacity: 0.6;
+}
