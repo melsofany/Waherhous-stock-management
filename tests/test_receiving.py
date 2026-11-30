@@ -43,7 +43,9 @@ class TestReceiving:
     ):
         response = receive(
             manager_client,
-            lines=[{"sku": "NEW-1", "quantity": 4, "description": "New part"}],
+            lines=[
+                {"sku": "NEW-1", "quantity": 4, "description": "New part", "arabic_name": "قطعة جديدة"}
+            ],
         )
 
         assert response.status_code == 201

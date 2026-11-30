@@ -24,6 +24,7 @@ from decimal import Decimal
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from .audit import record
 from .models import AuditEvent, Item, ItemGroup, ShopItem, StockDocument, StockDocumentLine
@@ -78,6 +79,26 @@ def direction_of(doc_type: str) -> str:
         return TYPE_DIRECTION[doc_type]
     except KeyError:
         raise DocumentError(f"Unknown document type: {doc_type}")
+
+
+def _arabic_names(raw_lines) -> dict[str, str]:
+    """The Arabic name typed on each line, keyed by the SKU as typed."""
+    names = {}
+    for raw in raw_lines or []:
+        if isinstance(raw, dict):
+            sku = str(raw.get("sku") or "").strip()
+            name = str(raw.get("arabic_name") or "").strip()[:250]
+            if sku and name and sku not in names:
+                names[sku] = name
+    return names
+
+
+def _require_new_item_names(sku: str, english: str, arabic: str) -> None:
+    """A new item needs its English and Arabic names, both, when it is added."""
+    if not (english or "").strip() or not (arabic or "").strip():
+        raise DocumentError(
+            _("Enter the English and the Arabic name of the new item %(sku)s.") % {"sku": sku}
+        )
 
 
 def parse_lines(raw_lines) -> list[tuple[str, int, str, str]]:
@@ -254,6 +275,11 @@ def create_document(
         raise DocumentError("Enter the supplier or project name.")
 
     parsed = parse_lines(lines)
+    arabic_names = _arabic_names(lines)
+    if direction == IN:
+        for sku, _quantity, description, _unit in parsed:
+            if _item_for_line(sku) is None:
+                _require_new_item_names(sku, description, arabic_names.get(sku, ""))
     if pending is None:
         pending = source != StockDocument.WEB
 
@@ -325,6 +351,7 @@ def create_document(
                 # The line states its own unit; an unstated one comes from the
                 # catalogue at the moment of booking (a snapshot, not a join).
                 unit=unit or (item.unit if item else ""),
+                arabic_name=arabic_names.get(sku, "") if item is None else "",
             )
         if not pending:
             _apply(document, approved_by=created_by)
@@ -439,6 +466,7 @@ def _apply(document: StockDocument, approved_by=None, note: str = "") -> None:
                 pk=line.sku,
                 defaults={
                     "description": line.description or line.sku,
+                    "arabic_name": line.arabic_name,
                     "retail_price": Decimal("0.00"),
                     "quantity": 0,
                 },

@@ -41,12 +41,14 @@ def _form_lines(request):
     quantities = request.POST.getlist("quantity")
     descriptions = request.POST.getlist("description")
     units = request.POST.getlist("unit")
+    arabic_names = request.POST.getlist("arabic_name")
     return [
         {
             "sku": sku,
             "quantity": quantity,
             "description": descriptions[index] if index < len(descriptions) else "",
             "unit": units[index] if index < len(units) else "",
+            "arabic_name": arabic_names[index] if index < len(arabic_names) else "",
         }
         for index, (sku, quantity) in enumerate(zip(skus, quantities))
         if str(sku).strip()

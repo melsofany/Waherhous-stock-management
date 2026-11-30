@@ -23,6 +23,7 @@ class TestReceivingFlow:
         page.fill("#documentForm input[name=reference]", "PO-2026-000777")
         page.fill('#documentLines input[name=sku]', "NSCOM-2001")
         page.fill('#documentLines input[name=description]', "Steel conduit 25mm")
+        page.fill('#documentLines input[name=arabic_name]', "ماسورة حديد 25مم")
         page.fill('#documentLines input[name=quantity]', "15")
         page.click("#documentForm button[type=submit]")
 

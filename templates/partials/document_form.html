@@ -78,8 +78,11 @@
                 <input class="sap-input" type="text" name="sku" placeholder="{% trans 'Item code' %}"
                     aria-label="{% trans 'Item code' %}">
                 <input class="sap-input" type="text" name="description"
-                    placeholder="{% trans 'Description (for a new item)' %}"
-                    aria-label="{% trans 'Description' %}">
+                    placeholder="{% trans 'English name (for a new item)' %}"
+                    aria-label="{% trans 'English name' %}">
+                <input class="sap-input" type="text" name="arabic_name" dir="rtl"
+                    placeholder="{% trans 'Arabic name (for a new item)' %}"
+                    aria-label="{% trans 'Arabic name' %}">
                 <input class="sap-input sap-input--unit" type="text" name="unit" list="unitOptions"
                     placeholder="{% trans 'Unit' %}" aria-label="{% trans 'Unit' %}" autocomplete="off">
                 <input class="sap-input sap-input--qty" type="number" name="quantity" min="1" step="1"
