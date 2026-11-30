@@ -453,6 +453,22 @@ retyped for every print.
   the direction/orientation, the page fields, the manager check and the picker
   link.
 
+## Printing copies: one ceiling, 400
+
+The operator prints item cards in hundreds, and the form refused more than 60.
+
+- **`MAX_COPIES = 400` in `stock_manager/views/labels.py` is the ceiling** for
+  the label sheet, the item-card sheet and the cards typed in for other
+  projects. Each of those three endpoints clamps `copies` to it, so a crafted
+  URL cannot render an unbounded sheet.
+- **The forms read the ceiling from context** (`max_copies`, supplied by
+  `labels_page` and `manual_item_cards`), so the input's `max` and the server's
+  clamp cannot disagree. `MANUAL_CARD_ROWS = 60` is unrelated: it is how many
+  typed rows the manual form shows, not how many copies a row prints.
+- `tests/test_item_cards.py::TestCopyLimit` pins 400 and the clamp above it (500 → 400), and
+  reads the rendered `max="400"` back; `tests/test_manual_item_cards.py` clamps
+  against the constant rather than a literal.
+
 ## The phone app (android/) — number or user name, and updates that arrive
 
 The warehouse is operated from phones, so the app is not a nice-to-have: it is

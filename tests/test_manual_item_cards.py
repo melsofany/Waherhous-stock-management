@@ -3,6 +3,7 @@
 from django.urls import reverse
 
 from stock_manager.models import AuditEvent, Item, ShopItem
+from stock_manager.views.labels import MAX_COPIES
 
 URL = "/labels/manual-cards/"
 
@@ -111,7 +112,7 @@ class TestManualCards:
     def test_copies_are_clamped_to_the_sheet_limit(self, client, manager, app_config):
         client.force_login(manager)
         response = client.post(URL, _fields(copies=["500"], internal_code=[""]))
-        assert response.content.decode().count('<section class="card">') == 60
+        assert response.content.decode().count('<section class="card">') == MAX_COPIES
 
     def test_the_picker_links_to_the_form(self, client, manager, app_config):
         client.force_login(manager)

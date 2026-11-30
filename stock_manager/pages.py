@@ -731,7 +731,7 @@ def labels_page(request):
     warehouse panel links to); without skus it is the picker, because an empty
     sheet answers nothing.
     """
-    from .views import print_labels
+    from .views import MAX_COPIES, print_labels
 
     if (request.GET.get("skus") or "").strip():
         return print_labels(request)
@@ -751,6 +751,7 @@ def labels_page(request):
             "items": items.order_by("sku")[:300],
             "query": query,
             "print_url": "/labels/",
+            "max_copies": MAX_COPIES,
         },
     )
 

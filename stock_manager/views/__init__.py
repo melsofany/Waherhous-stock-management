@@ -32,6 +32,7 @@ from .issues import (
 )
 from .items import ItemViewSet, ShopItemViewSet
 from .labels import (
+    MAX_COPIES,
     item_barcode,
     item_card_settings,
     manual_item_cards,
@@ -95,6 +96,7 @@ __all__ = [
     "item_barcode",
     "item_card_settings",
     "manual_item_cards",
+    "MAX_COPIES",
     "list_receipts",
     "list_sites",
     "oracle_balance_page",
