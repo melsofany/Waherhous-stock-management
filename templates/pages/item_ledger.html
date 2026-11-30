@@ -1,0 +1,127 @@
+{% extends "base_app.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Item record" %}{% endblock %}
+{% block crumb %}<a href="/stock/">{% trans "Items" %}</a>{% endblock %}
+{% block heading %}{% trans "Item record" %}{% endblock %}
+{% block subheading %}
+{% trans "Every addition, issue and spending line of one item, with the numbers of its papers." %}
+{% endblock %}
+
+{% block content %}
+<form method="get" action="/stock/ledger/" class="sap-card" role="search">
+    <div class="sap-card__body">
+        <label class="sap-field">
+            <span class="sap-label">{% trans "Item code, internal code or name" %}</span>
+            <input class="sap-input" type="search" name="q" value="{{ query }}" dir="auto" autofocus>
+        </label>
+        <button class="sap-btn sap-btn--emphasized" type="submit">{% trans "Show" %}</button>
+    </div>
+</form>
+
+{% if query and not item %}
+<section class="sap-card">
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table" id="ledgerMatches">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Item code" %}</th>
+                        <th scope="col">{% trans "Internal code" %}</th>
+                        <th scope="col">{% trans "Description" %}</th>
+                        <th scope="col">{% trans "Arabic name" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for match in matches %}
+                    <tr>
+                        <td><a href="/stock/ledger/?q={{ match.sku|urlencode }}" dir="ltr">{{ match.sku }}</a></td>
+                        <td dir="ltr">{{ match.internal_code|default:"—" }}</td>
+                        <td>{{ match.description }}</td>
+                        <td dir="rtl">{{ match.arabic_name|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="sap-empty">
+                            <span class="sap-empty__title">{% trans "No item matches that." %}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if item %}
+<section class="sap-card">
+    <div class="sap-card__body">
+        <dl class="sap-kv" id="ledgerHead">
+            <div><dt>{% trans "Item code" %}</dt><dd dir="ltr">{{ item.sku }}</dd></div>
+            <div><dt>{% trans "Internal code" %}</dt><dd dir="ltr">{{ item.internal_code|default:"—" }}</dd></div>
+            <div><dt>{% trans "Description" %}</dt><dd>{{ item.description }}</dd></div>
+            <div><dt>{% trans "Arabic name" %}</dt><dd dir="rtl">{{ item.arabic_name|default:"—" }}</dd></div>
+            <div><dt>{% trans "Stock unit" %}</dt><dd>{{ item.unit|default:"—" }}</dd></div>
+            <div><dt>{% trans "Balance in the warehouse" %}</dt><dd class="number" dir="ltr">{{ item.quantity }}</dd></div>
+            <div><dt>{% trans "Total in (applied)" %}</dt><dd class="number" dir="ltr">{{ in_total }}</dd></div>
+            <div><dt>{% trans "Total out (applied)" %}</dt><dd class="number" dir="ltr">{{ out_total }}</dd></div>
+        </dl>
+        {% if unconverted %}
+        <p class="sap-msgstrip sap-msgstrip--warning">
+            {% trans "Some lines are in a unit this item does not define now, so they are not in the totals." %}
+        </p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="sap-card">
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table sap-table--dense" id="ledgerRows">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Date" %}</th>
+                        <th scope="col">{% trans "Document no." %}</th>
+                        <th scope="col">{% trans "Kind" %}</th>
+                        <th scope="col">{% trans "In / Out" %}</th>
+                        <th scope="col">{% trans "Quantity" %}</th>
+                        <th scope="col">{% trans "Unit" %}</th>
+                        <th scope="col">{% trans "In stock unit" %}</th>
+                        <th scope="col">{% trans "Company permit" %}</th>
+                        <th scope="col">{% trans "Issue voucher" %}</th>
+                        <th scope="col">{% trans "Spending sheet" %}</th>
+                        <th scope="col">{% trans "Party" %}</th>
+                        <th scope="col">{% trans "Status" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in movements %}
+                    <tr{% if not m.applied %} class="sap-row--muted"{% endif %}>
+                        <td dir="ltr">{{ m.day|date:"Y-m-d"|default:"—" }}</td>
+                        <td dir="ltr">{{ m.number }}</td>
+                        <td>{{ m.kind }}</td>
+                        <td>{% if m.direction == "in" %}{% trans "In" %}{% elif m.direction == "out" %}{% trans "Out" %}{% else %}—{% endif %}</td>
+                        <td class="number" dir="ltr">{{ m.quantity }}</td>
+                        <td>{{ m.unit|default:"—" }}</td>
+                        <td class="number" dir="ltr">{% if m.stock_quantity is None %}—{% else %}{{ m.stock_quantity }}{% endif %}</td>
+                        <td dir="ltr">{{ m.permit_no|default:"—" }}</td>
+                        <td dir="ltr">{{ m.voucher_no|default:"—" }}</td>
+                        <td dir="ltr">{{ m.sheet_no|default:"—" }}</td>
+                        <td>{{ m.party|default:"—" }}</td>
+                        <td>{{ m.status|default:"—" }}{% if not m.applied %} <span class="sap-pill sap-pill--info">{% trans "Not in the stock" %}</span>{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="12" class="sap-empty">
+                            <span class="sap-empty__title">{% trans "No movement has been recorded for this item yet." %}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

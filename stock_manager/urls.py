@@ -25,6 +25,7 @@ from .views import (
     print_labels,
     issue_to_site,
     stock_page,
+    item_ledger_page,
     receipts_page,
     issues_page,
     decide_document,
@@ -153,6 +154,7 @@ urlpatterns = [
     # One page per job: the warehouse, additions, issues, spending sheets and
     # the issues report.
     path("stock/", stock_page, name="stock_page"),
+    path("stock/ledger/", item_ledger_page, name="item_ledger"),
     # The daily Oracle export, matched to the warehouse by Oracle code.
     path("oracle/", oracle_balance_page, name="oracle_balance_page"),
     path("receipts/", receipts_page, name="receipts_page"),

@@ -265,6 +265,9 @@ msgstr "الرجوع إلى الصرفية"
 msgid "Balance date"
 msgstr "تاريخ الرصيد"
 
+msgid "Balance in the warehouse"
+msgstr "الرصيد في المخزن"
+
 msgid "Barcode"
 msgstr "الباركود"
 
@@ -622,6 +625,9 @@ msgstr "إنشاء مستند"
 msgid "Document date"
 msgstr "تاريخ المستند"
 
+msgid "Document no."
+msgstr "رقم المستند"
+
 msgid "Document not found."
 msgstr "الإذن غير موجود."
 
@@ -736,6 +742,9 @@ msgstr "أدخل الإصدار."
 msgid "Events"
 msgstr "الأحداث"
 
+msgid "Every addition, issue and spending line of one item, with the numbers of its papers."
+msgstr "كل حركات الإضافة والصرف والصرفيات لصنف واحد، بأرقام أوراقها."
+
 msgid "Every issued line is already on a sheet."
 msgstr "كل البنود المصروفة موجودة في صرفيات."
 
@@ -823,6 +832,9 @@ msgstr "سلّم هذه النسخة لمسئول الأوراكل لتنزيل 
 msgid "Give this copy to the site receiving the goods."
 msgstr "سلّم هذه النسخة للموقع المستلم للبضاعة."
 
+msgid "Goods receipt"
+msgstr "استلام من مورد"
+
 msgid "Group Oracle codes"
 msgstr "تجميع أكواد أوراكل"
 
@@ -847,8 +859,17 @@ msgstr "استيراد"
 msgid "Import from Excel"
 msgstr "استيراد من Excel"
 
+msgid "In"
+msgstr "إضافة"
+
+msgid "In / Out"
+msgstr "إضافة / صرف"
+
 msgid "In stock now"
 msgstr "الرصيد الحالي"
+
+msgid "In stock unit"
+msgstr "بوحدة المخزن"
 
 msgid "Inactive"
 msgstr "غير نشط"
@@ -1015,6 +1036,9 @@ msgstr "تعديل صنف"
 msgid "Item code"
 msgstr "كود الصنف"
 
+msgid "Item code, internal code or name"
+msgstr "كود الصنف أو الكود الداخلي أو الاسم"
+
 msgid "Item codes"
 msgstr "أكواد الصنف"
 
@@ -1042,6 +1066,9 @@ msgstr "الصنف غير موجود."
 msgid "Item qty"
 msgstr "كمية الموقع"
 
+msgid "Item record"
+msgstr "سجل الصنف"
+
 msgid "Items"
 msgstr "الأصناف"
 
@@ -1062,6 +1089,9 @@ msgstr "احتفظ بهذه النسخة في ملف المخزن."
 
 msgid "Key figures"
 msgstr "المؤشرات الرئيسية"
+
+msgid "Kind"
+msgstr "النوع"
 
 msgid "Label"
 msgstr "ملصق"
@@ -1255,11 +1285,17 @@ msgstr "لا توجد أذون صرف بعد."
 msgid "No item is ticked under this permit yet."
 msgstr "لم يُعلَّم أي بند على هذا الإذن بعد."
 
+msgid "No item matches that."
+msgstr "لا يوجد صنف مطابق."
+
 msgid "No items in the catalogue yet."
 msgstr "لا توجد أصناف في الدليل بعد."
 
 msgid "No items match this search."
 msgstr "لا توجد أصناف مطابقة لهذا البحث."
+
+msgid "No movement has been recorded for this item yet."
+msgstr "لم تُسجَّل أي حركة لهذا الصنف بعد."
 
 msgid "No one signs in from the app yet."
 msgstr "مفيش حد بيدخل من التطبيق لحد دلوقتي."
@@ -1308,6 +1344,9 @@ msgstr "مش حد بيبعت ملف ولا لينك: التطبيق المثبَ
 
 msgid "Not in the Oracle sheet"
 msgstr "غير موجود في شيت الأوراكل"
+
+msgid "Not in the stock"
+msgstr "لم يدخل المخزن"
 
 msgid "Not in the warehouse"
 msgstr "غير موجود في المخزن"
@@ -1420,6 +1459,9 @@ msgstr "إذن الصرف المعتمد فقط هو ما يمكن تسجيله 
 msgid "Only an issue permit is posted to Oracle."
 msgstr "إذن الصرف فقط هو ما يُسجل في الأوراكل."
 
+msgid "Only warehouse staff can open the item record."
+msgstr "سجل الصنف لموظفي المخزن فقط."
+
 msgid "Open"
 msgstr "فتح"
 
@@ -1495,6 +1537,9 @@ msgstr "وحدة أوراكل %(unit)s غير معرّفة للصنف %(sku)s. �
 msgid "Oracle value"
 msgstr "قيمة الأوراكل"
 
+msgid "Out"
+msgstr "صرف"
+
 msgid "Overview"
 msgstr "نظرة عامة"
 
@@ -1509,6 +1554,9 @@ msgstr "الصفحات"
 
 msgid "Paper orientation"
 msgstr "اتجاه الورقة"
+
+msgid "Party"
+msgstr "الجهة"
 
 msgid "Password"
 msgstr "كلمة المرور"
@@ -2080,6 +2128,9 @@ msgstr "الحجم"
 msgid "Some items have no internal code. Run `python manage.py internal_codes` to review them, then `--apply`."
 msgstr "بعض الأصناف بلا كود داخلي. شغّل `python manage.py internal_codes` لمراجعتها، ثم `--apply`."
 
+msgid "Some lines are in a unit this item does not define now, so they are not in the totals."
+msgstr "بعض السطور بوحدة لم يعد الصنف يعرّفها، فلم تدخل في الإجماليات."
+
 msgid "Something went wrong."
 msgstr "حدث خطأ ما."
 
@@ -2139,6 +2190,9 @@ msgstr "حركة المخزون متاحة"
 
 msgid "Stock overview"
 msgstr "نظرة عامة على المخزون"
+
+msgid "Stock unit"
+msgstr "وحدة المخزن"
 
 msgid "Sub Inventory"
 msgstr "المخزن الفرعي"
@@ -2502,6 +2556,12 @@ msgstr "إلى"
 
 msgid "Too many unsuccessful sign-in attempts"
 msgstr "محاولات دخول فاشلة متكررة"
+
+msgid "Total in (applied)"
+msgstr "إجمالي الإضافة (المعتمد)"
+
+msgid "Total out (applied)"
+msgstr "إجمالي الصرف (المعتمد)"
 
 msgid "Total quantity"
 msgstr "إجمالي الكمية"
