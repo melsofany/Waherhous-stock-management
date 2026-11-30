@@ -201,6 +201,58 @@ class TestPicker:
         assert 'name="cards" id="cardSpec"' in html
 
 
+class TestCopyLimit:
+    def test_the_limit_is_four_hundred(self):
+        from stock_manager.views.labels import MAX_COPIES
+
+        assert MAX_COPIES == 400
+
+    def test_the_picker_offers_the_limit_to_both_forms(
+        self, client, manager, card_item
+    ):
+        client.force_login(manager)
+
+        html = client.get("/labels/").content.decode()
+
+        assert html.count('max="400"') == 2
+
+    def test_the_manual_form_offers_the_limit(self, client, manager):
+        client.force_login(manager)
+
+        html = client.get("/labels/manual-cards/").content.decode()
+
+        assert 'max="400"' in html
+
+    def test_a_card_request_may_ask_for_four_hundred_copies(
+        self, client, manager, project, make_item
+    ):
+        make_item(sku="LIMIT-1", description="One")
+        client.force_login(manager)
+
+        html = client.get("/labels/cards/?cards=LIMIT-1:400").content.decode()
+
+        assert html.count('class="card"') == 400
+
+    def test_a_card_request_above_the_limit_is_clamped(
+        self, client, manager, project, make_item
+    ):
+        make_item(sku="LIMIT-2", description="One")
+        client.force_login(manager)
+
+        html = client.get("/labels/cards/?cards=LIMIT-2:500").content.decode()
+
+        assert html.count('class="card"') == 400
+
+    def test_a_label_request_may_ask_for_four_hundred_copies(
+        self, client, manager, make_item
+    ):
+        make_item(sku="LIMIT-3", description="One")
+        client.force_login(manager)
+
+        html = client.get("/labels/?skus=LIMIT-3&copies=400").content.decode()
+
+        assert html.count('class="label"') == 400
+
 class TestCardSettingsPage:
     def test_the_manager_sets_the_project_direction_and_item_fields(
         self, client, manager, app_config, card_item

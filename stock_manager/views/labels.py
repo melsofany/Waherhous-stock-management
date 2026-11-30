@@ -25,6 +25,9 @@ from ..models import (
 )
 from ..permissions import is_warehouse_manager
 
+#: The most copies one print request may ask for.
+MAX_COPIES = 400
+
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -56,7 +59,7 @@ def print_labels(request):
     raw = request.GET.get("skus") or request.GET.get("sku") or ""
     skus = [value.strip() for value in raw.split(",") if value.strip()]
     try:
-        copies = min(max(int(request.GET.get("copies", 1)), 1), 60)
+        copies = min(max(int(request.GET.get("copies", 1)), 1), MAX_COPIES)
     except (TypeError, ValueError):
         copies = 1
 
@@ -124,7 +127,7 @@ def print_item_cards(request):
             if not sku:
                 continue
             try:
-                copies = min(max(int(count), 0), 60)
+                copies = min(max(int(count), 0), MAX_COPIES)
             except ValueError:
                 copies = 1
             requested.append((sku.strip(), copies))
@@ -201,7 +204,7 @@ def manual_item_cards(request):
         return render(
             request,
             "pages/manual_item_cards.html",
-            {"form": _manual_form_defaults(), "errors": []},
+            {"form": _manual_form_defaults(), "errors": [], "max_copies": MAX_COPIES},
         )
 
     data = request.POST
@@ -247,7 +250,7 @@ def manual_item_cards(request):
             )
             continue
         try:
-            copies = min(max(int(field("copies", 3) or 1), 0), 60)
+            copies = min(max(int(field("copies", 3) or 1), 0), MAX_COPIES)
         except ValueError:
             copies = 1
         if copies == 0:
@@ -292,6 +295,7 @@ def manual_item_cards(request):
                     "rows": _rows_from_post(columns, row_count),
                 },
                 "errors": errors,
+                "max_copies": MAX_COPIES,
             },
         )
 

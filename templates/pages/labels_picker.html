@@ -13,7 +13,7 @@
         <div class="sap-card__header-actions">
             <label class="sap-field sap-field--inline">
                 <span class="sap-label">{% trans "Copies per item" %}</span>
-                <input class="sap-input sap-input--narrow" type="number" name="copies" value="1" min="1" max="60">
+                <input class="sap-input sap-input--narrow" type="number" name="copies" value="1" min="1" max="{{ max_copies }}">
             </label>
             <button class="sap-btn sap-btn--emphasized" type="submit" id="printLabelsBtn">{% trans "Print" %}</button>
             <button class="sap-btn" type="submit" id="printCardsBtn" formaction="{% url 'print_item_cards' %}">{% trans "Print item cards" %}</button>
@@ -53,7 +53,7 @@
                         <td>{{ item.description }}</td>
                         <td>{{ item.unit|default:"—" }}</td>
                         <td>{{ item.quantity }}</td>
-                        <td><input class="sap-input sap-input--narrow cardCopies" type="number" min="0" max="60" value="1" aria-label="{% trans 'Item card copies' %}"></td>
+                        <td><input class="sap-input sap-input--narrow cardCopies" type="number" min="0" max="{{ max_copies }}" value="1" aria-label="{% trans 'Item card copies' %}"></td>
                     </tr>
                     {% empty %}
                     <tr>

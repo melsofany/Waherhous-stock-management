@@ -60,7 +60,7 @@
                 <input class="sap-input sap-input--unit" type="text" name="unit" value="{{ row.unit }}" placeholder="{% trans 'Unit' %}" aria-label="{% trans 'Unit' %}">
                 <input class="sap-input" type="text" name="description" value="{{ row.description }}" placeholder="{% trans 'Item description' %}" aria-label="{% trans 'Item description' %}">
                 <input class="sap-input" type="text" name="arabic_name" value="{{ row.arabic_name }}" placeholder="{% trans 'Arabic item name' %}" aria-label="{% trans 'Arabic item name' %}" dir="rtl">
-                <input class="sap-input sap-input--qty" type="number" name="copies" value="{{ row.copies }}" min="1" max="60" aria-label="{% trans 'Copies' %}" placeholder="{% trans 'Copies' %}">
+                <input class="sap-input sap-input--qty" type="number" name="copies" value="{{ row.copies }}" min="1" max="{{ max_copies }}" aria-label="{% trans 'Copies' %}" placeholder="{% trans 'Copies' %}">
                 <button type="button" class="sap-btn sap-btn--icon sap-btn--ghost remove-line" aria-label="{% trans 'Remove line' %}" title="{% trans 'Remove line' %}">
                     <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-x-circle"></use></svg>
                 </button>
