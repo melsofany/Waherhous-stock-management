@@ -479,7 +479,10 @@ class TestUnitOfMeasure:
     def test_the_line_keeps_the_unit_it_was_booked_with(
         self, manager, shop_user, make_item
     ):
-        make_item(sku="SKU-1", quantity=10, unit="قطعة")
+        from stock_manager.models import ItemUnit
+
+        item = make_item(sku="SKU-1", quantity=10, unit="قطعة")
+        ItemUnit.objects.create(item=item, name="كرتونة", base_per_unit=2)
         document = service.create_document(
             doc_type=StockDocument.SITE_ISSUE,
             lines=[{"sku": "SKU-1", "quantity": 2, "unit": "كرتونة"}],
@@ -496,7 +499,10 @@ class TestUnitOfMeasure:
     def test_the_web_form_posts_the_unit(
         self, client, manager, shop_user, make_item
     ):
-        make_item(sku="SKU-1", quantity=10, unit="قطعة")
+        from stock_manager.models import ItemUnit
+
+        item = make_item(sku="SKU-1", quantity=10, unit="قطعة")
+        ItemUnit.objects.create(item=item, name="كرتونة", base_per_unit=2)
         client.force_login(manager)
 
         client.post(

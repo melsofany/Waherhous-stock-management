@@ -169,6 +169,15 @@ def spending_sheet_print(request, pk):
         return HttpResponseRedirect("/")
     sheet = get_object_or_404(SpendingSheet.objects.select_related("created_by"), pk=pk)
     rows = spending.sheet_rows(sheet)
+    blocked = [row for row in rows if row["unit_error"]]
+    if blocked:
+        # A figure Oracle cannot book is never printed: the sheet goes back with the reason.
+        messages.error(
+            request,
+            _("The sheet cannot be printed yet: %(reason)s")
+            % {"reason": blocked[0]["unit_error"]},
+        )
+        return HttpResponseRedirect(f"/spending/{sheet.pk}/")
     return render(
         request,
         "pages/spending_print.html",

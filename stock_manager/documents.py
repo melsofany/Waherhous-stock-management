@@ -27,6 +27,7 @@ from django.utils import timezone
 
 from .audit import record
 from .models import AuditEvent, Item, ItemGroup, ShopItem, StockDocument, StockDocumentLine
+from .units import UnitError, to_stock
 
 IN = StockDocument.IN
 OUT = StockDocument.OUT
@@ -449,24 +450,24 @@ def _apply(document: StockDocument, approved_by=None, note: str = "") -> None:
                 # An addition is where a new article's unit is first learned.
                 Item.objects.filter(pk=item.pk).update(unit=line.unit)
                 item.refresh_from_db(fields=["unit"])
-            Item.objects.filter(pk=item.pk).update(
-                quantity=F("quantity") + line.quantity
-            )
+            base = _stock_quantity(item, line)
+            Item.objects.filter(pk=item.pk).update(quantity=F("quantity") + base)
         else:
             if item is None:
                 raise DocumentError(f"Item {line.sku} is not in the warehouse.")
+            base = _stock_quantity(item, line)
             updated = Item.objects.filter(
-                pk=item.pk, quantity__gte=line.quantity
-            ).update(quantity=F("quantity") - line.quantity)
+                pk=item.pk, quantity__gte=base
+            ).update(quantity=F("quantity") - base)
             if not updated:
                 item.refresh_from_db()
                 raise DocumentError(
                     f"Not enough stock for {line.sku}: "
-                    f"{item.quantity} available, {line.quantity} requested."
+                    f"{item.quantity} available, {base} requested."
                 )
 
         if document.doc_type in SITE_TYPES and document.site_id:
-            _move_site_stock(document, line, incoming)
+            _move_site_stock(document, line, incoming, base)
 
     document.status = StockDocument.APPROVED
     document.applied_at = timezone.now()
@@ -486,8 +487,19 @@ def _apply(document: StockDocument, approved_by=None, note: str = "") -> None:
     )
 
 
-def _move_site_stock(document: StockDocument, line, incoming: bool) -> None:
-    """Mirror the movement on the site's own stock (issue in, return out)."""
+def _stock_quantity(item, line) -> int:
+    """The line's quantity in the item's stock unit, or a refusal the operator can act on."""
+    try:
+        return to_stock(item, line.quantity, line.unit)
+    except UnitError as exc:
+        raise DocumentError(str(exc)) from exc
+
+
+def _move_site_stock(document: StockDocument, line, incoming: bool, base: int) -> None:
+    """Mirror the movement on the site's own stock (issue in, return out).
+
+    ``base`` is the line's quantity in the stock unit, the unit site stock is kept in too.
+    """
     item = Item.objects.filter(pk=line.sku).first()
     if item is None:
         return
@@ -496,8 +508,8 @@ def _move_site_stock(document: StockDocument, line, incoming: bool) -> None:
     )
     if incoming:  # site_return: the site gives the goods back
         updated = ShopItem.objects.filter(
-            pk=site_item.pk, quantity__gte=line.quantity
-        ).update(quantity=F("quantity") - line.quantity)
+            pk=site_item.pk, quantity__gte=base
+        ).update(quantity=F("quantity") - base)
         if not updated:
             site_item.refresh_from_db()
             raise DocumentError(
@@ -505,5 +517,5 @@ def _move_site_stock(document: StockDocument, line, incoming: bool) -> None:
             )
     else:  # site_issue
         ShopItem.objects.filter(pk=site_item.pk).update(
-            quantity=F("quantity") + line.quantity
+            quantity=F("quantity") + base
         )

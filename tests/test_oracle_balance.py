@@ -226,6 +226,7 @@ class TestComparison:
             "different": 1,
             "missing_warehouse": 1,
             "missing_oracle": 1,
+            "unit_undefined": 0,
             "total": 4,
             "oracle_codes": 3,
             "warehouse_codes": 3,

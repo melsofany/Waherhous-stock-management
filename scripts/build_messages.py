@@ -45,6 +45,14 @@ ARABIC = {
     "Open the cards": "فتح الكروت",
     "The cards open on their own page, ready to print or save as PDF.": "الكروت تفتح في صفحة مستقلة، جاهزة للطباعة أو الحفظ كـ PDF.",
     "Fill in at least one item card: an internal code or a description.": "املأ كارت صنف واحد على الأقل: كود داخلي أو وصف.",
+
+    # --- unit conversion (stock_manager/units.py, spending sheets) ---
+    "Unit %(unit)s is not defined for %(sku)s. Add it to the item's units first.": "الوحدة %(unit)s غير معرّفة للصنف %(sku)s. أضفها أولاً في وحدات الصنف.",
+    "Oracle unit %(unit)s is not defined for %(sku)s. Add it to the item's units first.": "وحدة أوراكل %(unit)s غير معرّفة للصنف %(sku)s. أضفها أولاً في وحدات الصنف.",
+    "Item %(sku)s is not in the warehouse.": "الصنف %(sku)s غير موجود في المخزن.",
+    "The sheet cannot be printed yet: %(reason)s": "لا يمكن طباعة الكشف الآن: %(reason)s",
+    "Oracle quantity": "كمية أوراكل",
+    "Oracle unit": "وحدة أوراكل",
     # --- one account, one phone ------------------------------------------
     "Phone bound to": "الهاتف المرتبط",
     "Any phone": "أي هاتف",
@@ -663,6 +671,7 @@ ARABIC = {
     "Quantity differs": "الكمية مختلفة",
     "Not in the warehouse": "غير موجود في المخزن",
     "Not in the Oracle sheet": "غير موجود في شيت الأوراكل",
+    "Unit not defined": "الوحدة غير معرّفة",
     "Latest Oracle sheet": "آخر شيت أوراكل",
     "Uploaded at": "وقت الرفع",
     "Uploaded by": "رفعه",
