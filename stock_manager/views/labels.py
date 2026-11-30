@@ -238,6 +238,14 @@ def manual_item_cards(request):
         description = field("description", 250)
         if not (internal_code or description):
             continue  # a blank row
+        arabic = field("arabic_name", 250)
+        if not (description and arabic):
+            # A card carries both names: the English one and the Arabic one.
+            errors.append(
+                f"{internal_code or description}: "
+                + _("enter the English and the Arabic name of the item.")
+            )
+            continue
         try:
             copies = min(max(int(field("copies", 3) or 1), 0), 60)
         except ValueError:

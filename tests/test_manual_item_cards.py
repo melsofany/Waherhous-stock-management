@@ -79,12 +79,24 @@ class TestManualCards:
                 "sub_inventory": ["", ""],
                 "unit": ["", ""],
                 "description": ["", "First"],
-                "arabic_name": ["", ""],
+                "arabic_name": ["", "أول"],
                 "copies": ["3", "1"],
             },
         )
         html = response.content.decode()
         assert html.count('<section class="card">') == 1
+
+    def test_a_card_without_its_arabic_name_is_not_printed(self, client, manager, app_config):
+        client.force_login(manager)
+        response = client.post(
+            URL,
+            _fields(internal_code=[""], description=["Remote valve"], arabic_name=[""]),
+        )
+        html = response.content.decode()
+
+        assert response.status_code == 200
+        assert '<section class="card">' not in html
+        assert "Arabic" in html
 
     def test_no_usable_row_shows_the_form_again_with_a_message(self, client, manager, app_config):
         client.force_login(manager)

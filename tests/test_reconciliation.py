@@ -36,7 +36,14 @@ def book_addition(po_number, sku, permit="V-ADD-1", quantity=5):
     """The same goods documented properly, as the additions screen does."""
     return documents.create_document(
         doc_type=StockDocument.PO_RECEIPT,
-        lines=[{"sku": sku, "quantity": quantity}],
+        lines=[
+            {
+                "sku": sku,
+                "quantity": quantity,
+                "description": f"{sku} description",
+                "arabic_name": "صنف",
+            }
+        ],
         counterparty="ACME",
         reference=po_number,
         external_ref=permit,

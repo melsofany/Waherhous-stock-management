@@ -66,15 +66,23 @@ def _parse_receipt_lines(raw_lines):
         if quantity <= 0:
             raise ValueError(_("The received quantity must be greater than zero."))
         description = str(raw.get("description") or "").strip()
+        arabic = str(raw.get("arabic_name") or "").strip()[:250]
         unit = str(raw.get("unit") or "").strip()
         key = (sku, unit)
         if key in merged:
-            merged[key] = (merged[key][0] + quantity, merged[key][1] or description)
+            merged[key] = (
+                merged[key][0] + quantity,
+                merged[key][1] or description,
+                merged[key][2] or arabic,
+            )
         else:
-            merged[key] = (quantity, description)
+            merged[key] = (quantity, description, arabic)
     if not merged:
         raise ValueError(_("Add at least one item to receive."))
-    return [(sku, qty, desc, unit) for (sku, unit), (qty, desc) in merged.items()]
+    return [
+        (sku, qty, desc, unit, arabic)
+        for (sku, unit), (qty, desc, arabic) in merged.items()
+    ]
 
 
 @api_view(["POST"])
@@ -111,17 +119,19 @@ def receive_from_supplier(request):
                 received_by=request.user if request.user.is_authenticated else None,
             )
             booked = []
-            for sku, quantity, description, unit in lines:
+            for sku, quantity, description, unit, arabic in lines:
+                if not Item.objects.filter(sku=sku).exists():
+                    # A new item is added with its English and Arabic names.
+                    stock_documents._require_new_item_names(sku, description, arabic)
                 item, created = Item.objects.get_or_create(
                     sku=sku,
                     defaults={
-                        "description": description or sku,
+                        "description": description,
+                        "arabic_name": arabic,
                         "retail_price": Decimal("0.00"),
                         "quantity": 0,
                     },
                 )
-                if created and not description:
-                    item.description = sku
                 # The warehouse keeps the stock unit; a delivery in another
                 # unit is converted here. An undefined unit refuses the receipt.
                 stock_quantity = to_stock(item, quantity, unit)
@@ -148,7 +158,7 @@ def receive_from_supplier(request):
                         "created_item": created,
                     }
                 )
-    except UnitError as exc:
+    except (UnitError, stock_documents.DocumentError) as exc:
         return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
     except Exception:
         logger.error("Unexpected error while receiving a delivery.", exc_info=True)

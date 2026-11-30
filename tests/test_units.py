@@ -325,3 +325,25 @@ class TestReceivingInAnotherUnit:
         assert response.status_code == 201
         item.refresh_from_db()
         assert item.quantity == 15
+
+
+class TestNewItemNames:
+    """A new item is added with its English and its Arabic name, both."""
+
+    def test_a_receipt_for_a_new_item_without_an_arabic_name_is_refused(
+        self, manager_client, app_config
+    ):
+        response = manager_client.post(
+            "/api/receiving/",
+            {
+                "po_number": "PO-2026-000888",
+                "supplier": "Cables Co",
+                "lines": [{"sku": "NEW-9", "quantity": 2, "description": "Cable"}],
+            },
+            format="json",
+        )
+
+        assert response.status_code == 400
+        assert "NEW-9" in response.data["detail"]
+        assert not Item.objects.filter(sku="NEW-9").exists()
+        assert not GoodsReceipt.objects.exists()

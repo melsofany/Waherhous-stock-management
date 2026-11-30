@@ -217,6 +217,12 @@ msgstr "اسم الصنف بالعربي"
 msgid "Arabic item name"
 msgstr "اسم الصنف بالعربي"
 
+msgid "Arabic name"
+msgstr "الاسم العربي"
+
+msgid "Arabic name (for a new item)"
+msgstr "الاسم العربي (للصنف الجديد)"
+
 msgid "Area"
 msgstr "المجال"
 
@@ -676,6 +682,12 @@ msgstr "قفل التعديل: %(state)s"
 msgid "Email"
 msgstr "البريد الإلكتروني"
 
+msgid "English name"
+msgstr "الاسم الإنجليزي"
+
+msgid "English name (for a new item)"
+msgstr "الاسم الإنجليزي (للصنف الجديد)"
+
 msgid "Enter a paper request"
 msgstr "إدخال طلب صرف ورقي"
 
@@ -687,6 +699,9 @@ msgstr "أدخل اسم المستخدم."
 
 msgid "Enter more than 0!"
 msgstr "أدخل قيمة أكبر من صفر!"
+
+msgid "Enter the English and the Arabic name of the new item %(sku)s."
+msgstr "أدخل الاسم الإنجليزي والاسم العربي للصنف الجديد %(sku)s."
 
 msgid "Enter the balance date as YYYY-MM-DD."
 msgstr "أدخل تاريخ الرصيد بصيغة YYYY-MM-DD."
@@ -2790,6 +2805,9 @@ msgstr "مثال: PO-2026-00123"
 
 msgid "e.g. piece, metre, kg"
 msgstr "مثال: قطعة، متر، كجم"
+
+msgid "enter the English and the Arabic name of the item."
+msgstr "أدخل الاسم الإنجليزي والاسم العربي للصنف."
 
 msgid "events"
 msgstr "حدث"

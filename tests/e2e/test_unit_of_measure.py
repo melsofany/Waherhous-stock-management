@@ -23,6 +23,7 @@ class TestUnitOnTheAdditionForm:
         page.fill("#counterparty", "Elsewedy Electric")
         page.fill('input[name="sku"]', "NSCOM-3001")
         page.fill('input[name="description"]', "Fire alarm cable 2x1.5")
+        page.fill('input[name="arabic_name"]', "كابل إنذار 2x1.5")
         page.fill('input[name="unit"]', "لفة")
         page.fill('input[name="quantity"]', "6")
         page.click('#documentForm button[type="submit"]')

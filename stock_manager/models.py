@@ -577,6 +577,9 @@ class StockDocumentLine(models.Model):
     # Snapshot of the unit at booking time: changing the catalogue unit later
     # must not rewrite what a past document said was moved.
     unit = models.CharField(max_length=20, blank=True, default="")
+    # The Arabic name typed with a new item, carried until the item is created
+    # when the document is applied. Empty for items that already exist.
+    arabic_name = models.CharField(max_length=250, blank=True, default="", db_default="")
     # Which company permit covers this line, when the issue is split across
     # several of them. Empty means the line is still undocumented.
     permit = models.ForeignKey(

@@ -31,7 +31,12 @@ class TestAdditions:
             doc_type=StockDocument.PO_RECEIPT,
             lines=[
                 {"sku": "SKU-1", "quantity": 7},
-                {"sku": "SKU-NEW", "quantity": 3, "description": "New widget"},
+                {
+                    "sku": "SKU-NEW",
+                    "quantity": 3,
+                    "description": "New widget",
+                    "arabic_name": "قطعة جديدة",
+                },
             ],
             counterparty="Elsewedy",
             reference="PO-2026-000123",
@@ -44,6 +49,28 @@ class TestAdditions:
         assert Item.objects.get(pk="SKU-1").quantity == 12
         assert Item.objects.get(pk="SKU-NEW").quantity == 3
         assert Item.objects.get(pk="SKU-NEW").description == "New widget"
+        assert Item.objects.get(pk="SKU-NEW").arabic_name == "قطعة جديدة"
+
+    def test_a_new_item_without_both_names_is_refused_and_nothing_is_booked(
+        self, manager, make_item
+    ):
+        make_item(sku="SKU-1", quantity=5)
+
+        with pytest.raises(service.DocumentError, match="SKU-NEW"):
+            service.create_document(
+                doc_type=StockDocument.PO_RECEIPT,
+                lines=[
+                    {"sku": "SKU-1", "quantity": 7},
+                    {"sku": "SKU-NEW", "quantity": 3, "description": "New widget"},
+                ],
+                counterparty="Elsewedy",
+                reference="PO-2026-000124",
+                created_by=manager,
+            )
+
+        assert Item.objects.get(pk="SKU-1").quantity == 5
+        assert not Item.objects.filter(pk="SKU-NEW").exists()
+        assert not StockDocument.objects.exists()
 
     def test_a_site_return_raises_the_warehouse_and_lowers_the_site(
         self, manager, make_item, shop_user
@@ -453,7 +480,15 @@ class TestUnitOfMeasure:
     def test_an_addition_teaches_a_new_item_its_unit(self, manager):
         document = service.create_document(
             doc_type=StockDocument.PO_RECEIPT,
-            lines=[{"sku": "NEW-1", "quantity": 3, "description": "Cable", "unit": "متر"}],
+            lines=[
+                {
+                    "sku": "NEW-1",
+                    "quantity": 3,
+                    "description": "Cable",
+                    "arabic_name": "كابل",
+                    "unit": "متر",
+                }
+            ],
             counterparty="Elsewedy Electric",
             created_by=manager,
         )
