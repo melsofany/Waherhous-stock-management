@@ -169,6 +169,10 @@ class Item(models.Model):
     )
     last_updated = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)  # Soft-delete flag
+    # The unit Oracle counts this article in, when it is not the stock unit
+    # (e.g. the warehouse counts pallets, Oracle counts pieces). Blank means
+    # Oracle uses the stock unit. Must be the stock unit or one of ItemUnit.
+    oracle_unit = models.CharField(max_length=20, blank=True, default="", db_default="")
 
     def __str__(self):
         return f"{self.sku} ({'Active' if self.is_active else 'Inactive'})"
@@ -892,6 +896,39 @@ class MobileProfile(models.Model):
         if not canonical:
             return None
         return MobileProfile.objects.select_related("user").filter(phone=canonical).first()
+
+
+class ItemUnit(models.Model):
+    """A unit an item is also counted or ordered in, besides its stock unit.
+
+    ``base_per_unit`` is how many stock units one of this unit holds: a pipe of
+    6 metres where the stock unit is the metre is ``name="ماسورة 6م"`` with 6.
+    Quantities in the stock unit stay whole numbers, so a conversion must give
+    a whole number of stock units.
+    """
+
+    item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="units")
+    name = models.CharField(max_length=20)
+    base_per_unit = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["item", "name"], name="unique_unit_per_item"),
+        ]
+        verbose_name = "Item unit"
+        verbose_name_plural = "Item units"
+
+    def __str__(self):
+        return f"{self.item_id}: 1 {self.name} = {self.base_per_unit} {self.item.unit or 'stock unit'}"
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+
+        name = (self.name or "").strip()
+        if not name:
+            raise ValidationError({"name": "A unit needs a name."})
+        if self.item_id and name == (self.item.unit or "").strip():
+            raise ValidationError({"name": "This is already the stock unit of the item."})
 
 
 class PhoneChangeRequest(models.Model):

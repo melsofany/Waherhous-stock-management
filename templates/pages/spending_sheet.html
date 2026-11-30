@@ -75,6 +75,8 @@
                         <th scope="col" class="sap-table__wide">{% trans "Description" %}</th>
                         <th scope="col">{% trans "Quantity" %}</th>
                         <th scope="col">{% trans "Unit" %}</th>
+                        <th scope="col">{% trans "Oracle quantity" %}</th>
+                        <th scope="col">{% trans "Oracle unit" %}</th>
                         <th scope="col">{% trans "Issued to" %}</th>
                         <th scope="col">{% trans "Requests" %}</th>
                         <th scope="col">{% trans "Issue voucher" %}</th>
@@ -94,6 +96,8 @@
                         <td class="sap-table__wide">{{ row.description }}</td>
                         <td dir="ltr">{{ row.quantity }}</td>
                         <td>{{ row.unit|default:"—" }}</td>
+                        <td dir="ltr">{% if row.unit_error %}<span class="sap-pill sap-pill--critical">{{ row.unit_error }}</span>{% else %}{{ row.oracle_quantity }}{% endif %}</td>
+                        <td>{{ row.oracle_unit|default:"—" }}</td>
                         <td>{{ row.place|default:"—" }}</td>
                         <td dir="ltr">{{ row.requests|join:", " }}</td>
                         <td>

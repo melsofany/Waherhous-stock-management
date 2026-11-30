@@ -197,7 +197,7 @@
                 <tbody>
                     {% for row in rows %}
                     <tr data-status="{{ row.status }}" data-code="{{ row.oracle_code }}">
-                        <td><span class="sap-pill {{ row.status_class }}">{{ row.status_label }}</span></td>
+                        <td><span class="sap-pill {{ row.status_class }}"{% if row.problem %} title="{{ row.problem }}"{% endif %}>{{ row.status_label }}</span></td>
                         <td dir="ltr">{{ row.oracle_code }}</td>
                         <td dir="ltr">{{ row.internal_code|default:"—" }}</td>
                         <td>{{ row.description|default:"—" }}</td>

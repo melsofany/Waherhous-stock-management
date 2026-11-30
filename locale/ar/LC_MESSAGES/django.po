@@ -970,6 +970,9 @@ msgstr "مستندات صرف بلا إذن"
 msgid "Issuing stock is disabled while the warehouse is being maintained."
 msgstr "الصرف معطّل أثناء أعمال الصيانة على المخزن."
 
+msgid "Item %(sku)s is not in the warehouse."
+msgstr "الصنف %(sku)s غير موجود في المخزن."
+
 msgid "Item %(sku)s was not found."
 msgstr "الصنف %(sku)s غير موجود."
 
@@ -1467,6 +1470,12 @@ msgstr "كمية الأوراكل"
 
 msgid "Oracle sheet (.xlsx or .csv)"
 msgstr "شيت الأوراكل (.xlsx أو .csv)"
+
+msgid "Oracle unit"
+msgstr "وحدة أوراكل"
+
+msgid "Oracle unit %(unit)s is not defined for %(sku)s. Add it to the item's units first."
+msgstr "وحدة أوراكل %(unit)s غير معرّفة للصنف %(sku)s. أضفها أولاً في وحدات الصنف."
 
 msgid "Oracle value"
 msgstr "قيمة الأوراكل"
@@ -2386,6 +2395,9 @@ msgstr "السيرفر مش قادر يوصل GitHub. الموبايلات بت�
 msgid "The server reads the newest build from %(repo)s every ten minutes. Publishing a release there is the whole step: nothing has to be typed on this page, and every phone is offered the new build on its next start."
 msgstr "السيرفر يقرأ آخر بناء من %(repo)s كل عشر دقائق. نشر إصدار جديد هناك هو كل المطلوب: مفيش حاجة تتكتب في الصفحة دي، وكل موبايل بيتعرض عليه البناء الجديد عند أول تشغيل."
 
+msgid "The sheet cannot be printed yet: %(reason)s"
+msgstr "لا يمكن طباعة الكشف الآن: %(reason)s"
+
 msgid "The sheet has no Oracle codes."
 msgstr "الشيت لا يحتوي على أكواد أوراكل."
 
@@ -2523,6 +2535,12 @@ msgstr "اكتب الكود الداخلي الذي تريد النقل إليه
 
 msgid "Unit"
 msgstr "الوحدة"
+
+msgid "Unit %(unit)s is not defined for %(sku)s. Add it to the item's units first."
+msgstr "الوحدة %(unit)s غير معرّفة للصنف %(sku)s. أضفها أولاً في وحدات الصنف."
+
+msgid "Unit not defined"
+msgstr "الوحدة غير معرّفة"
 
 msgid "Unknown action."
 msgstr "إجراء غير معروف."

@@ -17,6 +17,8 @@ paper an already-issued line is on.
 
 from __future__ import annotations
 
+from decimal import Decimal
+
 from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.utils import timezone
@@ -31,6 +33,7 @@ from .models import (
     StockDocument,
     StockDocumentLine,
 )
+from .units import UnitError, oracle_unit_of, to_oracle, to_stock
 
 MAX_VOUCHER_LENGTH = 80
 MAX_NUMBER_ATTEMPTS = 5
@@ -112,11 +115,22 @@ def group_lines(lines) -> list[dict]:
                 "description": line.description,
                 "unit": unit,
                 "quantity": 0,
+                "oracle_unit": oracle_unit_of(line.item) if line.item else "",
+                "oracle_quantity": Decimal("0"),
+                "unit_error": "",
                 "line_ids": [],
                 "requests": [],
                 "voucher": line.voucher,
             }
         row["quantity"] += line.quantity
+        if line.item is None:
+            row["unit_error"] = _("Item %(sku)s is not in the warehouse.") % {"sku": line.sku}
+        elif not row["unit_error"]:
+            try:
+                stock = to_stock(line.item, line.quantity, unit)
+                row["oracle_quantity"] += to_oracle(line.item, stock)
+            except UnitError as exc:
+                row["unit_error"] = str(exc)
         row["line_ids"].append(line.pk)
         number = request_number(line.document)
         if number not in row["requests"]:

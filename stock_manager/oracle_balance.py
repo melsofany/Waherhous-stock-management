@@ -28,10 +28,12 @@ from pathlib import Path as FilePath
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
+
 from django.utils.translation import gettext_lazy as _lazy
 from openpyxl import load_workbook
 
 from .models import Item, OracleBalanceLine, OracleSnapshot
+from .units import UnitError, oracle_unit_of, to_oracle
 from .permits import format_amount
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -42,15 +44,18 @@ MATCHED = "matched"
 DIFFERENT = "different"
 MISSING_WAREHOUSE = "missing_warehouse"
 MISSING_ORACLE = "missing_oracle"
+UNIT_UNDEFINED = "unit_undefined"
 
 STATUS_LABELS = {
     MATCHED: _lazy("Matched"),
     DIFFERENT: _lazy("Quantity differs"),
     MISSING_WAREHOUSE: _lazy("Not in the warehouse"),
     MISSING_ORACLE: _lazy("Not in the Oracle sheet"),
+    UNIT_UNDEFINED: _lazy("Unit not defined"),
 }
 
 STATUS_ORDER = {
+    UNIT_UNDEFINED: -1,
     DIFFERENT: 0,
     MISSING_WAREHOUSE: 1,
     MISSING_ORACLE: 2,
@@ -62,6 +67,7 @@ STATUS_CLASSES = {
     DIFFERENT: "sap-pill--critical",
     MISSING_WAREHOUSE: "sap-pill--critical",
     MISSING_ORACLE: "sap-pill--info",
+    UNIT_UNDEFINED: "sap-pill--critical",
 }
 
 HEADER_ALIASES = {
@@ -122,6 +128,7 @@ class BalanceRow:
     sub_inventory: str = ""
     unit_cost: Decimal | None = None
     value: Decimal | None = None
+    problem: str = ""
 
     @property
     def status_label(self):
@@ -406,6 +413,44 @@ def save_snapshot(parsed: ParsedBalance, *, user, source_name="", balance_date=N
     return snapshot
 
 
+def _unit_row(item, line, problem: str) -> BalanceRow:
+    """A row the figure cannot be compared on: its unit is not defined yet."""
+    return BalanceRow(
+        status=UNIT_UNDEFINED,
+        oracle_code=line.oracle_code if line else item.sku,
+        internal_code=item.internal_code,
+        description=(line.description if line else "") or item.description,
+        unit=oracle_unit_of(item),
+        warehouse_quantity=None,
+        oracle_quantity=line.quantity if line else None,
+        difference=Decimal("0"),
+        problem=problem,
+    )
+
+
+def _compare(item, line) -> BalanceRow:
+    """Compare the warehouse figure, in the Oracle unit, with one Oracle line."""
+    try:
+        warehouse = to_oracle(item, item.quantity)
+    except UnitError as error:
+        return _unit_row(item, line, str(error))
+    status = MATCHED if warehouse == line.quantity else DIFFERENT
+    return BalanceRow(
+        status=status,
+        oracle_code=line.oracle_code,
+        internal_code=item.internal_code,
+        description=line.description or item.description,
+        unit=oracle_unit_of(item),
+        warehouse_quantity=warehouse,
+        oracle_quantity=line.quantity,
+        difference=warehouse - line.quantity,
+        organization_name=line.organization_name,
+        sub_inventory=line.sub_inventory,
+        unit_cost=line.unit_cost,
+        value=line.value,
+    )
+
+
 def build_rows(snapshot: OracleSnapshot | None) -> list[BalanceRow]:
     """Compare one snapshot with the current warehouse stock."""
     if snapshot is None:
@@ -416,35 +461,32 @@ def build_rows(snapshot: OracleSnapshot | None) -> list[BalanceRow]:
     for line in snapshot.lines.all():
         item = items.pop(line.oracle_code, None)
         if item is None:
-            status = MISSING_WAREHOUSE
-            warehouse = None
-            difference = -line.quantity
-            internal_code = ""
-        else:
-            warehouse = Decimal(item.quantity)
-            status = MATCHED if warehouse == line.quantity else DIFFERENT
-            difference = warehouse - line.quantity
-            internal_code = item.internal_code
-
-        rows.append(
-            BalanceRow(
-                status=status,
-                oracle_code=line.oracle_code,
-                internal_code=internal_code,
-                description=line.description or (item.description if item else ""),
-                unit=(item.unit if item and item.unit else line.unit),
-                warehouse_quantity=warehouse,
-                oracle_quantity=line.quantity,
-                difference=difference,
-                organization_name=line.organization_name,
-                sub_inventory=line.sub_inventory,
-                unit_cost=line.unit_cost,
-                value=line.value,
+            rows.append(
+                BalanceRow(
+                    status=MISSING_WAREHOUSE,
+                    oracle_code=line.oracle_code,
+                    internal_code="",
+                    description=line.description,
+                    unit=line.unit,
+                    warehouse_quantity=None,
+                    oracle_quantity=line.quantity,
+                    difference=-line.quantity,
+                    organization_name=line.organization_name,
+                    sub_inventory=line.sub_inventory,
+                    unit_cost=line.unit_cost,
+                    value=line.value,
+                )
             )
-        )
+            continue
+        rows.append(_compare(item, line))
 
     for item in items.values():
         if item.quantity <= 0:
+            continue
+        try:
+            warehouse = to_oracle(item, item.quantity)
+        except UnitError as error:
+            rows.append(_unit_row(item, None, str(error)))
             continue
         rows.append(
             BalanceRow(
@@ -452,10 +494,10 @@ def build_rows(snapshot: OracleSnapshot | None) -> list[BalanceRow]:
                 oracle_code=item.sku,
                 internal_code=item.internal_code,
                 description=item.description,
-                unit=item.unit,
-                warehouse_quantity=Decimal(item.quantity),
+                unit=oracle_unit_of(item),
+                warehouse_quantity=warehouse,
                 oracle_quantity=None,
-                difference=Decimal(item.quantity),
+                difference=warehouse,
             )
         )
 
@@ -515,9 +557,11 @@ def grouped_rows(rows) -> list[GroupRow]:
             continue
         entry = grouped.setdefault(
             row.internal_code,
-            {"codes": [], "oracle_codes": [], "warehouse": Decimal("0"), "oracle": Decimal("0")},
+            {"codes": [], "oracle_codes": [], "warehouse": Decimal("0"), "oracle": Decimal("0"), "undefined": False},
         )
         entry["codes"].append(row.oracle_code)
+        if row.status == UNIT_UNDEFINED:
+            entry["undefined"] = True
         entry["warehouse"] += row.warehouse_quantity or Decimal("0")
         if row.oracle_quantity is not None:
             entry["oracle_codes"].append(row.oracle_code)
@@ -527,7 +571,10 @@ def grouped_rows(rows) -> list[GroupRow]:
     for code, entry in grouped.items():
         if len(entry["codes"]) < 2:
             continue
-        if not entry["oracle_codes"]:
+        if entry["undefined"]:
+            # A total with a code missing its figure would be a false answer.
+            status = UNIT_UNDEFINED
+        elif not entry["oracle_codes"]:
             status = MISSING_ORACLE
         elif entry["warehouse"] == entry["oracle"]:
             status = MATCHED

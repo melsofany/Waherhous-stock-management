@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.apps import AppConfig
-from .models import Admin, GoodsReceipt, GoodsReceiptLine, Item
+from .models import Admin, GoodsReceipt, GoodsReceiptLine, Item, ItemUnit
 
 admin.site.site_header = "SSM Administration "
 admin.site.site_title = "Simpler Stock Management"
@@ -27,6 +27,14 @@ class GoodsReceiptAdmin(admin.ModelAdmin):
     inlines = [GoodsReceiptLineInline]
 
 
+class ItemUnitInline(admin.TabularInline):
+    """Alternative units of an item and their size in the stock unit."""
+
+    model = ItemUnit
+    extra = 1
+    fields = ("name", "base_per_unit")
+
+
 @admin.register(Item)
 class ItemAdmin(admin.ModelAdmin):
     """Only the item card fields are editable here.
@@ -36,8 +44,9 @@ class ItemAdmin(admin.ModelAdmin):
     save here can never blank a required field or change a balance.
     """
 
-    list_display = ("sku", "description", "arabic_name", "sub_inventory", "unit", "internal_group")
-    list_editable = ("arabic_name", "sub_inventory", "unit")
+    list_display = ("sku", "description", "arabic_name", "sub_inventory", "unit", "oracle_unit", "internal_group")
+    list_editable = ("arabic_name", "sub_inventory", "unit", "oracle_unit")
+    inlines = [ItemUnitInline]
     search_fields = ("sku", "description", "arabic_name", "internal_group__code")
     list_filter = ("sub_inventory", "is_active")
     list_per_page = 100

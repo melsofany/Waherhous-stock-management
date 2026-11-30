@@ -90,6 +90,8 @@
                 <th scope="col">{% trans "Description" %}</th>
                 <th scope="col">{% trans "Quantity" %}</th>
                 <th scope="col">{% trans "Unit" %}</th>
+                <th scope="col">{% trans "Oracle quantity" %}</th>
+                <th scope="col">{% trans "Oracle unit" %}</th>
                 <th scope="col">{% trans "Issued to" %}</th>
                 <th scope="col">{% trans "Requests" %}</th>
                 <th scope="col" class="voucher">{% trans "Issue voucher number" %}</th>
@@ -104,6 +106,8 @@
                 <td>{{ row.description }}</td>
                 <td class="number" dir="ltr">{{ row.quantity }}</td>
                 <td>{{ row.unit|default:"—" }}</td>
+                <td class="number" dir="ltr">{% if row.unit_error %}—{% else %}{{ row.oracle_quantity }}{% endif %}</td>
+                <td>{{ row.oracle_unit|default:"—" }}</td>
                 <td>{{ row.place|default:"—" }}</td>
                 <td dir="ltr">{{ row.requests|join:", " }}</td>
                 <td class="voucher" dir="ltr">{% if row.voucher %}{{ row.voucher.number }}{% endif %}</td>

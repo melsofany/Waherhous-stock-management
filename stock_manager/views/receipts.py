@@ -29,6 +29,7 @@ from ..models import (
     StockDocument,
 )
 from ..permissions import is_warehouse_manager
+from ..units import UnitError, to_stock
 from .document_pages import RECENT_DOCUMENTS, announce, document_from_form
 from .transfers import site_accounts
 
@@ -41,10 +42,11 @@ logger = logging.getLogger(__name__)
 
 
 def _parse_receipt_lines(raw_lines):
-    """Normalise the submitted receipt lines into ``[(sku, quantity, description)]``.
+    """Normalise the submitted receipt lines into ``[(sku, quantity, description, unit)]``.
 
-    A repeated SKU in one delivery is summed, so the same item cannot be booked
-    twice from a double click.
+    A line may name the unit it was delivered in (a unit the item defines); a
+    blank unit means the item's stock unit. A repeated SKU in one unit is
+    summed, so the same item cannot be booked twice from a double click.
     """
     merged = {}
     for raw in raw_lines:
@@ -64,13 +66,15 @@ def _parse_receipt_lines(raw_lines):
         if quantity <= 0:
             raise ValueError(_("The received quantity must be greater than zero."))
         description = str(raw.get("description") or "").strip()
-        if sku in merged:
-            merged[sku] = (merged[sku][0] + quantity, merged[sku][1] or description)
+        unit = str(raw.get("unit") or "").strip()
+        key = (sku, unit)
+        if key in merged:
+            merged[key] = (merged[key][0] + quantity, merged[key][1] or description)
         else:
-            merged[sku] = (quantity, description)
+            merged[key] = (quantity, description)
     if not merged:
         raise ValueError(_("Add at least one item to receive."))
-    return [(sku, qty, desc) for sku, (qty, desc) in merged.items()]
+    return [(sku, qty, desc, unit) for (sku, unit), (qty, desc) in merged.items()]
 
 
 @api_view(["POST"])
@@ -107,7 +111,7 @@ def receive_from_supplier(request):
                 received_by=request.user if request.user.is_authenticated else None,
             )
             booked = []
-            for sku, quantity, description in lines:
+            for sku, quantity, description, unit in lines:
                 item, created = Item.objects.get_or_create(
                     sku=sku,
                     defaults={
@@ -118,8 +122,11 @@ def receive_from_supplier(request):
                 )
                 if created and not description:
                     item.description = sku
+                # The warehouse keeps the stock unit; a delivery in another
+                # unit is converted here. An undefined unit refuses the receipt.
+                stock_quantity = to_stock(item, quantity, unit)
                 Item.objects.filter(pk=item.pk).update(
-                    quantity=F("quantity") + quantity
+                    quantity=F("quantity") + stock_quantity
                 )
                 item.refresh_from_db()
                 GoodsReceiptLine.objects.create(
@@ -127,18 +134,22 @@ def receive_from_supplier(request):
                     item=item,
                     sku=sku,
                     description=description or item.description,
-                    quantity=quantity,
+                    quantity=stock_quantity,
                     unit=item.unit,
                 )
                 booked.append(
                     {
                         "sku": sku,
                         "description": description or item.description,
-                        "quantity": quantity,
+                        "quantity": stock_quantity,
+                        "received_quantity": quantity,
+                        "received_unit": unit or item.unit,
                         "warehouse_quantity": item.quantity,
                         "created_item": created,
                     }
                 )
+    except UnitError as exc:
+        return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
     except Exception:
         logger.error("Unexpected error while receiving a delivery.", exc_info=True)
         return Response(

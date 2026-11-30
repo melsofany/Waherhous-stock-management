@@ -297,7 +297,10 @@ class TestItemAdminCardFields:
         assert isinstance(django_admin.site._registry[Item], ItemAdmin)
         model_admin = django_admin.site._registry[Item]
 
-        assert set(model_admin.list_editable) == {"arabic_name", "sub_inventory", "unit"}
+        # The card fields, plus the unit configuration the stock conversion reads.
+        # Price, quantity and description still move only through the stock flow.
+        assert set(model_admin.list_editable) == {"arabic_name", "sub_inventory", "unit", "oracle_unit"}
+        assert any(inline.__name__ == "ItemUnitInline" for inline in model_admin.inlines)
         for field in ("retail_price", "quantity", "description"):
             assert field in model_admin.readonly_fields
 
