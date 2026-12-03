@@ -61,6 +61,7 @@ class TestItemSerializer:
             "internal_code",
             "group_total",
             "group_size",
+            "is_custody",
         }
 
 

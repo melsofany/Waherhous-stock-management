@@ -176,7 +176,7 @@ def issues_page(request):
     """Issues: to a site, to another project, or back to the supplier."""
     if request.method == "POST":
         doc_type = request.POST.get("doc_type", "")
-        if doc_type not in StockDocument.OUT_TYPES:
+        if doc_type not in StockDocument.ISSUE_TYPES:
             messages.error(request, _("Choose the type of issue."))
             return HttpResponseRedirect("/issues/")
         try:
@@ -196,18 +196,23 @@ def issues_page(request):
             "types": [
                 (value, _(label))
                 for value, label in StockDocument.TYPE_CHOICES
-                if value in StockDocument.OUT_TYPES
+                if value in StockDocument.ISSUE_TYPES
             ],
             "pending": StockDocument.objects.select_related("site", "created_by")
             .prefetch_related("lines")
-            .filter(status=StockDocument.PENDING, direction=StockDocument.OUT),
+            .filter(
+                status=StockDocument.PENDING,
+                direction=StockDocument.OUT,
+            )
+            .exclude(doc_type__in=StockDocument.CUSTODY_TYPES),
             "pending_title": _("Waiting for approval"),
             "back_url": "/issues/",
             "recent": StockDocument.objects.select_related(
                 "site", "created_by", "decided_by"
             )
             .prefetch_related("lines__voucher")
-            .filter(direction=StockDocument.OUT)[:RECENT_DOCUMENTS],
+            .filter(direction=StockDocument.OUT)
+            .exclude(doc_type__in=StockDocument.CUSTODY_TYPES)[:RECENT_DOCUMENTS],
             "request_groups": _request_groups(request.user),
             "is_manager": is_warehouse_manager(request.user),
             "number_label": _("Request number / paper number"),

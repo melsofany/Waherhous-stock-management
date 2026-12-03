@@ -227,7 +227,7 @@ def receipts_page(request):
     """Additions: PO receipt, transfer in from another project, site return."""
     if request.method == "POST":
         doc_type = request.POST.get("doc_type", "")
-        if doc_type not in StockDocument.IN_TYPES:
+        if doc_type not in StockDocument.RECEIPT_TYPES:
             messages.error(request, _("Choose the type of addition."))
             return HttpResponseRedirect("/receipts/")
         try:
@@ -247,14 +247,16 @@ def receipts_page(request):
             "types": [
                 (value, _(label))
                 for value, label in StockDocument.TYPE_CHOICES
-                if value in StockDocument.IN_TYPES
+                if value in StockDocument.RECEIPT_TYPES
             ],
             "recent": StockDocument.objects.select_related("site", "created_by")
             .prefetch_related("lines")
-            .filter(direction=StockDocument.IN)[:RECENT_DOCUMENTS],
+            .filter(direction=StockDocument.IN)
+            .exclude(doc_type__in=StockDocument.CUSTODY_TYPES)[:RECENT_DOCUMENTS],
             "pending": StockDocument.objects.select_related("site", "created_by")
             .prefetch_related("lines")
-            .filter(status=StockDocument.PENDING, direction=StockDocument.IN),
+            .filter(status=StockDocument.PENDING, direction=StockDocument.IN)
+            .exclude(doc_type__in=StockDocument.CUSTODY_TYPES),
             "pending_title": _("Additions waiting for approval"),
             "back_url": "/receipts/",
             "is_manager": is_warehouse_manager(request.user),

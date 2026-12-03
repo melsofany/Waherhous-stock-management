@@ -169,6 +169,9 @@ class Item(models.Model):
     )
     last_updated = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)  # Soft-delete flag
+    # A long-life article (laptop, tractor, tools) that goes out as custody
+    # (عهدة) and comes back, not as a consumed issue. Marked on /custody/.
+    is_custody = models.BooleanField(default=False, db_default=False)
     # The unit Oracle counts this article in, when it is not the stock unit
     # (e.g. the warehouse counts pallets, Oracle counts pieces). Blank means
     # Oracle uses the stock unit. Must be the stock unit or one of ItemUnit.
@@ -337,6 +340,10 @@ class StockDocument(models.Model):
     SUPPLIER_RETURN = "supplier_return"
     CORRECTION_IN = "correction_in"
     CORRECTION_OUT = "correction_out"
+    # Long-life items: out to a holder, back when it is returned. They are
+    # not an issue (صرف) and not a site's own stock.
+    CUSTODY_OUT = "custody_out"
+    CUSTODY_IN = "custody_in"
     TYPE_CHOICES = (
         (PO_RECEIPT, "Purchase order receipt"),
         (PROJECT_TRANSFER_IN, "Transfer in from another project"),
@@ -346,10 +353,17 @@ class StockDocument(models.Model):
         (SUPPLIER_RETURN, "Rejected / returned to supplier"),
         (CORRECTION_IN, "Correction of an addition: more received"),
         (CORRECTION_OUT, "Correction of an addition: less received"),
+        (CUSTODY_OUT, "Custody handover"),
+        (CUSTODY_IN, "Custody return"),
     )
-    IN_TYPES = (PO_RECEIPT, PROJECT_TRANSFER_IN, SITE_RETURN, CORRECTION_IN)
-    OUT_TYPES = (SITE_ISSUE, PROJECT_TRANSFER_OUT, SUPPLIER_RETURN, CORRECTION_OUT)
+    IN_TYPES = (PO_RECEIPT, PROJECT_TRANSFER_IN, SITE_RETURN, CORRECTION_IN, CUSTODY_IN)
+    OUT_TYPES = (SITE_ISSUE, PROJECT_TRANSFER_OUT, SUPPLIER_RETURN, CORRECTION_OUT, CUSTODY_OUT)
     CORRECTION_TYPES = (CORRECTION_IN, CORRECTION_OUT)
+    CUSTODY_TYPES = (CUSTODY_OUT, CUSTODY_IN)
+    # What the Issues and Additions pages offer: custody has its own page,
+    # and a type listed there would be a second way to move the same stock.
+    ISSUE_TYPES = (SITE_ISSUE, PROJECT_TRANSFER_OUT, SUPPLIER_RETURN)
+    RECEIPT_TYPES = (PO_RECEIPT, PROJECT_TRANSFER_IN, SITE_RETURN)
 
     PENDING = "pending"
     APPROVED = "approved"
@@ -659,6 +673,8 @@ class AuditEvent(models.Model):
     ITEM_DELETED = "item_deleted"
     ITEM_GROUPED = "item_grouped"
     ITEM_UNGROUPED = "item_ungrouped"
+    CUSTODY_HANDED = "custody_handed"
+    CUSTODY_RETURNED = "custody_returned"
     TRANSFER_SENT = "transfer_sent"
     TRANSFER_COMPLETED = "transfer_completed"
     DATA_IMPORTED = "data_imported"
@@ -696,6 +712,8 @@ class AuditEvent(models.Model):
         (ITEM_DELETED, _lazy("Item deleted")),
         (ITEM_GROUPED, _lazy("Oracle codes grouped under an internal code")),
         (ITEM_UNGROUPED, _lazy("Oracle code moved to another internal code")),
+        (CUSTODY_HANDED, _lazy("Custody handed over")),
+        (CUSTODY_RETURNED, _lazy("Custody returned")),
         (TRANSFER_SENT, _lazy("Transfer requested")),
         (TRANSFER_COMPLETED, _lazy("Transfer dispatched")),
         (DATA_IMPORTED, _lazy("Spreadsheet imported")),
@@ -745,6 +763,8 @@ class AuditEvent(models.Model):
         ITEM_DELETED: "items",
         ITEM_GROUPED: "items",
         ITEM_UNGROUPED: "items",
+        CUSTODY_HANDED: "documents",
+        CUSTODY_RETURNED: "documents",
         TRANSFER_SENT: "transfers",
         TRANSFER_COMPLETED: "transfers",
         DATA_IMPORTED: "data",
@@ -1122,3 +1142,96 @@ class AppRelease(models.Model):
         return self.version_code is not None and installed_code is not None and (
             self.version_code > installed_code
         )
+
+
+class CustodyHandover(models.Model):
+    """One long-life article handed to a holder (عهدة).
+
+    The handover deducts the warehouse through a ``custody_out`` document, and
+    each return adds the quantity back through a ``custody_in`` document. The
+    row is the balance between the two, never a second copy of the stock.
+    """
+
+    item = models.ForeignKey(
+        Item, on_delete=models.PROTECT, related_name="custody_handovers"
+    )
+    quantity = models.IntegerField(validators=[MinValueValidator(1)])
+    returned_quantity = models.IntegerField(default=0, validators=[MinValueValidator(0)])
+    # Who holds it. A person's name is the identity; the site is where they
+    # work, and it is optional because an engineer may carry a laptop between
+    # sites.
+    holder_name = models.CharField(max_length=150)
+    site = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="custody_handovers",
+    )
+    handed_at = models.DateField()
+    note = models.CharField(max_length=250, blank=True, default="")
+    document = models.ForeignKey(
+        StockDocument,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="custody_handovers",
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_custody_handovers",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-handed_at", "-id")
+        verbose_name = "Custody handover"
+        verbose_name_plural = "Custody handovers"
+
+    def __str__(self):
+        return f"{self.item_id} x{self.quantity} — {self.holder_name}"
+
+    @property
+    def quantity_held(self):
+        return self.quantity - self.returned_quantity
+
+    @property
+    def is_open(self):
+        return self.quantity_held > 0
+
+
+class CustodyReturn(models.Model):
+    """A quantity brought back from a custody handover."""
+
+    handover = models.ForeignKey(
+        CustodyHandover, on_delete=models.CASCADE, related_name="returns"
+    )
+    quantity = models.IntegerField(validators=[MinValueValidator(1)])
+    returned_at = models.DateField()
+    note = models.CharField(max_length=250, blank=True, default="")
+    document = models.ForeignKey(
+        StockDocument,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="custody_returns",
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_custody_returns",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-returned_at", "-id")
+        verbose_name = "Custody return"
+        verbose_name_plural = "Custody returns"
+
+    def __str__(self):
+        return f"{self.handover_id} x{self.quantity}"

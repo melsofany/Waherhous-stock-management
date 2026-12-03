@@ -42,6 +42,8 @@ TYPE_DIRECTION = {
     StockDocument.SITE_ISSUE: OUT,
     StockDocument.PROJECT_TRANSFER_OUT: OUT,
     StockDocument.SUPPLIER_RETURN: OUT,
+    StockDocument.CUSTODY_OUT: OUT,
+    StockDocument.CUSTODY_IN: IN,
 }
 
 # Types that move stock to or from a site's own stock as well as the warehouse.
@@ -217,7 +219,12 @@ def check_photo(data, content_type: str = "", name: str = ""):
 
 
 def _next_number(doc_type: str) -> str:
-    prefix = "RCV" if direction_of(doc_type) == IN else "ISS"
+    if doc_type == StockDocument.CUSTODY_OUT:
+        prefix = "CUS"
+    elif doc_type == StockDocument.CUSTODY_IN:
+        prefix = "CUR"
+    else:
+        prefix = "RCV" if direction_of(doc_type) == IN else "ISS"
     year = timezone.localdate().year
     stem = f"{prefix}-{year}-"
     last = (
@@ -278,6 +285,19 @@ def create_document(
 
     parsed = parse_lines(lines)
     arabic_names = _arabic_names(lines)
+    if doc_type == StockDocument.SITE_ISSUE:
+        custody = []
+        for sku, _quantity, _description, _unit in parsed:
+            item = _item_for_line(sku)
+            if item is not None and item.is_custody:
+                custody.append(sku)
+        if custody:
+            raise DocumentError(
+                _(
+                    "%(codes)s is a long-life item: hand it over as custody (عهدة) on the custody page, not as an issue."
+                )
+                % {"codes": "، ".join(custody)}
+            )
     if direction == IN:
         for sku, _quantity, description, _unit in parsed:
             if _item_for_line(sku) is None:

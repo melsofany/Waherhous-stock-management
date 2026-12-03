@@ -1257,6 +1257,89 @@ ARABIC.update(
 )
 
 
+# Custody (عهدة): a long-life item goes out to a holder and comes back.
+ARABIC.update(
+    {
+        "Custody": "العهد",
+        "Custody figures": "أرقام العهدة",
+        "Custody items": "أصناف العهدة",
+        "Custody item": "صنف العهدة",
+        "Custody catalogue": "دليل العهدة",
+        "Marked in the catalogue": "معلَّمة في الدليل",
+        "Quantity held": "الكمية تحت العهدة",
+        "Still with the holders": "ما زال مع المستلمين",
+        "Open handovers": "عهود مفتوحة",
+        "Not returned in full": "لم يُرجع بالكامل",
+        "Hand over as custody": "تسليم كعهدة",
+        "The item leaves the warehouse and stays with the holder until it is returned.":
+            "الصنف يخرج من المخزن ويبقى مع المستلم حتى يُرجع.",
+        "Only items marked as custody are accepted.": "يُقبل فقط الأصناف المعلَّمة كعهدة.",
+        "Holder": "المستلم",
+        "The person receiving the item": "الشخص الذي يستلم الصنف",
+        "No site": "بدون موقع",
+        "Handover date": "تاريخ التسليم",
+        "Custody paper number": "رقم مستند العهدة",
+        "Paper number": "رقم المستند",
+        "A paper number is booked once: the same number cannot move stock twice.":
+            "رقم المستند يُسجَّل مرة واحدة: نفس الرقم لا يحرّك المخزون مرتين.",
+        "Record the handover": "تسجيل التسليم",
+        "Open custody": "العهد القائمة",
+        "What the holders still have. A return puts the quantity back on the shelf.":
+            "ما زال مع المستلمين. الإرجاع يعيد الكمية إلى المخزن.",
+        "Handed": "المُسلَّم",
+        "Returned": "المُرتجع",
+        "Held": "تحت العهدة",
+        "Paper": "المستند",
+        "Receipt": "إيصال",
+        "Return": "إرجاع",
+        "Quantity returned": "الكمية المُرجعة",
+        "Return date": "تاريخ الإرجاع",
+        "Nothing is held as custody.": "لا توجد عهد قائمة.",
+        "Search the catalogue by item code or description":
+            "ابحث في الدليل بكود الصنف أو الوصف",
+        "Tick the long-life items. An item still held cannot be unticked until it is returned.":
+            "علّم الأصناف طويلة الأجل. الصنف الذي ما زال تحت العهدة لا يمكن إلغاء تعليمه حتى يُرجع.",
+        "In warehouse": "في المخزن",
+        "Save the catalogue": "حفظ الدليل",
+        "No items match this search.": "لا توجد أصناف مطابقة لهذا البحث.",
+        "Recent returns": "آخر الإرجاعات",
+        "No returns yet.": "لا توجد إرجاعات بعد.",
+        "Custody receipt": "إيصال عهدة",
+        "عهدة": "عهدة",
+        "Handed by": "المُسلِّم",
+        "Long-life items — laptops, tractors, tools — are handed over as custody and come back. They are not issued and consumed.":
+            "الأصناف طويلة الأجل — لاب توب، جرار، عدد — تُسلَّم كعهدة وتعود. لا تُصرف وتُستهلك.",
+        "Choose an item marked as custody.": "اختر صنفًا معلَّمًا كعهدة.",
+        "This item is closed; it cannot be handed over.":
+            "هذا الصنف مغلق؛ لا يمكن تسليمه كعهدة.",
+        "The quantity must be a whole number.": "الكمية يجب أن تكون عددًا صحيحًا.",
+        "The quantity must be at least 1.": "الكمية يجب أن تكون 1 على الأقل.",
+        "Enter the name of the person receiving the custody.":
+            "اكتب اسم الشخص الذي يستلم العهدة.",
+        "You can return at most %(held)s of %(sku)s: that is what is still held.":
+            "أقصى كمية يمكن إرجاعها من %(sku)s هي %(held)s: هذا ما تبقى في العهدة.",
+        "This item is still held as custody; return it before removing the mark.":
+            "هذا الصنف ما زال تحت العهدة؛ أرجعه قبل إزالة العلامة.",
+        "Custody mark: on": "علامة العهدة: مفعّلة",
+        "Custody mark: off": "علامة العهدة: متوقفة",
+        "Custody handed over": "تسليم عهدة",
+        "Custody returned": "إرجاع عهدة",
+        "Only a warehouse manager can record custody.":
+            "أمين المخزن فقط هو من يسجّل العهد.",
+        "Custody not found.": "العهدة غير موجودة.",
+        "%(sku)s was handed over to %(holder)s as custody.":
+            "تم تسليم %(sku)s إلى %(holder)s كعهدة.",
+        "The return of %(sku)s from %(holder)s was recorded.":
+            "تم تسجيل إرجاع %(sku)s من %(holder)s.",
+        "%(sku)s is now a custody item.": "%(sku)s أصبح صنف عهدة.",
+        "The custody catalogue was saved. %(count)s items changed.":
+            "تم حفظ دليل العهدة. تغيّر %(count)s صنفًا.",
+        "%(codes)s is a long-life item: hand it over as custody (عهدة) on the custody page, not as an issue.":
+            "%(codes)s صنف طويل الأجل: سلّمه كعهدة من صفحة العهد، وليس كصرف.",
+    }
+)
+
+
 def main():
     msgids = collect_msgids()
     missing = [msgid for msgid in msgids if msgid not in ARABIC]

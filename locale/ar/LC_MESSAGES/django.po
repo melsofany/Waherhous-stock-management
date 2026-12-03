@@ -10,11 +10,20 @@ msgstr ""
 msgid "%(active)s of %(total)s active"
 msgstr "%(active)s نشِط من %(total)s"
 
+msgid "%(codes)s is a long-life item: hand it over as custody (عهدة) on the custody page, not as an issue."
+msgstr "%(codes)s صنف طويل الأجل: سلّمه كعهدة من صفحة العهد، وليس كصرف."
+
 msgid "%(name)s was not bound to any phone."
 msgstr "حساب %(name)s مش مرتبط بأي هاتف."
 
 msgid "%(sku)s is already on a spending sheet; record its voucher there."
 msgstr "الصنف %(sku)s موجود بالفعل في صرفية؛ سجّل رقم إذنه من هناك."
+
+msgid "%(sku)s is now a custody item."
+msgstr "%(sku)s أصبح صنف عهدة."
+
+msgid "%(sku)s was handed over to %(holder)s as custody."
+msgstr "تم تسليم %(sku)s إلى %(holder)s كعهدة."
 
 msgid "(.xlsx — the sheet is the source of truth)"
 msgstr "(‎.xlsx — الملف هو مصدر البيانات)"
@@ -39,6 +48,9 @@ msgstr "المستند يأخذ %(max)s إذن صرف كحد أقصى."
 
 msgid "A durable address, not a file on this server: the server's disk is wiped on every deploy."
 msgstr "عنوان دائم وليس ملفًّا على هذا الخادم: قرص الخادم يُمحى مع كل نشر."
+
+msgid "A paper number is booked once: the same number cannot move stock twice."
+msgstr "رقم المستند يُسجَّل مرة واحدة: نفس الرقم لا يحرّك المخزون مرتين."
 
 msgid "A paper request belongs to one site; choose lines from one site only."
 msgstr "طلب الصرف الورقي يخص موقعًا واحدًا؛ اختر بنود موقع واحد فقط."
@@ -355,6 +367,9 @@ msgstr "اختر إذنًا من أذون هذا المستند للبند %(sku
 msgid "Choose an Oracle code."
 msgstr "اختر كود أوراكل."
 
+msgid "Choose an item marked as custody."
+msgstr "اختر صنفًا معلَّمًا كعهدة."
+
 msgid "Choose at least one Oracle code."
 msgstr "اختر كود أوراكل واحدًا على الأقل."
 
@@ -552,6 +567,42 @@ msgstr "الرقم الحالي"
 
 msgid "Current version"
 msgstr "الإصدار الحالي"
+
+msgid "Custody"
+msgstr "العهد"
+
+msgid "Custody catalogue"
+msgstr "دليل العهدة"
+
+msgid "Custody figures"
+msgstr "أرقام العهدة"
+
+msgid "Custody handed over"
+msgstr "تسليم عهدة"
+
+msgid "Custody item"
+msgstr "صنف العهدة"
+
+msgid "Custody items"
+msgstr "أصناف العهدة"
+
+msgid "Custody mark: off"
+msgstr "علامة العهدة: متوقفة"
+
+msgid "Custody mark: on"
+msgstr "علامة العهدة: مفعّلة"
+
+msgid "Custody not found."
+msgstr "العهدة غير موجودة."
+
+msgid "Custody paper number"
+msgstr "رقم مستند العهدة"
+
+msgid "Custody receipt"
+msgstr "إيصال عهدة"
+
+msgid "Custody returned"
+msgstr "إرجاع عهدة"
 
 msgid "DRAFT — not an issue voucher"
 msgstr "مسودة — ليست إذن صرف"
@@ -763,6 +814,9 @@ msgstr "أدخل رقم إذن الصرف."
 msgid "Enter the issue voucher number from the book."
 msgstr "اكتب رقم إذن الصرف من الدفتر."
 
+msgid "Enter the name of the person receiving the custody."
+msgstr "اكتب اسم الشخص الذي يستلم العهدة."
+
 msgid "Enter the permit amount as a number."
 msgstr "أدخل مبلغ الإذن كرقم."
 
@@ -886,11 +940,29 @@ msgstr "تجميع أكواد أوراكل"
 msgid "Group under a new code"
 msgstr "تجميع تحت كود جديد"
 
+msgid "Hand over as custody"
+msgstr "تسليم كعهدة"
+
+msgid "Handed"
+msgstr "المُسلَّم"
+
+msgid "Handed by"
+msgstr "المُسلِّم"
+
+msgid "Handover date"
+msgstr "تاريخ التسليم"
+
+msgid "Held"
+msgstr "تحت العهدة"
+
 msgid "Hello"
 msgstr "أهلًا"
 
 msgid "Hide"
 msgstr "إخفاء"
+
+msgid "Holder"
+msgstr "المستلم"
 
 msgid "Home"
 msgstr "الرئيسية"
@@ -915,6 +987,9 @@ msgstr "الرصيد الحالي"
 
 msgid "In stock unit"
 msgstr "بوحدة المخزن"
+
+msgid "In warehouse"
+msgstr "في المخزن"
 
 msgid "Inactive"
 msgstr "غير نشط"
@@ -1222,6 +1297,9 @@ msgstr "تسجيل الخروج"
 msgid "Logout"
 msgstr "تسجيل الخروج"
 
+msgid "Long-life items — laptops, tractors, tools — are handed over as custody and come back. They are not issued and consumed."
+msgstr "الأصناف طويلة الأجل — لاب توب، جرار، عدد — تُسلَّم كعهدة وتعود. لا تُصرف وتُستهلك."
+
 msgid "Mail receiver"
 msgstr "بريد الاستلام"
 
@@ -1248,6 +1326,9 @@ msgstr "علّم على الإذن بعد أن ينزّله مسئول الأو�
 
 msgid "Mark posted to Oracle"
 msgstr "تسجيلها في الأوراكل"
+
+msgid "Marked in the catalogue"
+msgstr "معلَّمة في الدليل"
 
 msgid "Match each request with its signed paper, enter the issued quantities and approve. The warehouse is deducted immediately."
 msgstr "طابق كل طلب مع ورقته الموقّعة، واكتب الكميات المصروفة ثم اعتمد. يُخصم من المخزن فورًا."
@@ -1363,8 +1444,14 @@ msgstr "لا توجد سجلات"
 msgid "No release notes."
 msgstr "لا توجد ملاحظات للإصدار."
 
+msgid "No returns yet."
+msgstr "لا توجد إرجاعات بعد."
+
 msgid "No rows match the filters."
 msgstr "لا توجد صفوف مطابقة للفلاتر."
+
+msgid "No site"
+msgstr "بدون موقع"
 
 msgid "No site requests are waiting"
 msgstr "لا توجد طلبات مواقع في الانتظار."
@@ -1405,6 +1492,9 @@ msgstr "مش مطلوب طالما القائمة فوق مقروءة. استخ�
 msgid "Not posted"
 msgstr "غير مُسجل"
 
+msgid "Not returned in full"
+msgstr "لم يُرجع بالكامل"
+
 msgid "Not signed in"
 msgstr "غير مسجَّل الدخول"
 
@@ -1422,6 +1512,9 @@ msgstr "لا يوجد ما ينتظر الصرف"
 
 msgid "Nothing changed: enter a different quantity."
 msgstr "لا يوجد تغيير: أدخل كمية مختلفة."
+
+msgid "Nothing is held as custody."
+msgstr "لا توجد عهد قائمة."
 
 msgid "Nothing is missing: every line has its document."
 msgstr "لا يوجد ناقص: كل بند له مستنده."
@@ -1504,6 +1597,9 @@ msgstr "مدير المخزن وحده هو من ينشر إصدارًا."
 msgid "Only a warehouse manager can record company permits."
 msgstr "مدير المخزن وحده يسجّل أذون الصرف."
 
+msgid "Only a warehouse manager can record custody."
+msgstr "أمين المخزن فقط هو من يسجّل العهد."
+
 msgid "Only a warehouse manager can upload the Oracle sheet."
 msgstr "مدير المخزن فقط يمكنه رفع شيت الأوراكل."
 
@@ -1519,6 +1615,9 @@ msgstr "إذن الصرف المعتمد فقط هو ما يمكن تسجيله 
 msgid "Only an issue permit is posted to Oracle."
 msgstr "إذن الصرف فقط هو ما يُسجل في الأوراكل."
 
+msgid "Only items marked as custody are accepted."
+msgstr "يُقبل فقط الأصناف المعلَّمة كعهدة."
+
 msgid "Only the warehouse manager can change an addition."
 msgstr "تعديل الإضافة لمدير المخزن فقط."
 
@@ -1531,8 +1630,14 @@ msgstr "سجل الصنف لموظفي المخزن فقط."
 msgid "Open"
 msgstr "فتح"
 
+msgid "Open custody"
+msgstr "العهد القائمة"
+
 msgid "Open full size"
 msgstr "فتح بالحجم الكامل"
+
+msgid "Open handovers"
+msgstr "عهود مفتوحة"
 
 msgid "Open the cards"
 msgstr "فتح الكروت"
@@ -1617,6 +1722,12 @@ msgstr "رقم أمر الشراء"
 
 msgid "Pages"
 msgstr "الصفحات"
+
+msgid "Paper"
+msgstr "المستند"
+
+msgid "Paper number"
+msgstr "رقم المستند"
 
 msgid "Paper orientation"
 msgstr "اتجاه الورقة"
@@ -1798,8 +1909,14 @@ msgstr "الكمية المسجلة"
 msgid "Quantity differs"
 msgstr "الكمية مختلفة"
 
+msgid "Quantity held"
+msgstr "الكمية تحت العهدة"
+
 msgid "Quantity on hand"
 msgstr "الكمية المتاحة"
+
+msgid "Quantity returned"
+msgstr "الكمية المُرجعة"
 
 msgid "Read from GitHub"
 msgstr "مقروء من GitHub"
@@ -1812,6 +1929,9 @@ msgstr "السبب"
 
 msgid "Reason for the correction"
 msgstr "سبب التصحيح"
+
+msgid "Receipt"
+msgstr "إيصال"
 
 msgid "Receipts (30 days)"
 msgstr "توريدات (30 يومًا)"
@@ -1849,11 +1969,17 @@ msgstr "أحدث أذون الصرف"
 msgid "Recent receipts"
 msgstr "أحدث التوريدات"
 
+msgid "Recent returns"
+msgstr "آخر الإرجاعات"
+
 msgid "Recently deducted in Oracle"
 msgstr "آخر ما تم تنزيله من الأوراكل"
 
 msgid "Record a build by hand (fallback)"
 msgstr "تسجيل بناء يدويًا (احتياطي)"
+
+msgid "Record the handover"
+msgstr "تسجيل التسليم"
 
 msgid "Record the number on the ticked lines"
 msgstr "تسجيل الرقم على البنود المحددة"
@@ -1951,8 +2077,17 @@ msgstr "سعر البيع"
 msgid "Retail price must be a valid number with up to 2 decimal places."
 msgstr "سعر البيع يجب أن يكون رقمًا صالحًا بحد أقصى منزلتين عشريتين."
 
+msgid "Return"
+msgstr "إرجاع"
+
+msgid "Return date"
+msgstr "تاريخ الإرجاع"
+
 msgid "Return from site to warehouse"
 msgstr "ارتجاع من الموقع إلى المخزن"
+
+msgid "Returned"
+msgstr "المُرتجع"
 
 msgid "Review"
 msgstr "مراجعة"
@@ -1989,6 +2124,9 @@ msgstr "حفظ التعديلات"
 
 msgid "Save the addition"
 msgstr "حفظ الإضافة"
+
+msgid "Save the catalogue"
+msgstr "حفظ الدليل"
 
 msgid "Save the issue"
 msgstr "حفظ الصرف"
@@ -2028,6 +2166,9 @@ msgstr "ابحث في مخزون الموقع بالكود أو الوصف..."
 
 msgid "Search sites by item code or site..."
 msgstr "ابحث بكود الصنف أو الموقع..."
+
+msgid "Search the catalogue by item code or description"
+msgstr "ابحث في الدليل بكود الصنف أو الوصف"
 
 msgid "Search values"
 msgstr "بحث في القيم"
@@ -2239,6 +2380,9 @@ msgstr "الجداول"
 msgid "Status"
 msgstr "الحالة"
 
+msgid "Still with the holders"
+msgstr "ما زال مع المستلمين"
+
 msgid "Stock currently held by your site"
 msgstr "المخزون الموجود حاليًا في موقعك"
 
@@ -2410,6 +2554,9 @@ msgstr "الكود المطبوع بجوار الاسم"
 msgid "The company voucher number is too long."
 msgstr "رقم إذن الشركة أطول من المسموح."
 
+msgid "The custody catalogue was saved. %(count)s items changed."
+msgstr "تم حفظ دليل العهدة. تغيّر %(count)s صنفًا."
+
 msgid "The date written on the paper, not today's date."
 msgstr "التاريخ المكتوب على الورقة، وليس تاريخ اليوم."
 
@@ -2451,6 +2598,9 @@ msgstr "سيتم حذف الصنف وسجل مخزونه."
 
 msgid "The item card settings were saved. %(count)s items were updated."
 msgstr "تم حفظ بيانات كارت الصنف. تم تحديث %(count)s صنف."
+
+msgid "The item leaves the warehouse and stays with the holder until it is returned."
+msgstr "الصنف يخرج من المخزن ويبقى مع المستلم حتى يُرجع."
 
 msgid "The limit is"
 msgstr "الحد هو"
@@ -2497,6 +2647,9 @@ msgstr "لا توجد كمية مصروفة في الإذن."
 msgid "The permit number is too long."
 msgstr "رقم الإذن أطول من المسموح."
 
+msgid "The person receiving the item"
+msgstr "الشخص الذي يستلم الصنف"
+
 msgid "The phone number is the identity: the app signs in with it (or with the user name), and the web form can be closed to this account."
 msgstr "رقم الهاتف هو الهوية: التطبيق بيدخل بيه (أو باسم الدخول)، وممكن تقفل دخول الويب للحساب ده."
 
@@ -2511,6 +2664,12 @@ msgstr "تقارن الهواتف هذا الرقم برقمها: يجب أن ي
 
 msgid "The photographed document"
 msgstr "صورة المستند"
+
+msgid "The quantity must be a whole number."
+msgstr "الكمية يجب أن تكون عددًا صحيحًا."
+
+msgid "The quantity must be at least 1."
+msgstr "الكمية يجب أن تكون 1 على الأقل."
 
 msgid "The received quantity must be a whole number."
 msgstr "الكمية المستلمة يجب أن تكون رقمًا صحيحًا."
@@ -2529,6 +2688,9 @@ msgstr "رقم الطلب أطول من المسموح."
 
 msgid "The request of %(name)s was refused."
 msgstr "تم رفض طلب %(name)s."
+
+msgid "The return of %(sku)s from %(holder)s was recorded."
+msgstr "تم تسجيل إرجاع %(sku)s من %(holder)s."
 
 msgid "The selected codes are now under internal code %(code)s."
 msgstr "الأكواد المحددة أصبحت تحت الكود الداخلي %(code)s."
@@ -2626,6 +2788,12 @@ msgstr "إذن الصرف ده تابع لموقع آخر."
 msgid "This issue permit was already posted to Oracle."
 msgstr "إذن الصرف ده مسجل بالفعل في الأوراكل."
 
+msgid "This item is closed; it cannot be handed over."
+msgstr "هذا الصنف مغلق؛ لا يمكن تسليمه كعهدة."
+
+msgid "This item is still held as custody; return it before removing the mark."
+msgstr "هذا الصنف ما زال تحت العهدة؛ أرجعه قبل إزالة العلامة."
+
 msgid "This number is the account. The app cannot change it."
 msgstr "هذا الرقم هو الحساب نفسه. التطبيق لا يستطيع تغييره."
 
@@ -2640,6 +2808,9 @@ msgstr "هذا الجدول يقارن الصنف بمجموع كل أكواده
 
 msgid "Tick the codes that name the same item, then put them under one internal code."
 msgstr "علّم الأكواد التي تسمّي الصنف نفسه، ثم ضعها تحت كود داخلي واحد."
+
+msgid "Tick the long-life items. An item still held cannot be unticked until it is returned."
+msgstr "علّم الأصناف طويلة الأجل. الصنف الذي ما زال تحت العهدة لا يمكن إلغاء تعليمه حتى يُرجع."
 
 msgid "To"
 msgstr "إلى"
@@ -2905,6 +3076,9 @@ msgstr "ويب وتطبيق"
 msgid "Web only"
 msgstr "ويب فقط"
 
+msgid "What the holders still have. A return puts the quantity back on the shelf."
+msgstr "ما زال مع المستلمين. الإرجاع يعيد الكمية إلى المخزن."
+
 msgid "What the sites asked for, and what is still to dispatch"
 msgstr "ما طلبته المواقع وما زال في انتظار الصرف."
 
@@ -2931,6 +3105,9 @@ msgstr "من يستطيع تسجيل الدخول، وماذا يستطيع كل
 
 msgid "Write the reason for the correction."
 msgstr "اكتب سبب التصحيح."
+
+msgid "You can return at most %(held)s of %(sku)s: that is what is still held."
+msgstr "أقصى كمية يمكن إرجاعها من %(sku)s هي %(held)s: هذا ما تبقى في العهدة."
 
 msgid "You cannot close your own account."
 msgstr "لا يمكنك إغلاق حسابك أنت."
@@ -3018,3 +3195,6 @@ msgstr "صنف بالمخزن"
 
 msgid "warehouse items"
 msgstr "أصناف بالمخزن"
+
+msgid "عهدة"
+msgstr "عهدة"

@@ -36,6 +36,8 @@ from .views import (
     issues_report_page,
     issue_permits_page,
     release_site_requests,
+    custody_page,
+    custody_receipt,
     spending_page,
     spending_sheet_page,
     spending_sheet_print,
@@ -164,6 +166,9 @@ urlpatterns = [
     path("issues/report/", issues_report_page, name="issues_report"),
     path("issues/requests/", release_site_requests, name="release_site_requests"),
     path("issues/<int:pk>/permits/", issue_permits_page, name="issue_permits"),
+    # Long-life items handed to a holder (عهدة), not issued and consumed.
+    path("custody/", custody_page, name="custody_page"),
+    path("custody/<int:pk>/print/", custody_receipt, name="custody_receipt"),
     path("spending/", spending_page, name="spending_page"),
     path("spending/<int:pk>/", spending_sheet_page, name="spending_sheet"),
     path(

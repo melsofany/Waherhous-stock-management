@@ -171,6 +171,9 @@ def _document_rows(date_from, date_to, site) -> list[MissingLine]:
         StockDocument.objects.select_related("site")
         .prefetch_related("lines__item__internal_group", "permits")
         .exclude(status=StockDocument.REJECTED)
+        # A custody handover has its own record and its own receipt; it is
+        # not an issue waiting for an issue voucher.
+        .exclude(doc_type__in=StockDocument.CUSTODY_TYPES)
     )
     if date_from:
         queryset = queryset.filter(created_at__date__gte=date_from)

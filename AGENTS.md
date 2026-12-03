@@ -53,7 +53,7 @@ suggestions (`COMMON_UNITS` in `documents.py`). Rules that the tests pin:
 
 ## Tests
 
-`python -m pytest -q tests/` — 886 pass, 3 skip (a user-supplied, gitignored
+`python -m pytest -q tests/` — 959 pass, 41 skip (a user-supplied, gitignored
 `spreadsheet_convert.py`). `pip install Pillow` and
 `python -m playwright install chromium` are needed for the full run; the e2e
 suites skip themselves when Chromium is missing.
@@ -883,6 +883,49 @@ item: every Oracle code keeps its own row, quantity, movements and documents.
 - Tests: `tests/test_item_codes.py` (18), `tests/test_barcodes.py` (17) + the
   migration cases in `tests/test_migrations_adopt_existing_db.py` (5). Full run:
   **886 passed, 3 skipped** (Chromium installed, so the E2E suites ran).
+
+## العهد: an item that comes back is a handover, not an issue
+
+The operator's rule: a laptop, a tractor or a tool is **عهدة** — it leaves the
+warehouse with a person and comes back. Recording it as صرف consumed it, so the
+shelf lost an asset that was still the company's.
+
+- **`Item.is_custody`** is the catalogue mark, and **`/custody/`** is its own
+  page (menu entry ``custody`` after Issues). `stock_manager/custody.py` is the
+  one rule set: `handover`, `return_custody`, `open_handovers`, `catalogue`,
+  `summary`, `recent_returns`, `set_custody`.
+- **A handover is a real stock movement, recorded once.** `handover()` writes a
+  `StockDocument` of type `CUSTODY_OUT` through `create_document(...,
+  pending=False)`, so the same conditional shelf check as every other issue
+  deducts `Item.quantity`. `CustodyHandover` holds the holder, site, date and
+  paper number; the document is the movement.
+- **A return is the other direction, not a deletion.** `return_custody()` writes
+  `CUSTODY_IN` and adds the quantity back, and refuses more than
+  ``quantity - returned_quantity`` — the row's own arithmetic is the ceiling.
+  The row stays as history; `is_open` is false once fully returned.
+- **Custody is never an issue.** `StockDocument.ISSUE_TYPES` (used by the issues
+  page, report and reconciliation) excludes both custody types, and
+  `create_document` refuses a `SITE_ISSUE` line whose item is marked custody.
+  The message names the custody page. The issues report and missing paperwork
+  therefore never list a handover.
+- **A paper number is booked once** (`external_ref`, the existing unique index):
+  a second handover with the same number is refused before stock moves.
+- **The catalogue cannot hide a held item.** Unticking a row with an open
+  handover is refused; otherwise the balance on the page and the mark in the
+  catalogue would disagree. `set_custody` audits `item_updated`.
+- **A site user sees only their own custody**: `open_handovers(site)` filters by
+  the holder's site, the receipt is 404 for a stranger, and the handover,
+  return and catalogue forms are manager-only.
+- **The receipt** (`/custody/<pk>/print/`) prints the holder, site, dates, the
+  paper number and the item lines plus every return, with signature lines for
+  the person handing over and the person receiving.
+- Migration `0021_custody` adds the column and the two tables through
+  `_adopt.ensure_models`, so a database built by `--run-syncdb` still deploys;
+  the two `AlterField`s are state-only (choices are not a constraint).
+- Tests: `tests/test_custody.py` (32) covers the deduction, both refusal paths,
+  partial/full/over return, the unique paper number, the catalogue guard, the
+  issue refusal, the report/reconciliation exclusion, site scoping and the
+  receipt. Full run: **959 passed, 41 skipped**.
 
 ## Spending sheets: approval, draft sheet, voucher number, Oracle
 

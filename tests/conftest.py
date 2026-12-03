@@ -129,6 +129,7 @@ def make_item(db):
         quantity=10,
         is_active=True,
         unit="",
+        is_custody=False,
     ):
         return Item.objects.create(
             sku=sku,
@@ -137,6 +138,7 @@ def make_item(db):
             quantity=quantity,
             is_active=is_active,
             unit=unit,
+            is_custody=is_custody,
         )
 
     return _make_item

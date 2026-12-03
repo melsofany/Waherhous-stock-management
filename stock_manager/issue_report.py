@@ -76,6 +76,10 @@ def build_report(date_from: date, date_to: date, *, doc_types=None):
     queryset = documents_in_range(date_from, date_to, direction=StockDocument.OUT)
     if doc_types:
         queryset = queryset.filter(doc_type__in=doc_types)
+    else:
+        # Custody is a handover, not an issue: its documents never belong in
+        # the consumption report.
+        queryset = queryset.exclude(doc_type__in=StockDocument.CUSTODY_TYPES)
 
     rows = []
     permits: list[dict] = []

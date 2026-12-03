@@ -42,6 +42,7 @@ from .labels import (
 )
 from .receipts import list_receipts, receipts_page, receive_from_supplier
 from .oracle import oracle_balance_page
+from .custody import custody_page, custody_receipt
 from .reconcile import (
     reconciliation_export,
     reconciliation_page,
@@ -80,6 +81,8 @@ __all__ = [
     "WarehouseLoginView",
     "app_config",
     "complete_transfer",
+    "custody_page",
+    "custody_receipt",
     "decide_document",
     "decide_stock_document_api",
     "document_detail",

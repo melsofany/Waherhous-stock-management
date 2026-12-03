@@ -28,6 +28,7 @@ class ItemSerializer(serializers.ModelSerializer):
             "internal_code",
             "group_total",
             "group_size",
+            "is_custody",
         ]
 
     def get_internal_code(self, obj):
