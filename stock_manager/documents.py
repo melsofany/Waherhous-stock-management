@@ -37,6 +37,8 @@ TYPE_DIRECTION = {
     StockDocument.PO_RECEIPT: IN,
     StockDocument.PROJECT_TRANSFER_IN: IN,
     StockDocument.SITE_RETURN: IN,
+    StockDocument.CORRECTION_IN: IN,
+    StockDocument.CORRECTION_OUT: OUT,
     StockDocument.SITE_ISSUE: OUT,
     StockDocument.PROJECT_TRANSFER_OUT: OUT,
     StockDocument.SUPPLIER_RETURN: OUT,
@@ -408,6 +410,8 @@ def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
         changed = []
         if current.status == StockDocument.PENDING:
             doc_type = header.get("doc_type") or current.doc_type
+            if doc_type in StockDocument.CORRECTION_TYPES:
+                raise DocumentError("A correction is made from the addition it corrects.")
             if doc_type not in StockDocument.IN_TYPES:
                 raise DocumentError("Choose the type of addition.")
             if doc_type != current.doc_type:
@@ -454,6 +458,72 @@ def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
             )
     current.refresh_from_db()
     return current
+
+
+def correct_addition(original, *, user, changes, reason: str) -> list[StockDocument]:
+    """Correct the quantities of an approved addition with correction documents.
+
+    ``changes`` maps each line of the addition to its right quantity. The
+    difference is booked as a new document: more received (correction in) or
+    less received (correction out), each pointing at the addition it corrects.
+    The addition itself is never changed, so its history stays true.
+    """
+    reason = str(reason or "").strip()[:500]
+    if not reason:
+        raise DocumentError("Write the reason for the correction.")
+    with transaction.atomic():
+        current = StockDocument.objects.select_for_update().get(pk=original.pk)
+        if current.direction != IN or current.doc_type in StockDocument.CORRECTION_TYPES:
+            raise DocumentError("Only an addition can be corrected.")
+        if current.status != StockDocument.APPROVED:
+            raise DocumentError("Only an approved addition is corrected; a pending one is edited.")
+        if current.oracle_posted_at is not None:
+            raise DocumentError(
+                "This addition is already posted to Oracle and cannot be corrected."
+            )
+
+        lines = {line.pk: line for line in current.lines.all()}
+        more, less = [], []
+        for raw_id, raw_quantity in changes.items():
+            try:
+                line = lines[int(raw_id)]
+            except (KeyError, TypeError, ValueError):
+                raise DocumentError("That line is not in this addition.")
+            try:
+                right = int(str(raw_quantity).strip())
+            except (TypeError, ValueError):
+                raise DocumentError(f"Enter a whole quantity for {line.sku}.")
+            if right < 0:
+                raise DocumentError(f"The quantity of {line.sku} cannot be negative.")
+            difference = right - line.quantity
+            if difference == 0:
+                continue
+            spec = {
+                "sku": line.sku,
+                "quantity": abs(difference),
+                "description": line.description,
+                "unit": line.unit,
+            }
+            (more if difference > 0 else less).append(spec)
+        if not more and not less:
+            raise DocumentError("Nothing changed: enter a different quantity.")
+
+        made = []
+        for doc_type, specs in ((StockDocument.CORRECTION_IN, more), (StockDocument.CORRECTION_OUT, less)):
+            if not specs:
+                continue
+            document = create_document(
+                doc_type=doc_type,
+                lines=specs,
+                counterparty=current.counterparty,
+                reference=current.number,
+                notes=reason,
+                created_by=user,
+            )
+            StockDocument.objects.filter(pk=document.pk).update(corrects=current)
+            document.refresh_from_db()
+            made.append(document)
+    return made
 
 
 def _check_header(doc_type, site, counterparty, location) -> None:

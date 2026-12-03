@@ -335,6 +335,8 @@ class StockDocument(models.Model):
     SITE_ISSUE = "site_issue"
     PROJECT_TRANSFER_OUT = "project_transfer_out"
     SUPPLIER_RETURN = "supplier_return"
+    CORRECTION_IN = "correction_in"
+    CORRECTION_OUT = "correction_out"
     TYPE_CHOICES = (
         (PO_RECEIPT, "Purchase order receipt"),
         (PROJECT_TRANSFER_IN, "Transfer in from another project"),
@@ -342,9 +344,12 @@ class StockDocument(models.Model):
         (SITE_ISSUE, "Issue to site"),
         (PROJECT_TRANSFER_OUT, "Transfer out to another project"),
         (SUPPLIER_RETURN, "Rejected / returned to supplier"),
+        (CORRECTION_IN, "Correction of an addition: more received"),
+        (CORRECTION_OUT, "Correction of an addition: less received"),
     )
-    IN_TYPES = (PO_RECEIPT, PROJECT_TRANSFER_IN, SITE_RETURN)
-    OUT_TYPES = (SITE_ISSUE, PROJECT_TRANSFER_OUT, SUPPLIER_RETURN)
+    IN_TYPES = (PO_RECEIPT, PROJECT_TRANSFER_IN, SITE_RETURN, CORRECTION_IN)
+    OUT_TYPES = (SITE_ISSUE, PROJECT_TRANSFER_OUT, SUPPLIER_RETURN, CORRECTION_OUT)
+    CORRECTION_TYPES = (CORRECTION_IN, CORRECTION_OUT)
 
     PENDING = "pending"
     APPROVED = "approved"
@@ -363,6 +368,15 @@ class StockDocument(models.Model):
     number = models.CharField(max_length=40, unique=True)
     direction = models.CharField(max_length=3, choices=DIRECTION_CHOICES)
     doc_type = models.CharField(max_length=32, choices=TYPE_CHOICES)
+    # The addition this document corrects, when it is a correction. The original
+    # is never edited; a wrong quantity is fixed by a document of its own.
+    corrects = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="corrections",
+    )
     status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=PENDING)
     source = models.CharField(max_length=8, choices=SOURCE_CHOICES, default=WEB)
     site = models.ForeignKey(

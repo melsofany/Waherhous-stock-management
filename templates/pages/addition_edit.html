@@ -112,4 +112,63 @@
         <a class="sap-btn sap-btn--ghost" href="/documents/{{ document.id }}/">{% trans "Cancel" %}</a>
     </div>
 </form>
+
+{% if not is_pending %}
+<form method="post" action="/documents/{{ document.id }}/correct/" class="sap-card" id="additionCorrectForm">
+    {% csrf_token %}
+    <header class="sap-card__header">
+        <h2 class="sap-card__title">{% trans "Correct the quantities" %}</h2>
+    </header>
+    <div class="sap-card__body">
+        <p class="sap-muted">{% trans "Enter the right quantity of each line. The difference is booked as a new correction document that points at this addition; this addition is not changed." %}</p>
+        <div class="sap-tablewrap">
+            <table class="sap-table" id="additionCorrectLines">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Item code" %}</th>
+                        <th scope="col">{% trans "Quantity booked" %}</th>
+                        <th scope="col">{% trans "Unit" %}</th>
+                        <th scope="col">{% trans "Right quantity" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                    <tr>
+                        <td dir="ltr">{{ line.sku }}</td>
+                        <td class="number" dir="ltr">{{ line.quantity }}</td>
+                        <td>{{ line.unit|default:"—" }}</td>
+                        <td>
+                            <input type="hidden" name="line_id" value="{{ line.pk }}">
+                            <input class="sap-input" type="number" name="new_quantity" min="0" value="{{ line.quantity }}" dir="ltr">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <label class="sap-field">
+            <span class="sap-label">{% trans "Reason for the correction" %}</span>
+            <input class="sap-input" type="text" name="reason" required>
+        </label>
+    </div>
+    <div class="sap-card__body sap-form-actions">
+        <button class="sap-btn sap-btn--emphasized" type="submit">{% trans "Book the correction" %}</button>
+    </div>
+</form>
+
+{% if corrections %}
+<section class="sap-card" id="additionCorrections">
+    <header class="sap-card__header">
+        <h2 class="sap-card__title">{% trans "Corrections of this addition" %}</h2>
+    </header>
+    <div class="sap-card__body">
+        <ul>
+            {% for correction in corrections %}
+            <li><a href="/documents/{{ correction.id }}/">{{ correction.number }}</a> — {{ correction.type_label }} — <span dir="ltr">{{ correction.created_at|date:"Y-m-d H:i" }}</span> — {{ correction.notes }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}
+{% endif %}
 {% endblock %}

@@ -55,8 +55,9 @@ def addition_edit(request, pk):
             "types": [
                 (value, _(label))
                 for value, label in StockDocument.TYPE_CHOICES
-                if value in StockDocument.IN_TYPES
+                if value in StockDocument.IN_TYPES and value not in StockDocument.CORRECTION_TYPES
             ],
+            "corrections": document.corrections.all(),
             "unit_options": stock_documents.COMMON_UNITS,
             "blank_rows": range(3),
         },
@@ -68,3 +69,35 @@ def additions_search(params):
     if not additions.has_filter(params):
         return None
     return additions.search(params)
+
+
+@ensure_csrf_cookie
+@login_required
+def addition_correct(request, pk):
+    """Book the quantities an approved addition should have had, as a correction."""
+    if request.method != "POST":
+        return HttpResponseRedirect(f"/documents/{pk}/edit/")
+    if not is_warehouse_manager(request.user):
+        messages.error(request, _("Only the warehouse manager can correct an addition."))
+        return HttpResponseRedirect(f"/documents/{pk}/")
+    document = StockDocument.objects.filter(pk=pk, direction=StockDocument.IN).first()
+    if document is None:
+        messages.error(request, _("Addition not found."))
+        return HttpResponseRedirect("/receipts/")
+
+    line_ids = request.POST.getlist("line_id")
+    quantities = request.POST.getlist("new_quantity")
+    changes = dict(zip(line_ids, quantities))
+    try:
+        made = stock_documents.correct_addition(
+            document,
+            user=request.user,
+            changes=changes,
+            reason=request.POST.get("reason", ""),
+        )
+    except stock_documents.DocumentError as exc:
+        messages.error(request, str(exc))
+        return HttpResponseRedirect(f"/documents/{pk}/edit/")
+    numbers = ", ".join(doc.number for doc in made)
+    messages.success(request, _("Correction booked: %(numbers)s.") % {"numbers": numbers})
+    return HttpResponseRedirect(f"/documents/{pk}/")
