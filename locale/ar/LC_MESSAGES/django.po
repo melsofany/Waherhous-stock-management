@@ -808,6 +808,9 @@ msgstr "أدخل رقم البناء (رقم صحيح يزيد فقط)."
 msgid "Enter the company voucher number."
 msgstr "أدخل رقم إذن الشركة."
 
+msgid "Enter the holder's national ID."
+msgstr "أدخل الرقم القومي للمستلم."
+
 msgid "Enter the issue permit number."
 msgstr "أدخل رقم إذن الصرف."
 
@@ -1362,6 +1365,9 @@ msgstr "تحرّك بلا رقم مستند"
 
 msgid "Name"
 msgstr "الاسم"
+
+msgid "National ID"
+msgstr "الرقم القومي"
 
 msgid "New addition"
 msgstr "إضافة جديدة"
@@ -2578,6 +2584,9 @@ msgstr "الملف أكبر من 10 ميجابايت."
 msgid "The file must match the exported layout."
 msgstr "يجب أن يطابق الملف تنسيق التصدير."
 
+msgid "The holder's national ID: 14 digits."
+msgstr "الرقم القومي للمستلم: 14 رقمًا."
+
 msgid "The internal code %(code)s does not exist."
 msgstr "الكود الداخلي %(code)s غير موجود."
 
@@ -2622,6 +2631,9 @@ msgstr "مش قادرين نقرأ قائمة النسخ المنشورة دلو
 
 msgid "The name printed at the top of every card"
 msgstr "الاسم المطبوع أعلى كل كارت"
+
+msgid "The national ID must be 14 digits, not %(count)s."
+msgstr "الرقم القومي يجب أن يكون 14 رقمًا، وليس %(count)s."
 
 msgid "The number printed in the voucher book"
 msgstr "الرقم المطبوع في دفتر إذن الصرف"

@@ -31,6 +31,27 @@ class CustodyError(ValueError):
     """A refusal the operator can act on."""
 
 
+NATIONAL_ID_DIGITS = 14
+
+
+def _digits(raw) -> str:
+    """Every digit in the text as ASCII: ٠١٢ and ۰۱۲ count as digits too."""
+    return "".join(str(int(ch)) for ch in str(raw or "") if ch.isdigit())
+
+
+def national_id(raw) -> str:
+    """The holder's national ID: 14 digits, however they were typed."""
+    value = _digits(raw)
+    if not value:
+        raise CustodyError(_("Enter the holder's national ID."))
+    if len(value) != NATIONAL_ID_DIGITS:
+        raise CustodyError(
+            _("The national ID must be 14 digits, not %(count)s.")
+            % {"count": len(value)}
+        )
+    return value
+
+
 def _whole_number(raw, message):
     try:
         value = int(str(raw).strip())
@@ -44,6 +65,7 @@ def handover(
     item,
     quantity,
     holder_name,
+    holder_national_id="",
     site=None,
     handed_at=None,
     note="",
@@ -63,6 +85,7 @@ def handover(
     holder_name = (holder_name or "").strip()[:150]
     if not holder_name:
         raise CustodyError(_("Enter the name of the person receiving the custody."))
+    holder_national_id = national_id(holder_national_id)
     handed_at = handed_at or timezone.localdate()
 
     with transaction.atomic():
@@ -81,6 +104,7 @@ def handover(
             item=item,
             quantity=quantity,
             holder_name=holder_name,
+            national_id=holder_national_id,
             site=site,
             handed_at=handed_at,
             note=(note or "").strip()[:250],

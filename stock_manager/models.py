@@ -1161,6 +1161,10 @@ class CustodyHandover(models.Model):
     # work, and it is optional because an engineer may carry a laptop between
     # sites.
     holder_name = models.CharField(max_length=150)
+    # The holder's national ID (الرقم القومي): the person who signs for the
+    # item, not just a name written on the paper. Blank on rows booked before
+    # the field existed, and the handover form refuses a blank one.
+    national_id = models.CharField(max_length=14, blank=True, default="")
     site = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,

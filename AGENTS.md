@@ -53,7 +53,7 @@ suggestions (`COMMON_UNITS` in `documents.py`). Rules that the tests pin:
 
 ## Tests
 
-`python -m pytest -q tests/` — 1006 pass, 41 skip (a user-supplied, gitignored
+`python -m pytest -q tests/` — 1010 pass, 41 skip (a user-supplied, gitignored
 `spreadsheet_convert.py`). `pip install Pillow` and
 `python -m playwright install chromium` are needed for the full run; the e2e
 suites skip themselves when Chromium is missing.
@@ -908,6 +908,13 @@ shelf lost an asset that was still the company's.
   `create_document` refuses a `SITE_ISSUE` line whose item is marked custody.
   The message names the custody page. The issues report and missing paperwork
   therefore never list a handover.
+- **The holder is a person with a national ID (الرقم القومي), not just a name.**
+  `CustodyHandover.national_id` (migration `0025`, adopted with `ensure_models`)
+  is required by `custody.handover()`, which stores digits only: `290-0101
+  1201234` and `٢٩٠٠١٠١١٢٠١٢٣٤` both become `29001011201234`, and anything that
+  is not exactly 14 digits is refused **before** the document exists. Rows
+  booked before the column existed keep an empty value and print `—`; the form
+  is the place that insists, so a legacy sheet can still be printed.
 - **A paper number is booked once** (`external_ref`, the existing unique index):
   a second handover with the same number is refused before stock moves.
 - **The catalogue cannot hide a held item.** Unticking a row with an open
@@ -916,16 +923,19 @@ shelf lost an asset that was still the company's.
 - **A site user sees only their own custody**: `open_handovers(site)` filters by
   the holder's site, the receipt is 404 for a stranger, and the handover,
   return and catalogue forms are manager-only.
-- **The receipt** (`/custody/<pk>/print/`) prints the holder, site, dates, the
-  paper number and the item lines plus every return, with signature lines for
-  the person handing over and the person receiving.
+- **The receipt** (`/custody/<pk>/print/`) prints the holder, the national ID,
+  site, dates, the paper number and the item lines plus every return, with
+  signature lines for the person handing over and the person receiving. The
+  open-custody and returns tables carry the ID in a `dir="ltr"` cell, because a
+  14-digit number re-orders in an RTL row.
 - Migration `0021_custody` adds the column and the two tables through
   `_adopt.ensure_models`, so a database built by `--run-syncdb` still deploys;
   the two `AlterField`s are state-only (choices are not a constraint).
-- Tests: `tests/test_custody.py` (32) covers the deduction, both refusal paths,
+- Tests: `tests/test_custody.py` (36) covers the deduction, both refusal paths,
+  the national ID (required, 14 digits, spaced and Arabic-Indic digits folded),
   partial/full/over return, the unique paper number, the catalogue guard, the
   issue refusal, the report/reconciliation exclusion, site scoping and the
-  receipt. Full run: **1006 passed, 41 skipped**.
+  receipt. Full run: **1010 passed, 41 skipped**.
 
 ## Spending sheets: approval, draft sheet, voucher number, Oracle
 
@@ -985,4 +995,4 @@ The operator types the code once; the line completes itself.
 - Tests: ``tests/test_item_lookup.py`` (7) covers names/unit/stock, internal
   code → Oracle code, a scanner's extra spaces, an unknown code, the sign-in
   requirement, and both pages loading the module with the hint.
-  Full run: **1006 passed, 41 skipped**.
+  Full run: **1010 passed, 41 skipped**.

@@ -57,6 +57,12 @@
                     placeholder="{% trans 'The person receiving the item' %}" required>
             </label>
             <label class="sap-field">
+                <span class="sap-label">{% trans "National ID" %}</span>
+                <input class="sap-input" type="text" name="national_id" dir="ltr"
+                    inputmode="numeric" maxlength="20" required>
+                <span class="sap-field__hint">{% trans "The holder's national ID: 14 digits." %}</span>
+            </label>
+            <label class="sap-field">
                 <span class="sap-label">{% trans "Site" %}</span>
                 <select class="sap-input" name="site">
                     <option value="">{% trans "No site" %}</option>
@@ -129,7 +135,12 @@
                         <td dir="ltr">{{ row.item.sku }}</td>
                         <td dir="ltr">{{ row.item.internal_code|default:"—" }}</td>
                         <td class="sap-table__wide">{{ row.item.description }}</td>
-                        <td>{{ row.holder_name }}</td>
+                        <td>
+                            {{ row.holder_name }}
+                            {% if row.national_id %}
+                            <div class="sap-muted" dir="ltr">{{ row.national_id }}</div>
+                            {% endif %}
+                        </td>
                         <td>{{ row.site.username|default:"—" }}</td>
                         <td class="sap-nowrap" dir="ltr">{{ row.handed_at|date:"Y-m-d" }}</td>
                         <td dir="ltr">{{ row.quantity }}</td>
@@ -263,7 +274,12 @@
                         <td class="sap-nowrap" dir="ltr">{{ row.returned_at|date:"Y-m-d" }}</td>
                         <td dir="ltr">{{ row.handover.item.sku }}</td>
                         <td class="sap-table__wide">{{ row.handover.item.description }}</td>
-                        <td>{{ row.handover.holder_name }}</td>
+                        <td>
+                            {{ row.handover.holder_name }}
+                            {% if row.handover.national_id %}
+                            <div class="sap-muted" dir="ltr">{{ row.handover.national_id }}</div>
+                            {% endif %}
+                        </td>
                         <td dir="ltr">{{ row.quantity }}</td>
                         <td class="sap-nowrap" dir="ltr">
                             {% if row.document_id %}
