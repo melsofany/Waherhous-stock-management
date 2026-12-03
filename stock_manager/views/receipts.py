@@ -30,6 +30,7 @@ from ..models import (
 )
 from ..permissions import is_warehouse_manager
 from ..units import UnitError, to_stock
+from .addition_changes import additions_search
 from .document_pages import RECENT_DOCUMENTS, announce, document_from_form
 from .transfers import site_accounts
 
@@ -257,6 +258,18 @@ def receipts_page(request):
             "pending_title": _("Additions waiting for approval"),
             "back_url": "/receipts/",
             "is_manager": is_warehouse_manager(request.user),
+            "search": request.GET,
+            "search_results": additions_search(request.GET),
+            "search_types": [
+                (value, _(label))
+                for value, label in StockDocument.TYPE_CHOICES
+                if value in StockDocument.IN_TYPES
+            ],
+            "search_statuses": [
+                (StockDocument.PENDING, _("Waiting for approval")),
+                (StockDocument.APPROVED, _("Approved")),
+                (StockDocument.REJECTED, _("Rejected")),
+            ],
             "form_title": _("New addition"),
             "form_hint": _("Stock goes IN"),
             "submit_label": _("Save the addition"),

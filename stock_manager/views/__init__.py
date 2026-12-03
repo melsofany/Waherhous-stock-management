@@ -22,6 +22,7 @@ x`` keeps working. Nothing here holds logic.
 from .config import app_config, get_edit_lock_status, set_edit_lock_status
 from .document_api import decide_stock_document_api, stock_documents_api
 from .document_pages import decide_document, document_detail, document_photo, stock_page
+from .addition_changes import addition_edit
 from .ledger import item_ledger_page
 from .issues import (
     issue_permits_page,
@@ -112,6 +113,7 @@ __all__ = [
     "stock_documents_api",
     "stock_page",
     "item_ledger_page",
+    "addition_edit",
     "submit_transfer_request",
     "switch_language",
     "transfer_item",

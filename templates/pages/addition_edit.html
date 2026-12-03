@@ -1,0 +1,115 @@
+{% extends "base_app.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Edit addition" %}{% endblock %}
+{% block crumb %}<a href="/receipts/">{% trans "Additions" %}</a>{% endblock %}
+{% block heading %}{% trans "Edit addition" %} {{ document.number }}{% endblock %}
+{% block subheading %}
+{% if is_pending %}
+{% trans "Waiting for approval: every part can still change, the lines included." %}
+{% else %}
+{% trans "Approved: the stock has already moved, so only the details can change. A wrong quantity is corrected by a new document." %}
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<form method="post" action="/documents/{{ document.id }}/edit/" class="sap-card" id="additionEditForm">
+    {% csrf_token %}
+    <div class="sap-card__body">
+        <div class="sap-form-grid">
+            {% if is_pending %}
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Type" %}</span>
+                <select class="sap-input" name="doc_type">
+                    {% for value, label in types %}
+                    <option value="{{ value }}"{% if document.doc_type == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            {% endif %}
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Supplier or project" %}</span>
+                <input class="sap-input" type="text" name="counterparty" value="{{ document.counterparty }}">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Reference" %}</span>
+                <input class="sap-input" type="text" name="reference" value="{{ document.reference }}" dir="ltr">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Document date" %}</span>
+                <input class="sap-input" type="date" name="document_date" value="{{ document.document_date|date:'Y-m-d'|default:'' }}">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Where the goods go" %}</span>
+                <input class="sap-input" type="text" name="location" value="{{ document.location }}">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Engineer" %}</span>
+                <input class="sap-input" type="text" name="engineer_name" value="{{ document.engineer_name }}">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Representative" %}</span>
+                <input class="sap-input" type="text" name="representative" value="{{ document.representative }}">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Notes" %}</span>
+                <input class="sap-input" type="text" name="notes" value="{{ document.notes }}">
+            </label>
+        </div>
+    </div>
+
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table" id="additionEditLines">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Item code" %}</th>
+                        <th scope="col">{% trans "English name" %}</th>
+                        <th scope="col">{% trans "Arabic name" %}</th>
+                        <th scope="col">{% trans "Quantity" %}</th>
+                        <th scope="col">{% trans "Unit" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                    <tr>
+                        {% if is_pending %}
+                        <td><input class="sap-input" type="text" name="sku" value="{{ line.sku }}" dir="ltr"></td>
+                        <td><input class="sap-input" type="text" name="description" value="{{ line.description }}"></td>
+                        <td><input class="sap-input" type="text" name="arabic_name" value="{{ line.arabic_name }}" dir="rtl"></td>
+                        <td><input class="sap-input" type="number" name="quantity" min="1" value="{{ line.quantity }}" dir="ltr"></td>
+                        <td><input class="sap-input" type="text" name="unit" value="{{ line.unit }}" list="unitOptions"></td>
+                        {% else %}
+                        <td dir="ltr">{{ line.sku }}</td>
+                        <td>{{ line.description }}</td>
+                        <td dir="rtl">{{ line.arabic_name|default:"—" }}</td>
+                        <td class="number" dir="ltr">{{ line.quantity }}</td>
+                        <td>{{ line.unit|default:"—" }}</td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                    {% if is_pending %}
+                    {% for _ in blank_rows %}
+                    <tr>
+                        <td><input class="sap-input" type="text" name="sku" dir="ltr"></td>
+                        <td><input class="sap-input" type="text" name="description"></td>
+                        <td><input class="sap-input" type="text" name="arabic_name" dir="rtl"></td>
+                        <td><input class="sap-input" type="number" name="quantity" min="1" dir="ltr"></td>
+                        <td><input class="sap-input" type="text" name="unit" list="unitOptions"></td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+            <datalist id="unitOptions">
+                {% for unit in unit_options %}<option value="{{ unit }}">{% endfor %}
+            </datalist>
+        </div>
+    </div>
+
+    <div class="sap-card__body sap-form-actions">
+        <button class="sap-btn sap-btn--emphasized" type="submit">{% trans "Save changes" %}</button>
+        <a class="sap-btn sap-btn--ghost" href="/documents/{{ document.id }}/">{% trans "Cancel" %}</a>
+    </div>
+</form>
+{% endblock %}

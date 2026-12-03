@@ -630,6 +630,7 @@ class AuditEvent(models.Model):
     LOGOUT = "logout"
     PASSWORD_CHANGED = "password_changed"
     DOCUMENT_CREATED = "document_created"
+    DOCUMENT_EDITED = "document_edited"
     DOCUMENT_APPROVED = "document_approved"
     DOCUMENT_REJECTED = "document_rejected"
     DOCUMENT_PERMIT = "document_permit"
@@ -666,6 +667,7 @@ class AuditEvent(models.Model):
         (LOGOUT, _lazy("Signed out")),
         (PASSWORD_CHANGED, _lazy("Password changed")),
         (DOCUMENT_CREATED, _lazy("Document created")),
+        (DOCUMENT_EDITED, _lazy("Document edited")),
         (DOCUMENT_APPROVED, _lazy("Document approved")),
         (DOCUMENT_REJECTED, _lazy("Document rejected")),
         (DOCUMENT_PERMIT, _lazy("Company voucher recorded")),
@@ -714,6 +716,7 @@ class AuditEvent(models.Model):
         LOGOUT: "auth",
         PASSWORD_CHANGED: "auth",
         DOCUMENT_CREATED: "documents",
+        DOCUMENT_EDITED: "documents",
         DOCUMENT_APPROVED: "documents",
         DOCUMENT_REJECTED: "documents",
         DOCUMENT_ORACLE_POSTED: "documents",

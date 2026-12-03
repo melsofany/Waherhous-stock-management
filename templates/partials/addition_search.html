@@ -1,0 +1,93 @@
+{% load i18n %}
+<section class="sap-card" aria-labelledby="additionSearchTitle">
+    <header class="sap-card__header">
+        <h2 class="sap-card__title" id="additionSearchTitle">{% trans "Find an addition" %}</h2>
+    </header>
+    <form method="get" action="/receipts/" class="sap-card__body" role="search" id="additionSearch">
+        <div class="sap-form-grid">
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Number, reference, supplier, item code or name" %}</span>
+                <input class="sap-input" type="search" name="q" value="{{ search.q|default:'' }}" dir="auto">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Type" %}</span>
+                <select class="sap-input" name="doc_type">
+                    <option value="">{% trans "All types" %}</option>
+                    {% for value, label in search_types %}
+                    <option value="{{ value }}"{% if search.doc_type == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Status" %}</span>
+                <select class="sap-input" name="status">
+                    <option value="">{% trans "All statuses" %}</option>
+                    {% for value, label in search_statuses %}
+                    <option value="{{ value }}"{% if search.status == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "From" %}</span>
+                <input class="sap-input" type="date" name="date_from" value="{{ search.date_from|default:'' }}">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "To" %}</span>
+                <input class="sap-input" type="date" name="date_to" value="{{ search.date_to|default:'' }}">
+            </label>
+        </div>
+        <div class="sap-form-actions">
+            <button class="sap-btn sap-btn--emphasized" type="submit">{% trans "Search" %}</button>
+            <a class="sap-btn sap-btn--ghost" href="/receipts/">{% trans "Clear" %}</a>
+        </div>
+    </form>
+
+    {% if search_results is not None %}
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table" id="additionSearchResults">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Document" %}</th>
+                        <th scope="col">{% trans "Type" %}</th>
+                        <th scope="col">{% trans "Site / supplier" %}</th>
+                        <th scope="col">{% trans "Reference" %}</th>
+                        <th scope="col">{% trans "Items" %}</th>
+                        <th scope="col">{% trans "Quantity" %}</th>
+                        <th scope="col">{% trans "Status" %}</th>
+                        <th scope="col">{% trans "Date" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for document in search_results %}
+                    <tr>
+                        <td><a href="/documents/{{ document.id }}/">{{ document.number }}</a></td>
+                        <td>{{ document.type_label }}</td>
+                        <td>{% if document.site %}{{ document.site.username }}{% else %}{{ document.counterparty|default:"—" }}{% endif %}</td>
+                        <td>{{ document.reference|default:"—" }}</td>
+                        <td>{{ document.lines.all|length }}</td>
+                        <td>{{ document.total_quantity }}</td>
+                        <td>
+                            {% if document.status == "approved" %}
+                            <span class="sap-pill sap-pill--positive">{% trans "Approved" %}</span>
+                            {% elif document.status == "pending" %}
+                            <span class="sap-pill sap-pill--info">{% trans "Pending approval" %}</span>
+                            {% else %}
+                            <span class="sap-pill sap-pill--critical">{% trans "Rejected" %}</span>
+                            {% endif %}
+                        </td>
+                        <td dir="ltr">{{ document.created_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="sap-empty">
+                            <span class="sap-empty__title">{% trans "No addition matches the search." %}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</section>

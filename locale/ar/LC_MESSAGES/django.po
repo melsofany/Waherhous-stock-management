@@ -121,6 +121,9 @@ msgstr "إضافة غير معتمدة"
 msgid "Addition not approved — the stock was never increased"
 msgstr "إضافة لم تُعتمد — المخزون لم يزد"
 
+msgid "Addition not found."
+msgstr "السند غير موجود."
+
 msgid "Additions"
 msgstr "الإضافة"
 
@@ -153,6 +156,9 @@ msgstr "كل المواقع"
 
 msgid "All statuses"
 msgstr "كل الحالات"
+
+msgid "All types"
+msgstr "كل الأنواع"
 
 msgid "Amount"
 msgstr "المبلغ"
@@ -210,6 +216,9 @@ msgstr "معتمد"
 
 msgid "Approved by"
 msgstr "اعتمده"
+
+msgid "Approved: the stock has already moved, so only the details can change. A wrong quantity is corrected by a new document."
+msgstr "معتمد: الكميات دخلت المخزن فعلاً، فلا يتغير إلا البيانات. الكمية الغلط تُصحَّح بسند جديد."
 
 msgid "Arabic Item"
 msgstr "اسم الصنف بالعربي"
@@ -625,6 +634,9 @@ msgstr "إنشاء مستند"
 msgid "Document date"
 msgstr "تاريخ المستند"
 
+msgid "Document edited"
+msgstr "تم تعديل السند"
+
 msgid "Document no."
 msgstr "رقم المستند"
 
@@ -679,6 +691,9 @@ msgstr "كل سطر استلام يجب أن يحتوي على صنف وكمية
 msgid "Edit"
 msgstr "تعديل"
 
+msgid "Edit addition"
+msgstr "تعديل الإضافة"
+
 msgid "Edit item"
 msgstr "تعديل الصنف"
 
@@ -687,6 +702,9 @@ msgstr "قفل التعديل: %(state)s"
 
 msgid "Email"
 msgstr "البريد الإلكتروني"
+
+msgid "Engineer"
+msgstr "المهندس"
 
 msgid "English name"
 msgstr "الاسم الإنجليزي"
@@ -795,6 +813,9 @@ msgstr "تصفية"
 
 msgid "Filter column"
 msgstr "فلتر العمود"
+
+msgid "Find an addition"
+msgstr "البحث عن إضافة"
 
 msgid "First name"
 msgstr "الاسم الأول"
@@ -1261,6 +1282,9 @@ msgstr "لم يتم رفع شيت أوراكل بعد."
 msgid "No accounts yet."
 msgstr "لا توجد حسابات بعد."
 
+msgid "No addition matches the search."
+msgstr "لا توجد إضافة مطابقة للبحث."
+
 msgid "No additions yet."
 msgstr "لا توجد إضافات بعد."
 
@@ -1393,6 +1417,9 @@ msgstr "الرقم %(number)s مسجّل بالفعل كإذن على المست
 msgid "Number %(number)s is already recorded as an issue voucher."
 msgstr "الرقم %(number)s مسجّل بالفعل كإذن صرف."
 
+msgid "Number, reference, supplier, item code or name"
+msgstr "الرقم أو المرجع أو المورد أو كود الصنف أو الاسم"
+
 msgid "OK"
 msgstr "موافق"
 
@@ -1458,6 +1485,9 @@ msgstr "إذن الصرف المعتمد فقط هو ما يمكن تسجيله 
 
 msgid "Only an issue permit is posted to Oracle."
 msgstr "إذن الصرف فقط هو ما يُسجل في الأوراكل."
+
+msgid "Only the warehouse manager can change an addition."
+msgstr "تعديل الإضافة لمدير المخزن فقط."
 
 msgid "Only warehouse staff can open the item record."
 msgstr "سجل الصنف لموظفي المخزن فقط."
@@ -1909,6 +1939,9 @@ msgstr "الصفوف المعروضة"
 msgid "Save"
 msgstr "حفظ"
 
+msgid "Save changes"
+msgstr "حفظ التعديلات"
+
 msgid "Save the addition"
 msgstr "حفظ الإضافة"
 
@@ -2215,6 +2248,9 @@ msgstr "توريدات الموردين"
 msgid "Supplier name"
 msgstr "اسم المورد"
 
+msgid "Supplier or project"
+msgstr "المورد أو المشروع"
+
 msgid "Supplier or project name"
 msgstr "اسم المورد أو المشروع"
 
@@ -2271,6 +2307,9 @@ msgstr "أُغلق حساب %(name)s."
 
 msgid "The account of %(name)s was reopened."
 msgstr "أُعيد فتح حساب %(name)s."
+
+msgid "The addition was saved."
+msgstr "تم حفظ الإضافة."
 
 msgid "The app account %(name)s was created. They sign in with the phone number."
 msgstr "تم إنشاء حساب التطبيق %(name)s. يسجّل الدخول برقم الهاتف."
@@ -2757,6 +2796,9 @@ msgstr "منتظر إذن صرف"
 
 msgid "Waiting for approval"
 msgstr "في انتظار الاعتماد"
+
+msgid "Waiting for approval: every part can still change, the lines included."
+msgstr "في انتظار الاعتماد: يمكن تغيير كل البيانات، والأصناف كمان."
 
 msgid "Waiting for voucher numbers"
 msgstr "منتظرة أرقام الأذون"

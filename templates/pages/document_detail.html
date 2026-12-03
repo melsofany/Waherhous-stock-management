@@ -9,6 +9,11 @@
 {% endblock %}
 
 {% block content %}
+{% if is_manager and document.direction == "in" %}
+<div class="sap-form-actions">
+    <a class="sap-btn sap-btn--emphasized" href="/documents/{{ document.id }}/edit/">{% trans "Edit addition" %}</a>
+</div>
+{% endif %}
 
 <div class="sap-tiles">
     <div class="sap-tile">
