@@ -1275,6 +1275,11 @@ ARABIC.update(
             "الصنف يخرج من المخزن ويبقى مع المستلم حتى يُرجع.",
         "Only items marked as custody are accepted.": "يُقبل فقط الأصناف المعلَّمة كعهدة.",
         "Holder": "المستلم",
+        "National ID": "الرقم القومي",
+        "The holder's national ID: 14 digits.": "الرقم القومي للمستلم: 14 رقمًا.",
+        "Enter the holder's national ID.": "أدخل الرقم القومي للمستلم.",
+        "The national ID must be 14 digits, not %(count)s.":
+            "الرقم القومي يجب أن يكون 14 رقمًا، وليس %(count)s.",
         "The person receiving the item": "الشخص الذي يستلم الصنف",
         "No site": "بدون موقع",
         "Handover date": "تاريخ التسليم",

@@ -27,7 +27,11 @@ def laptop(make_item):
     )
 
 
+NATIONAL_ID = "29001011201234"
+
+
 def hand_over(laptop, *, quantity=2, holder="Eng. Ali", **kwargs):
+    kwargs.setdefault("holder_national_id", NATIONAL_ID)
     return custody.handover(
         item=laptop, quantity=quantity, holder_name=holder, **kwargs
     )
@@ -39,6 +43,7 @@ class TestHandover:
             item=laptop,
             quantity=2,
             holder_name="Eng. Ali",
+            holder_national_id=NATIONAL_ID,
             paper_no="CUS-9001",
             user=manager,
         )
@@ -55,20 +60,61 @@ class TestHandover:
     def test_a_non_custody_item_is_refused(self, make_item):
         item = make_item(sku="WIDGET-1", quantity=5)
         with pytest.raises(custody.CustodyError):
-            custody.handover(item=item, quantity=1, holder_name="Eng. Ali")
+            custody.handover(
+                item=item,
+                quantity=1,
+                holder_name="Eng. Ali",
+                holder_national_id=NATIONAL_ID,
+            )
         item.refresh_from_db()
         assert item.quantity == 5
         assert StockDocument.objects.count() == 0
 
     def test_a_handover_needs_a_holder(self, laptop):
         with pytest.raises(custody.CustodyError):
-            custody.handover(item=laptop, quantity=1, holder_name="  ")
+            custody.handover(
+                item=laptop,
+                quantity=1,
+                holder_name="  ",
+                holder_national_id=NATIONAL_ID,
+            )
         laptop.refresh_from_db()
         assert laptop.quantity == 10
 
+    def test_a_handover_needs_the_holder_national_id(self, laptop):
+        with pytest.raises(custody.CustodyError) as exc:
+            custody.handover(item=laptop, quantity=1, holder_name="Eng. Ali")
+        assert "national ID" in str(exc.value)
+        laptop.refresh_from_db()
+        assert laptop.quantity == 10
+        assert StockDocument.objects.count() == 0
+
+    def test_the_national_id_must_be_fourteen_digits(self, laptop):
+        with pytest.raises(custody.CustodyError) as exc:
+            custody.handover(
+                item=laptop,
+                quantity=1,
+                holder_name="Eng. Ali",
+                holder_national_id="2900101120",
+            )
+        assert "14" in str(exc.value)
+        assert CustodyHandover.objects.count() == 0
+
+    def test_the_national_id_is_stored_as_digits(self, laptop):
+        spaced = hand_over(laptop, quantity=1, holder_national_id="290-0101 1201234")
+        arabic = hand_over(laptop, quantity=1, holder_national_id="٢٩٠٠١٠١١٢٠١٢٣٤")
+
+        assert spaced.national_id == NATIONAL_ID
+        assert arabic.national_id == NATIONAL_ID
+
     def test_a_handover_cannot_exceed_the_shelf(self, laptop):
         with pytest.raises(documents.DocumentError):
-            custody.handover(item=laptop, quantity=11, holder_name="Eng. Ali")
+            custody.handover(
+                item=laptop,
+                quantity=11,
+                holder_name="Eng. Ali",
+                holder_national_id=NATIONAL_ID,
+            )
         laptop.refresh_from_db()
         assert laptop.quantity == 10
 
@@ -271,6 +317,15 @@ class TestThePage:
         assert "Eng. Mona" in body
         assert "CUS-77" in body
         assert "LAP-1" in body
+        assert NATIONAL_ID in body
+
+    def test_the_open_custody_table_shows_the_national_id(
+        self, laptop, client, manager
+    ):
+        hand_over(laptop, quantity=1, holder="Eng. Mona")
+        client.force_login(manager)
+        body = client.get("/custody/").content.decode()
+        assert NATIONAL_ID in body
 
     def test_a_stranger_cannot_read_the_receipt(
         self, laptop, client, shop_user, other_shop_user
@@ -288,6 +343,7 @@ class TestThePage:
                 "sku": laptop.pk,
                 "quantity": "3",
                 "holder_name": "Eng. Omar",
+                "national_id": NATIONAL_ID,
                 "handed_at": date.today().isoformat(),
             },
         )
@@ -323,6 +379,7 @@ class TestThePage:
                 "sku": "LAP-1",
                 "quantity": "1",
                 "holder_name": "Eng. Omar",
+                "national_id": NATIONAL_ID,
             },
         )
 
@@ -341,6 +398,7 @@ class TestThePage:
                 "sku": "LAP-1",
                 "quantity": "1",
                 "holder_name": "Eng. Omar",
+                "national_id": NATIONAL_ID,
             },
             follow=True,
         )

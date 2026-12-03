@@ -59,6 +59,7 @@ def custody_page(request):
                     item=item,
                     quantity=request.POST.get("quantity", ""),
                     holder_name=request.POST.get("holder_name", ""),
+                    holder_national_id=request.POST.get("national_id", ""),
                     site=_site_from_post(request),
                     handed_at=form_date(request.POST.get("handed_at")),
                     note=request.POST.get("note", ""),
