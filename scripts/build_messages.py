@@ -1336,6 +1336,14 @@ ARABIC.update(
             "تم حفظ دليل العهدة. تغيّر %(count)s صنفًا.",
         "%(codes)s is a long-life item: hand it over as custody (عهدة) on the custody page, not as an issue.":
             "%(codes)s صنف طويل الأجل: سلّمه كعهدة من صفحة العهد، وليس كصرف.",
+        "This is a custody item: hand it over on the Custody page, not as an issue.":
+            "هذا صنف عهدة: يُسلَّم من صفحة العهد، وليس كصرف.",
+        "This item is closed.": "هذا الصنف موقوف.",
+        "This code is not in the catalogue.": "هذا الكود غير مسجَّل في الدليل.",
+        "In warehouse:": "المتاح في المخزن:",
+        "Type an item code.": "اكتب كود الصنف.",
+        "The code %(code)s is not in the catalogue.":
+            "الكود %(code)s غير مسجَّل في الدليل.",
     }
 )
 

@@ -19,6 +19,7 @@ from .views import (
     list_receipts,
     list_sites,
     item_barcode,
+    item_lookup_api,
     item_card_settings,
     manual_item_cards,
     print_item_cards,
@@ -82,6 +83,7 @@ urlpatterns = [
     # Must precede the router include: its lookup regex is `.+`, which would
     # otherwise match `api/items/<sku>/barcode.svg` as an item detail.
     path("api/items/<str:sku>/barcode.svg", item_barcode, name="item_barcode"),
+    path("api/items/lookup/", item_lookup_api, name="item_lookup_api"),
     # Registered before the router: its lookup regex is `.+` and would
     # otherwise swallow these sub-paths as an item detail.
     path("api/documents/", stock_documents_api, name="stock_documents_api"),

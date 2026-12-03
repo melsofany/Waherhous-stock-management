@@ -53,7 +53,7 @@ suggestions (`COMMON_UNITS` in `documents.py`). Rules that the tests pin:
 
 ## Tests
 
-`python -m pytest -q tests/` — 959 pass, 41 skip (a user-supplied, gitignored
+`python -m pytest -q tests/` — 1004 pass, 41 skip (a user-supplied, gitignored
 `spreadsheet_convert.py`). `pip install Pillow` and
 `python -m playwright install chromium` are needed for the full run; the e2e
 suites skip themselves when Chromium is missing.
@@ -925,7 +925,7 @@ shelf lost an asset that was still the company's.
 - Tests: `tests/test_custody.py` (32) covers the deduction, both refusal paths,
   partial/full/over return, the unique paper number, the catalogue guard, the
   issue refusal, the report/reconciliation exclusion, site scoping and the
-  receipt. Full run: **959 passed, 41 skipped**.
+  receipt. Full run: **1004 passed, 41 skipped**.
 
 ## Spending sheets: approval, draft sheet, voucher number, Oracle
 
@@ -955,3 +955,27 @@ The paper trail follows the company's own order; keep the code matching it.
   `/spending/<id>/print/` (the DRAFT). `/issues/report/` is the read-only report.
 - The handwritten voucher is «إذن الصرف»; the older company permits keep their
   wording («إذن مسجّل على المستند») so the two are never confused.
+
+## A typed code fills the line (الإضافة / الصرف)
+
+The operator types the code once; the line completes itself.
+
+- **One endpoint resolves every spelling**: ``GET /api/items/lookup/?code=…``
+  (``views/document_api.py::item_lookup_api``) uses
+  ``documents.find_item_by_code``, so an Oracle code, our internal code and a
+  scanned label answer with the same item. An internal code answers with the
+  member Oracle code whose balance moves, and the form replaces the typed code
+  with it.
+- **One script for both pages**: ``static/js/document-form.js`` owns the site
+  field, adding/removing a line and the lookup; ``receipts.html`` and
+  ``issues.html`` load it instead of their two identical inline copies.
+- **It fills the catalogue, never a guess**: English description, Arabic name,
+  unit and a stock hint. An unknown code leaves the fields for a new item (the
+  additions flow) and says so; a custody item says it is handed over on the
+  Custody page, not issued.
+- **The hint is its own grid row** (``.sap-line__hint``, ``grid-column: 1 / -1``)
+  and is hidden while empty, so it never shifts the five inputs beside it.
+- Tests: ``tests/test_item_lookup.py`` (7) covers names/unit/stock, internal
+  code → Oracle code, a scanner's extra spaces, an unknown code, the sign-in
+  requirement, and both pages loading the module with the hint.
+  Full run: **1004 passed, 41 skipped**.

@@ -17,6 +17,41 @@ from ..models import (
 from ..permissions import is_warehouse_manager
 
 
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def item_lookup_api(request):
+    """Fill a document line from a typed code.
+
+    The operator may type the Oracle code, our internal code or a scanned
+    label; ``find_item_by_code`` folds all three to one item, so the form
+    never fills the names of a different article.
+    """
+    code = (request.GET.get("code") or "").strip()
+    if not code:
+        return Response(
+            {"detail": _("Type an item code.")}, status=status.HTTP_400_BAD_REQUEST
+        )
+    item = stock_documents.find_item_by_code(code)
+    if item is None:
+        return Response(
+            {"detail": _("The code %(code)s is not in the catalogue.") % {"code": code}},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    return Response(
+        {
+            "code": item.sku,
+            "typed": code,
+            "description": item.description,
+            "arabic_name": item.arabic_name,
+            "unit": item.unit or "",
+            "quantity": item.quantity,
+            "internal_code": item.internal_code,
+            "is_custody": item.is_custody,
+            "is_active": item.is_active,
+        }
+    )
+
+
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def stock_documents_api(request):

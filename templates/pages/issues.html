@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% trans "Issues" %}{% endblock %}
 {% block crumb %}{% trans "Issues" %}{% endblock %}
@@ -97,34 +97,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-    (function () {
-        var lines = document.getElementById("documentLines");
-        var add = document.getElementById("addLine");
-        var type = document.getElementById("docType");
-        var siteTypes = (document.getElementById("documentForm").dataset.siteTypes || "").split(",");
-        var siteField = document.getElementById("siteField");
-
-        function syncSite() {
-            var needsSite = siteTypes.indexOf(type.value) !== -1;
-            siteField.classList.toggle("d-none", !needsSite);
-            document.getElementById("siteSelect").required = needsSite;
-        }
-
-        add.addEventListener("click", function () {
-            var row = lines.querySelector(".sap-line").cloneNode(true);
-            row.querySelectorAll("input").forEach(function (input) { input.value = ""; });
-            lines.appendChild(row);
-        });
-
-        lines.addEventListener("click", function (event) {
-            var button = event.target.closest(".remove-line");
-            if (!button || lines.children.length === 1) { return; }
-            button.closest(".sap-line").remove();
-        });
-
-        type.addEventListener("change", syncSite);
-        syncSite();
-    })();
-</script>
+<script src="{% static 'js/document-form.js' %}" defer></script>
 {% endblock %}

@@ -991,6 +991,9 @@ msgstr "بوحدة المخزن"
 msgid "In warehouse"
 msgstr "في المخزن"
 
+msgid "In warehouse:"
+msgstr "المتاح في المخزن:"
+
 msgid "Inactive"
 msgstr "غير نشط"
 
@@ -2545,6 +2548,9 @@ msgstr "البصمة يجب أن تكون 64 حرفًا سادس عشريًا."
 msgid "The chosen lines have no voucher number."
 msgstr "البنود المحددة ليس لها رقم إذن."
 
+msgid "The code %(code)s is not in the catalogue."
+msgstr "الكود %(code)s غير مسجَّل في الدليل."
+
 msgid "The code %(sku)s does not exist."
 msgstr "الكود %(sku)s غير موجود."
 
@@ -2779,6 +2785,12 @@ msgstr "لا يمكن التراجع عن هذا الإجراء. هل تريد �
 msgid "This addition is already posted to Oracle and cannot be corrected."
 msgstr "هذه الإضافة مرحّلة لأوراكل بالفعل ولا يمكن تصحيحها."
 
+msgid "This code is not in the catalogue."
+msgstr "هذا الكود غير مسجَّل في الدليل."
+
+msgid "This is a custody item: hand it over on the Custody page, not as an issue."
+msgstr "هذا صنف عهدة: يُسلَّم من صفحة العهد، وليس كصرف."
+
 msgid "This is the last warehouse manager."
 msgstr "هذا آخر مدير مخزن."
 
@@ -2787,6 +2799,9 @@ msgstr "إذن الصرف ده تابع لموقع آخر."
 
 msgid "This issue permit was already posted to Oracle."
 msgstr "إذن الصرف ده مسجل بالفعل في الأوراكل."
+
+msgid "This item is closed."
+msgstr "هذا الصنف موقوف."
 
 msgid "This item is closed; it cannot be handed over."
 msgstr "هذا الصنف مغلق؛ لا يمكن تسليمه كعهدة."
@@ -2862,6 +2877,9 @@ msgstr "النقل متاح"
 
 msgid "Type"
 msgstr "النوع"
+
+msgid "Type an item code."
+msgstr "اكتب كود الصنف."
 
 msgid "Type the card fields for items of another store or project. Nothing is saved: no item is created and no stock is recorded."
 msgstr "اكتب بيانات الكروت لأصناف مخزن أو مشروع آخر. لا يتم حفظ أي شيء: لا يُنشأ صنف ولا يُسجَّل رصيد."

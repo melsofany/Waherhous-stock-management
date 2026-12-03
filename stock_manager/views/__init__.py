@@ -20,7 +20,11 @@ x`` keeps working. Nothing here holds logic.
 """
 
 from .config import app_config, get_edit_lock_status, set_edit_lock_status
-from .document_api import decide_stock_document_api, stock_documents_api
+from .document_api import (
+    decide_stock_document_api,
+    item_lookup_api,
+    stock_documents_api,
+)
 from .document_pages import decide_document, document_detail, document_photo, stock_page
 from .addition_changes import addition_correct, addition_edit
 from .ledger import item_ledger_page
@@ -114,6 +118,7 @@ __all__ = [
     "reconciliation_set_receipt_permit",
     "set_edit_lock_status",
     "stock_documents_api",
+    "item_lookup_api",
     "stock_page",
     "item_ledger_page",
     "addition_edit",
