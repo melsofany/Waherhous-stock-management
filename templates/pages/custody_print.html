@@ -1,0 +1,102 @@
+{% load i18n %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="utf-8">
+    <title>{% trans "Custody receipt" %} — {{ row.item_id }}</title>
+    <style>
+        @page { size: A4 portrait; margin: 14mm; }
+        body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #1d2b3a; }
+        header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+                 border-bottom: 2px solid #003d7d; padding-bottom: 10px; margin-bottom: 18px; }
+        h1 { font-size: 20px; margin: 0 0 4px; color: #003d7d; }
+        h2 { font-size: 15px; margin: 0; font-weight: 600; }
+        .muted { color: #5b6b7b; font-size: 12px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+        th, td { border: 1px solid #c8d2dc; padding: 7px 9px; text-align: start; }
+        th { background: #eef3f8; }
+        .ltr { direction: ltr; }
+        .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; font-size: 13px; }
+        .facts span { color: #5b6b7b; }
+        .sign { display: flex; justify-content: space-between; gap: 40px; margin-top: 48px; font-size: 13px; }
+        .sign div { flex: 1; border-top: 1px solid #1d2b3a; padding-top: 6px; }
+        .no-print { margin-top: 18px; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>{{ project.name|default:"Orascom Construction" }}</h1>
+            <div class="muted">
+                {% if project.code %}{% trans "Code" %}: <span class="ltr">{{ project.code }}</span>{% endif %}
+            </div>
+        </div>
+        <div>
+            <h2>{% trans "Custody receipt" %}</h2>
+            <div class="muted ltr">{{ row.document.number|default:"" }}</div>
+        </div>
+    </header>
+
+    <div class="facts">
+        <div><span>{% trans "Holder" %}:</span> {{ row.holder_name }}</div>
+        <div><span>{% trans "Site" %}:</span> {{ row.site.username|default:"—" }}</div>
+        <div><span>{% trans "Handover date" %}:</span> <span class="ltr">{{ row.handed_at|date:"Y-m-d" }}</span></div>
+        <div><span>{% trans "Paper number" %}:</span> <span class="ltr">{{ row.document.external_ref|default:"—" }}</span></div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Item code" %}</th>
+                <th scope="col">{% trans "Internal code" %}</th>
+                <th scope="col">{% trans "Description" %}</th>
+                <th scope="col">{% trans "Unit" %}</th>
+                <th scope="col">{% trans "Quantity" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="ltr">{{ row.item_id }}</td>
+                <td class="ltr">{{ row.item.internal_code|default:"—" }}</td>
+                <td>{{ row.item.description }}</td>
+                <td>{{ row.item.unit|default:"—" }}</td>
+                <td class="ltr">{{ row.quantity }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    {% if row.note %}
+    <p class="muted">{% trans "Notes" %}: {{ row.note }}</p>
+    {% endif %}
+
+    {% if returns %}
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Return date" %}</th>
+                <th scope="col">{% trans "Quantity" %}</th>
+                <th scope="col">{% trans "Document" %}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in returns %}
+            <tr>
+                <td class="ltr">{{ item.returned_at|date:"Y-m-d" }}</td>
+                <td class="ltr">{{ item.quantity }}</td>
+                <td class="ltr">{{ item.document.number|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="sign">
+        <div>{% trans "Handed by" %}</div>
+        <div>{% trans "Received by" %}</div>
+    </div>
+
+    <p class="no-print">
+        <button onclick="window.print()">{% trans "Print" %}</button>
+    </p>
+</body>
+</html>

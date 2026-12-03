@@ -55,7 +55,9 @@ def addition_edit(request, pk):
             "types": [
                 (value, _(label))
                 for value, label in StockDocument.TYPE_CHOICES
-                if value in StockDocument.IN_TYPES and value not in StockDocument.CORRECTION_TYPES
+                if value in StockDocument.IN_TYPES
+                and value not in StockDocument.CORRECTION_TYPES
+                and value not in StockDocument.CUSTODY_TYPES
             ],
             "corrections": document.corrections.all(),
             "unit_options": stock_documents.COMMON_UNITS,

@@ -19,6 +19,7 @@ EXPECTED = [
     ("item_groups", "/items/groups/"),
     ("additions", "/receipts/"),
     ("issues", "/issues/"),
+    ("custody", "/custody/"),
     ("spending", "/spending/"),
     ("issues_report", "/issues/report/"),
     ("labels", "/labels/"),

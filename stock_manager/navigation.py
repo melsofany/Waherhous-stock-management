@@ -45,6 +45,7 @@ NAV_GROUPS: Tuple[NavGroup, ...] = (
             NavItem("item_groups", "item_groups_page", "/items/groups/", "i-package", _("Internal item codes"), manager_only=True),
             NavItem("additions", "receipts_page", "/receipts/", "i-download", _("Additions")),
             NavItem("issues", "issues_page", "/issues/", "i-upload", _("Issues")),
+            NavItem("custody", "custody_page", "/custody/", "i-package", _("Custody")),
             NavItem("spending", "spending_page", "/spending/", "i-check", _("Spending sheets"), manager_only=True),
             NavItem("issues_report", "issues_report", "/issues/report/", "i-data", _("Issues report")),
             NavItem("labels", "print_labels", "/labels/", "i-package", _("Barcode printing")),
@@ -69,6 +70,7 @@ URL_SECTIONS = {
 }
 # Pages reached from an entry keep that entry highlighted.
 URL_SECTIONS["spending_sheet"] = "spending"
+URL_SECTIONS["custody_receipt"] = "custody"
 
 
 def visible_groups(is_manager: bool) -> Tuple[NavGroup, ...]:

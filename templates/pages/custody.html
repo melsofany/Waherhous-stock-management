@@ -1,0 +1,284 @@
+{% extends "base_app.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Custody" %}{% endblock %}
+{% block crumb %}{% trans "Custody" %}{% endblock %}
+{% block heading %}{% trans "Custody" %}{% endblock %}
+{% block subheading %}
+{% trans "Long-life items — laptops, tractors, tools — are handed over as custody and come back. They are not issued and consumed." %}
+{% endblock %}
+
+{% block content %}
+<section class="sap-tiles" aria-label="{% trans 'Custody figures' %}">
+    <div class="sap-tile">
+        <div class="sap-tile__label">{% trans "Custody items" %}</div>
+        <div class="sap-tile__value">{{ summary.custody_items }}</div>
+        <div class="sap-tile__foot">{% trans "Marked in the catalogue" %}</div>
+    </div>
+    <div class="sap-tile">
+        <div class="sap-tile__label">{% trans "Quantity held" %}</div>
+        <div class="sap-tile__value">{{ summary.held_quantity }}</div>
+        <div class="sap-tile__foot">{% trans "Still with the holders" %}</div>
+    </div>
+    <div class="sap-tile{% if summary.open_handovers %} sap-tile--critical{% endif %}">
+        <div class="sap-tile__label">{% trans "Open handovers" %}</div>
+        <div class="sap-tile__value">{{ summary.open_handovers }}</div>
+        <div class="sap-tile__foot">{% trans "Not returned in full" %}</div>
+    </div>
+</section>
+
+{% if is_manager %}
+<form method="post" action="/custody/" class="sap-card" id="custodyHandover">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="handover">
+    <div class="sap-card__header">
+        <div class="sap-card__heading">
+            <h2 class="sap-card__title">{% trans "Hand over as custody" %}</h2>
+            <p class="sap-card__subtitle">
+                {% trans "The item leaves the warehouse and stays with the holder until it is returned." %}
+            </p>
+        </div>
+    </div>
+    <div class="sap-card__body">
+        <div class="sap-form-grid">
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Custody item" %}</span>
+                <input class="sap-input" type="text" name="sku" list="custodyItems" dir="ltr"
+                    placeholder="{% trans 'Item code' %}" required>
+                <span class="sap-field__hint">{% trans "Only items marked as custody are accepted." %}</span>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Quantity" %}</span>
+                <input class="sap-input" type="number" name="quantity" min="1" step="1" value="1" required>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Holder" %}</span>
+                <input class="sap-input" type="text" name="holder_name" maxlength="150"
+                    placeholder="{% trans 'The person receiving the item' %}" required>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Site" %}</span>
+                <select class="sap-input" name="site">
+                    <option value="">{% trans "No site" %}</option>
+                    {% for site in sites %}
+                    <option value="{{ site.id }}">{{ site.username }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Handover date" %}</span>
+                <input class="sap-input" type="date" name="handed_at">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Custody paper number" %}</span>
+                <input class="sap-input" type="text" name="paper_no" dir="ltr"
+                    placeholder="{% trans 'Leave empty if the app is the only record' %}">
+                <span class="sap-field__hint">{% trans "A paper number is booked once: the same number cannot move stock twice." %}</span>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Notes" %}</span>
+                <input class="sap-input" type="text" name="note" maxlength="250">
+            </label>
+        </div>
+        <div class="sap-form-actions">
+            <button class="sap-btn sap-btn--emphasized" type="submit">
+                <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
+                {% trans "Record the handover" %}
+            </button>
+        </div>
+    </div>
+</form>
+<datalist id="custodyItems">
+    {% for row in custody_items %}
+    <option value="{{ row.item.sku }}">{{ row.item.description }}</option>
+    {% endfor %}
+</datalist>
+{% endif %}
+
+<div class="sap-card">
+    <div class="sap-card__header">
+        <div class="sap-card__heading">
+            <h2 class="sap-card__title">{% trans "Open custody" %}</h2>
+            <p class="sap-card__subtitle">
+                {% trans "What the holders still have. A return puts the quantity back on the shelf." %}
+            </p>
+        </div>
+    </div>
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table sap-table--dense">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Item code" %}</th>
+                        <th scope="col">{% trans "Internal code" %}</th>
+                        <th scope="col" class="sap-table__wide">{% trans "Description" %}</th>
+                        <th scope="col">{% trans "Holder" %}</th>
+                        <th scope="col">{% trans "Site" %}</th>
+                        <th scope="col">{% trans "Date" %}</th>
+                        <th scope="col">{% trans "Handed" %}</th>
+                        <th scope="col">{% trans "Returned" %}</th>
+                        <th scope="col">{% trans "Held" %}</th>
+                        <th scope="col">{% trans "Unit" %}</th>
+                        <th scope="col">{% trans "Paper" %}</th>
+                        {% if is_manager %}<th scope="col">{% trans "Return" %}</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in open_rows %}
+                    <tr>
+                        <td dir="ltr">{{ row.item.sku }}</td>
+                        <td dir="ltr">{{ row.item.internal_code|default:"—" }}</td>
+                        <td class="sap-table__wide">{{ row.item.description }}</td>
+                        <td>{{ row.holder_name }}</td>
+                        <td>{{ row.site.username|default:"—" }}</td>
+                        <td class="sap-nowrap" dir="ltr">{{ row.handed_at|date:"Y-m-d" }}</td>
+                        <td dir="ltr">{{ row.quantity }}</td>
+                        <td dir="ltr">{{ row.returned_quantity }}</td>
+                        <td dir="ltr"><strong>{{ row.quantity_held }}</strong></td>
+                        <td>{{ row.item.unit|default:"—" }}</td>
+                        <td class="sap-nowrap" dir="ltr">
+                            {% if row.document_id %}
+                            <a href="/documents/{{ row.document_id }}/">{{ row.document.number }}</a>
+                            {% else %}—{% endif %}
+                            <a class="sap-btn sap-btn--ghost sap-btn--sm" href="/custody/{{ row.pk }}/print/"
+                                target="_blank">{% trans "Receipt" %}</a>
+                        </td>
+                        {% if is_manager %}
+                        <td>
+                            <form method="post" action="/custody/" class="sap-inline-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="return">
+                                <input type="hidden" name="handover" value="{{ row.pk }}">
+                                <input class="sap-input sap-input--qty" type="number" name="quantity"
+                                    min="1" max="{{ row.quantity_held }}" value="{{ row.quantity_held }}"
+                                    aria-label="{% trans 'Quantity returned' %}">
+                                <input class="sap-input sap-input--narrow" type="date" name="returned_at"
+                                    aria-label="{% trans 'Return date' %}">
+                                <button class="sap-btn sap-btn--ghost sap-btn--sm" type="submit">
+                                    {% trans "Return" %}
+                                </button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="{% if is_manager %}12{% else %}11{% endif %}" class="sap-empty">
+                            {% trans "Nothing is held as custody." %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if is_manager %}
+<form method="get" action="/custody/" class="sap-search" id="custodySearch">
+    <input class="sap-input sap-input--search" type="search" name="q" value="{{ query }}"
+        placeholder="{% trans 'Search the catalogue by item code or description' %}">
+    <button class="sap-btn sap-btn--ghost" type="submit">{% trans "Search" %}</button>
+</form>
+
+<form method="post" action="/custody/" class="sap-card" id="custodyCatalogue">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="catalogue">
+    <div class="sap-card__header">
+        <div class="sap-card__heading">
+            <h2 class="sap-card__title">{% trans "Custody catalogue" %}</h2>
+            <p class="sap-card__subtitle">
+                {% trans "Tick the long-life items. An item still held cannot be unticked until it is returned." %}
+            </p>
+        </div>
+    </div>
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table sap-table--dense">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Custody" %}</th>
+                        <th scope="col">{% trans "Item code" %}</th>
+                        <th scope="col">{% trans "Internal code" %}</th>
+                        <th scope="col" class="sap-table__wide">{% trans "Description" %}</th>
+                        <th scope="col">{% trans "Unit" %}</th>
+                        <th scope="col">{% trans "In warehouse" %}</th>
+                        <th scope="col">{% trans "Held" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in catalogue %}
+                    <tr>
+                        <td>
+                            <input type="hidden" name="item_{{ forloop.counter0 }}" value="{{ row.item.pk }}">
+                            <input class="sap-check" type="checkbox" name="custody_{{ forloop.counter0 }}"
+                                {% if row.item.is_custody %}checked{% endif %}
+                                aria-label="{% trans 'Custody item' %}">
+                        </td>
+                        <td dir="ltr">{{ row.item.sku }}</td>
+                        <td dir="ltr">{{ row.item.internal_code|default:"—" }}</td>
+                        <td class="sap-table__wide">{{ row.item.description }}</td>
+                        <td>{{ row.item.unit|default:"—" }}</td>
+                        <td dir="ltr">{{ row.item.quantity }}</td>
+                        <td dir="ltr">{{ row.held }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="sap-empty">{% trans "No items match this search." %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="sap-form-actions">
+            <button class="sap-btn sap-btn--emphasized" type="submit">
+                <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
+                {% trans "Save the catalogue" %}
+            </button>
+        </div>
+    </div>
+</form>
+{% endif %}
+
+<div class="sap-card">
+    <div class="sap-card__header">
+        <h2 class="sap-card__title">{% trans "Recent returns" %}</h2>
+    </div>
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table sap-table--dense">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Date" %}</th>
+                        <th scope="col">{% trans "Item code" %}</th>
+                        <th scope="col" class="sap-table__wide">{% trans "Description" %}</th>
+                        <th scope="col">{% trans "Holder" %}</th>
+                        <th scope="col">{% trans "Quantity" %}</th>
+                        <th scope="col">{% trans "Document" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in returns %}
+                    <tr>
+                        <td class="sap-nowrap" dir="ltr">{{ row.returned_at|date:"Y-m-d" }}</td>
+                        <td dir="ltr">{{ row.handover.item.sku }}</td>
+                        <td class="sap-table__wide">{{ row.handover.item.description }}</td>
+                        <td>{{ row.handover.holder_name }}</td>
+                        <td dir="ltr">{{ row.quantity }}</td>
+                        <td class="sap-nowrap" dir="ltr">
+                            {% if row.document_id %}
+                            <a href="/documents/{{ row.document_id }}/">{{ row.document.number }}</a>
+                            {% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="sap-empty">{% trans "No returns yet." %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

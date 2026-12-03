@@ -2001,6 +2001,18 @@ body.sap-login {
     text-align: center;
 }
 
+/* The catalogue's answer for a typed code, under the line it belongs to. */
+.sap-line__hint {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--sap-text-muted);
+}
+
+.sap-line__hint:empty {
+    display: none;
+}
+
 .sap-checklist {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));

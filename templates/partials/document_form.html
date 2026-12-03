@@ -1,5 +1,10 @@
 {% load i18n %}
-<form method="post" action="{{ action_url }}" class="sap-card" id="documentForm" data-site-types="{{ site_types }}">
+<form method="post" action="{{ action_url }}" class="sap-card" id="documentForm"
+    data-site-types="{{ site_types }}"
+    data-msg-custody="{% trans 'This is a custody item: hand it over on the Custody page, not as an issue.' %}"
+    data-msg-closed="{% trans 'This item is closed.' %}"
+    data-msg-unknown="{% trans 'This code is not in the catalogue.' %}"
+    data-msg-stock="{% trans 'In warehouse:' %}">
     {% csrf_token %}
     <div class="sap-card__header">
         <h2 class="sap-card__title">{{ form_title }}</h2>
@@ -91,6 +96,7 @@
                     aria-label="{% trans 'Remove line' %}" title="{% trans 'Remove line' %}">
                     <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-x-circle"></use></svg>
                 </button>
+                <span class="sap-line__hint" aria-live="polite"></span>
             </div>
             {% endfor %}
         </div>
