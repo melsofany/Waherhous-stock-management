@@ -31,6 +31,9 @@ msgstr "أحد البنود المحددة له رقم إذن بالفعل؛ ا�
 msgid "A chosen line is already covered by a company permit."
 msgstr "أحد البنود المحددة مسجّل عليه إذن على المستند بالفعل."
 
+msgid "A correction is made from the addition it corrects."
+msgstr "التصحيح يُعمل من الإضافة التي يصححها."
+
 msgid "A document takes at most %(max)s company permits."
 msgstr "المستند يأخذ %(max)s إذن صرف كحد أقصى."
 
@@ -121,6 +124,9 @@ msgstr "إضافة غير معتمدة"
 msgid "Addition not approved — the stock was never increased"
 msgstr "إضافة لم تُعتمد — المخزون لم يزد"
 
+msgid "Addition not found."
+msgstr "السند غير موجود."
+
 msgid "Additions"
 msgstr "الإضافة"
 
@@ -153,6 +159,9 @@ msgstr "كل المواقع"
 
 msgid "All statuses"
 msgstr "كل الحالات"
+
+msgid "All types"
+msgstr "كل الأنواع"
 
 msgid "Amount"
 msgstr "المبلغ"
@@ -210,6 +219,9 @@ msgstr "معتمد"
 
 msgid "Approved by"
 msgstr "اعتمده"
+
+msgid "Approved: the stock has already moved, so only the details can change. A wrong quantity is corrected by a new document."
+msgstr "معتمد: الكميات دخلت المخزن فعلاً، فلا يتغير إلا البيانات. الكمية الغلط تُصحَّح بسند جديد."
 
 msgid "Arabic Item"
 msgstr "اسم الصنف بالعربي"
@@ -276,6 +288,9 @@ msgstr "ملصقات الباركود"
 
 msgid "Barcode printing"
 msgstr "طباعة الباركود"
+
+msgid "Book the correction"
+msgstr "تسجيل التصحيح"
 
 msgid "Book the delivery against the purchase order number; the quantities are added to the warehouse."
 msgstr "سجّل التوريد على رقم أمر الشراء؛ تُضاف الكميات إلى المخزن."
@@ -469,6 +484,21 @@ msgstr "عدد النسخ لكل صنف"
 msgid "Copy these lines into the company voucher book, then record each voucher number in the app."
 msgstr "انقل هذه البنود في دفتر إذن الصرف المعتمد من الشركة، ثم سجّل رقم كل إذن في البرنامج."
 
+msgid "Correct the quantities"
+msgstr "تصحيح الكميات"
+
+msgid "Correction booked: %(numbers)s."
+msgstr "تم تسجيل التصحيح: %(numbers)s."
+
+msgid "Correction of an addition: less received"
+msgstr "تصحيح إضافة: نقص في الاستلام"
+
+msgid "Correction of an addition: more received"
+msgstr "تصحيح إضافة: زيادة في الاستلام"
+
+msgid "Corrections of this addition"
+msgstr "تصحيحات هذه الإضافة"
+
 msgid "Could not add the transfer."
 msgstr "تعذّرت إضافة طلب النقل."
 
@@ -625,6 +655,9 @@ msgstr "إنشاء مستند"
 msgid "Document date"
 msgstr "تاريخ المستند"
 
+msgid "Document edited"
+msgstr "تم تعديل السند"
+
 msgid "Document no."
 msgstr "رقم المستند"
 
@@ -679,6 +712,9 @@ msgstr "كل سطر استلام يجب أن يحتوي على صنف وكمية
 msgid "Edit"
 msgstr "تعديل"
 
+msgid "Edit addition"
+msgstr "تعديل الإضافة"
+
 msgid "Edit item"
 msgstr "تعديل الصنف"
 
@@ -687,6 +723,9 @@ msgstr "قفل التعديل: %(state)s"
 
 msgid "Email"
 msgstr "البريد الإلكتروني"
+
+msgid "Engineer"
+msgstr "المهندس"
 
 msgid "English name"
 msgstr "الاسم الإنجليزي"
@@ -735,6 +774,9 @@ msgstr "أدخل رقم أمر الشراء."
 
 msgid "Enter the request number printed on the paper."
 msgstr "اكتب رقم طلب الصرف المطبوع على الورقة."
+
+msgid "Enter the right quantity of each line. The difference is booked as a new correction document that points at this addition; this addition is not changed."
+msgstr "أدخل الكمية الصحيحة لكل سطر. الفرق يُسجَّل في سند تصحيح جديد يشير لهذه الإضافة، والإضافة نفسها لا تتغير."
 
 msgid "Enter the version."
 msgstr "أدخل الإصدار."
@@ -795,6 +837,9 @@ msgstr "تصفية"
 
 msgid "Filter column"
 msgstr "فلتر العمود"
+
+msgid "Find an addition"
+msgstr "البحث عن إضافة"
 
 msgid "First name"
 msgstr "الاسم الأول"
@@ -1261,6 +1306,9 @@ msgstr "لم يتم رفع شيت أوراكل بعد."
 msgid "No accounts yet."
 msgstr "لا توجد حسابات بعد."
 
+msgid "No addition matches the search."
+msgstr "لا توجد إضافة مطابقة للبحث."
+
 msgid "No additions yet."
 msgstr "لا توجد إضافات بعد."
 
@@ -1372,6 +1420,9 @@ msgstr "ملاحظات"
 msgid "Nothing awaiting dispatch"
 msgstr "لا يوجد ما ينتظر الصرف"
 
+msgid "Nothing changed: enter a different quantity."
+msgstr "لا يوجد تغيير: أدخل كمية مختلفة."
+
 msgid "Nothing is missing: every line has its document."
 msgstr "لا يوجد ناقص: كل بند له مستنده."
 
@@ -1392,6 +1443,9 @@ msgstr "الرقم %(number)s مسجّل بالفعل كإذن على المست
 
 msgid "Number %(number)s is already recorded as an issue voucher."
 msgstr "الرقم %(number)s مسجّل بالفعل كإذن صرف."
+
+msgid "Number, reference, supplier, item code or name"
+msgstr "الرقم أو المرجع أو المورد أو كود الصنف أو الاسم"
 
 msgid "OK"
 msgstr "موافق"
@@ -1453,11 +1507,23 @@ msgstr "مدير المخزن وحده يسجّل أذون الصرف."
 msgid "Only a warehouse manager can upload the Oracle sheet."
 msgstr "مدير المخزن فقط يمكنه رفع شيت الأوراكل."
 
+msgid "Only an addition can be corrected."
+msgstr "التصحيح للإضافات فقط."
+
+msgid "Only an approved addition is corrected; a pending one is edited."
+msgstr "التصحيح للإضافة المعتمدة فقط؛ والمعلّقة تُعدَّل مباشرة."
+
 msgid "Only an approved issue permit can be posted to Oracle."
 msgstr "إذن الصرف المعتمد فقط هو ما يمكن تسجيله في الأوراكل."
 
 msgid "Only an issue permit is posted to Oracle."
 msgstr "إذن الصرف فقط هو ما يُسجل في الأوراكل."
+
+msgid "Only the warehouse manager can change an addition."
+msgstr "تعديل الإضافة لمدير المخزن فقط."
+
+msgid "Only the warehouse manager can correct an addition."
+msgstr "تصحيح الإضافة لمدير المخزن فقط."
 
 msgid "Only warehouse staff can open the item record."
 msgstr "سجل الصنف لموظفي المخزن فقط."
@@ -1726,6 +1792,9 @@ msgstr "الكمية"
 msgid "Quantity"
 msgstr "الكمية"
 
+msgid "Quantity booked"
+msgstr "الكمية المسجلة"
+
 msgid "Quantity differs"
 msgstr "الكمية مختلفة"
 
@@ -1740,6 +1809,9 @@ msgstr "مقروء من إصدارات GitHub"
 
 msgid "Reason"
 msgstr "السبب"
+
+msgid "Reason for the correction"
+msgstr "سبب التصحيح"
 
 msgid "Receipts (30 days)"
 msgstr "توريدات (30 يومًا)"
@@ -1888,6 +1960,9 @@ msgstr "مراجعة"
 msgid "Review every movement and export it to Excel"
 msgstr "راجع كل الحركات وصدّرها إلى إكسل"
 
+msgid "Right quantity"
+msgstr "الكمية الصحيحة"
+
 msgid "Right to left"
 msgstr "من اليمين لليسار"
 
@@ -1908,6 +1983,9 @@ msgstr "الصفوف المعروضة"
 
 msgid "Save"
 msgstr "حفظ"
+
+msgid "Save changes"
+msgstr "حفظ التعديلات"
 
 msgid "Save the addition"
 msgstr "حفظ الإضافة"
@@ -2215,6 +2293,9 @@ msgstr "توريدات الموردين"
 msgid "Supplier name"
 msgstr "اسم المورد"
 
+msgid "Supplier or project"
+msgstr "المورد أو المشروع"
+
 msgid "Supplier or project name"
 msgstr "اسم المورد أو المشروع"
 
@@ -2223,6 +2304,9 @@ msgstr "الموردون · المواقع · المخزون"
 
 msgid "Take off the sheet"
 msgstr "إخراج من الصرفية"
+
+msgid "That line is not in this addition."
+msgstr "هذا السطر ليس في هذه الإضافة."
 
 msgid "That permit number was just recorded elsewhere."
 msgstr "رقم الإذن هذا سُجّل للتوّ في موضع آخر."
@@ -2271,6 +2355,9 @@ msgstr "أُغلق حساب %(name)s."
 
 msgid "The account of %(name)s was reopened."
 msgstr "أُعيد فتح حساب %(name)s."
+
+msgid "The addition was saved."
+msgstr "تم حفظ الإضافة."
 
 msgid "The app account %(name)s was created. They sign in with the phone number."
 msgstr "تم إنشاء حساب التطبيق %(name)s. يسجّل الدخول برقم الهاتف."
@@ -2527,6 +2614,9 @@ msgstr "الحساب ده بيدخل من تطبيق الموبايل بس. اف
 msgid "This action cannot be undone. Continue?"
 msgstr "لا يمكن التراجع عن هذا الإجراء. هل تريد المتابعة؟"
 
+msgid "This addition is already posted to Oracle and cannot be corrected."
+msgstr "هذه الإضافة مرحّلة لأوراكل بالفعل ولا يمكن تصحيحها."
+
 msgid "This is the last warehouse manager."
 msgstr "هذا آخر مدير مخزن."
 
@@ -2758,6 +2848,9 @@ msgstr "منتظر إذن صرف"
 msgid "Waiting for approval"
 msgstr "في انتظار الاعتماد"
 
+msgid "Waiting for approval: every part can still change, the lines included."
+msgstr "في انتظار الاعتماد: يمكن تغيير كل البيانات، والأصناف كمان."
+
 msgid "Waiting for voucher numbers"
 msgstr "منتظرة أرقام الأذون"
 
@@ -2835,6 +2928,9 @@ msgstr "إلى أين تتجه."
 
 msgid "Who may sign in, and what each person may do."
 msgstr "من يستطيع تسجيل الدخول، وماذا يستطيع كل شخص فعله."
+
+msgid "Write the reason for the correction."
+msgstr "اكتب سبب التصحيح."
 
 msgid "You cannot close your own account."
 msgstr "لا يمكنك إغلاق حسابك أنت."

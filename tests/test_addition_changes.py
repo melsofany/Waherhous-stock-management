@@ -1,0 +1,249 @@
+"""Changing an addition, and finding one."""
+
+from datetime import date
+
+import pytest
+
+from stock_manager import additions
+from stock_manager import documents as service
+from stock_manager.models import AuditEvent, Item, StockDocument
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def stock_item(make_item):
+    return make_item(sku="SKU-1", quantity=5, unit="قطعة")
+
+
+def addition(manager, lines, **extra):
+    return service.create_document(
+        doc_type=extra.pop("doc_type", StockDocument.PO_RECEIPT),
+        lines=lines,
+        counterparty=extra.pop("counterparty", "Elsewedy"),
+        reference=extra.pop("reference", "PO-100"),
+        created_by=manager,
+        **extra,
+    )
+
+
+def new_item_line(sku="SKU-NEW", quantity=3):
+    return {"sku": sku, "quantity": quantity, "description": "New widget", "arabic_name": "ودجت"}
+
+
+class TestEditPending:
+    def test_a_pending_addition_changes_its_lines_and_details(self, manager, stock_item):
+        doc = addition(manager, [new_item_line()], pending=True)
+
+        service.edit_addition(
+            doc,
+            user=manager,
+            header={"counterparty": "Orascom", "reference": "PO-200"},
+            lines=[{"sku": "SKU-1", "quantity": 7, "description": "", "arabic_name": "", "unit": ""}],
+        )
+
+        doc.refresh_from_db()
+        assert doc.counterparty == "Orascom"
+        assert doc.reference == "PO-200"
+        assert [(l.sku, l.quantity) for l in doc.lines.all()] == [("SKU-1", 7)]
+        assert doc.status == StockDocument.PENDING
+        assert Item.objects.get(pk="SKU-1").quantity == 5  # nothing moved yet
+
+    def test_a_pending_addition_can_change_its_type_within_additions(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 2}], pending=True)
+
+        service.edit_addition(
+            doc,
+            user=manager,
+            header={"doc_type": StockDocument.PROJECT_TRANSFER_IN, "counterparty": "Project B"},
+        )
+
+        doc.refresh_from_db()
+        assert doc.doc_type == StockDocument.PROJECT_TRANSFER_IN
+
+    def test_a_new_item_without_both_names_is_refused_and_nothing_changes(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 2}], pending=True)
+
+        with pytest.raises(service.DocumentError, match="SKU-NEW"):
+            service.edit_addition(
+                doc,
+                user=manager,
+                header={},
+                lines=[{"sku": "SKU-NEW", "quantity": 1, "description": "X", "arabic_name": ""}],
+            )
+
+        doc.refresh_from_db()
+        assert [(l.sku, l.quantity) for l in doc.lines.all()] == [("SKU-1", 2)]
+
+    def test_a_site_return_cannot_change_to_a_type_that_needs_no_site_without_a_location(
+        self, manager, stock_item, shop_user
+    ):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 1}], pending=True, doc_type=StockDocument.SITE_RETURN, site=shop_user)
+
+        service.edit_addition(doc, user=manager, header={"location": ""}, lines=None)
+
+        doc.refresh_from_db()
+        assert doc.site == shop_user  # the site stays, so the return is still valid
+        assert doc.location == ""
+
+    def test_changing_to_a_site_type_without_a_site_is_refused(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 1}], pending=True)
+
+        with pytest.raises(service.DocumentError, match="site"):
+            service.edit_addition(doc, user=manager, header={"doc_type": StockDocument.SITE_RETURN, "location": ""})
+
+        doc.refresh_from_db()
+        assert doc.doc_type == StockDocument.PO_RECEIPT
+
+
+class TestEditApproved:
+    def test_an_approved_addition_changes_its_details_only(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+        assert Item.objects.get(pk="SKU-1").quantity == 9
+
+        service.edit_addition(doc, user=manager, header={"reference": "PO-FIXED", "notes": "checked"})
+
+        doc.refresh_from_db()
+        assert doc.reference == "PO-FIXED"
+        assert doc.notes == "checked"
+        assert Item.objects.get(pk="SKU-1").quantity == 9
+
+    def test_an_approved_addition_refuses_a_line_change(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+
+        with pytest.raises(service.DocumentError, match="lines"):
+            service.edit_addition(doc, user=manager, header={}, lines=[{"sku": "SKU-1", "quantity": 1}])
+
+        assert Item.objects.get(pk="SKU-1").quantity == 9
+
+    def test_the_change_is_recorded_in_the_audit_trail(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+
+        service.edit_addition(doc, user=manager, header={"reference": "PO-AUDIT"})
+
+        event = AuditEvent.objects.get(action=AuditEvent.DOCUMENT_EDITED)
+        assert event.entity_id == str(doc.pk)
+        assert "reference" in event.description
+
+    def test_nothing_changed_is_not_recorded(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+
+        service.edit_addition(doc, user=manager, header={"reference": "PO-100"})
+
+        assert not AuditEvent.objects.filter(action=AuditEvent.DOCUMENT_EDITED).exists()
+
+    def test_a_rejected_addition_cannot_change(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}], pending=True)
+        StockDocument.objects.filter(pk=doc.pk).update(status=StockDocument.REJECTED)
+
+        with pytest.raises(service.DocumentError, match="rejected"):
+            service.edit_addition(doc, user=manager, header={"reference": "NO"})
+
+    def test_an_issue_is_not_an_addition(self, manager, stock_item, shop_user):
+        issue = service.create_document(
+            doc_type=StockDocument.SITE_ISSUE, lines=[{"sku": "SKU-1", "quantity": 1}], site=shop_user, created_by=manager
+        )
+
+        with pytest.raises(service.DocumentError, match="addition"):
+            service.edit_addition(issue, user=manager, header={"reference": "NO"})
+
+
+class TestSearch:
+    @pytest.fixture
+    def three(self, manager, stock_item, make_item):
+        make_item(sku="SKU-2", quantity=0, unit="متر")
+        first = addition(manager, [{"sku": "SKU-1", "quantity": 1}], reference="PO-AAA")
+        second = addition(manager, [{"sku": "SKU-2", "quantity": 1}], reference="PO-BBB", counterparty="Orascom")
+        pending = addition(manager, [{"sku": "SKU-1", "quantity": 2}], reference="PO-CCC", pending=True)
+        StockDocument.objects.filter(pk=first.pk).update(document_date=date(2026, 11, 1))
+        StockDocument.objects.filter(pk=second.pk).update(document_date=date(2026, 11, 20))
+        StockDocument.objects.filter(pk=pending.pk).update(document_date=date(2026, 11, 25))
+        return {"first": first, "second": second, "pending": pending}
+
+    def numbers(self, params):
+        return [d.number for d in additions.search(params)]
+
+    def test_by_reference(self, three):
+        assert self.numbers({"q": "PO-BBB"}) == [three["second"].number]
+
+    def test_by_supplier(self, three):
+        assert self.numbers({"q": "orascom"}) == [three["second"].number]
+
+    def test_by_item_code_finds_every_addition_of_that_item(self, three):
+        found = self.numbers({"q": "SKU-2"})
+        assert found == [three["second"].number]
+
+    def test_by_number(self, three):
+        assert self.numbers({"q": three["first"].number}) == [three["first"].number]
+
+    def test_by_status(self, three):
+        assert self.numbers({"status": StockDocument.PENDING}) == [three["pending"].number]
+
+    def test_by_date_range(self, three):
+        found = self.numbers({"date_from": "2026-11-15", "date_to": "2026-11-30"})
+        assert set(found) == {three["second"].number, three["pending"].number}
+
+    def test_an_issue_never_shows_up(self, three, manager, shop_user):
+        issue = service.create_document(
+            doc_type=StockDocument.SITE_ISSUE, lines=[{"sku": "SKU-1", "quantity": 1}], site=shop_user, created_by=manager
+        )
+
+        found = self.numbers({"q": "SKU-1"})
+        assert set(found) == {three["first"].number, three["pending"].number}
+        assert issue.number not in found
+
+    def test_no_filter_means_no_search(self):
+        assert additions.has_filter({}) is False
+        assert additions.has_filter({"q": "  "}) is False
+
+
+class TestPages:
+    def test_the_edit_page_opens_for_the_manager(self, client, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+        client.force_login(manager)
+
+        response = client.get(f"/documents/{doc.pk}/edit/")
+
+        assert response.status_code == 200
+        assert 'id="additionEditLines"' in response.content.decode()
+
+    def test_a_site_user_is_sent_back_from_the_edit_page(self, client, shop_user, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+        client.force_login(shop_user)
+
+        response = client.get(f"/documents/{doc.pk}/edit/")
+
+        assert response.status_code == 302
+        assert response["Location"] == f"/documents/{doc.pk}/"
+
+    def test_saving_an_approved_addition_updates_its_reference(self, client, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+        client.force_login(manager)
+
+        response = client.post(
+            f"/documents/{doc.pk}/edit/",
+            {"counterparty": "Elsewedy", "reference": "PO-NEW", "document_date": "2026-11-02", "notes": ""},
+        )
+
+        assert response.status_code == 302
+        doc.refresh_from_db()
+        assert doc.reference == "PO-NEW"
+        assert doc.document_date == date(2026, 11, 2)
+
+    def test_the_additions_page_finds_an_addition_by_number(self, client, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}], reference="PO-FIND")
+        client.force_login(manager)
+
+        response = client.get("/receipts/", {"q": "PO-FIND"})
+        html = response.content.decode()
+
+        assert 'id="additionSearchResults"' in html
+        assert doc.number in html
+
+    def test_the_document_page_links_to_edit_for_the_manager(self, client, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+        client.force_login(manager)
+
+        response = client.get(f"/documents/{doc.pk}/")
+
+        assert f"/documents/{doc.pk}/edit/" in response.content.decode()

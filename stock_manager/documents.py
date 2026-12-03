@@ -37,6 +37,8 @@ TYPE_DIRECTION = {
     StockDocument.PO_RECEIPT: IN,
     StockDocument.PROJECT_TRANSFER_IN: IN,
     StockDocument.SITE_RETURN: IN,
+    StockDocument.CORRECTION_IN: IN,
+    StockDocument.CORRECTION_OUT: OUT,
     StockDocument.SITE_ISSUE: OUT,
     StockDocument.PROJECT_TRANSFER_OUT: OUT,
     StockDocument.SUPPLIER_RETURN: OUT,
@@ -340,19 +342,7 @@ def create_document(
                 "representative",
             ]
         )
-        for sku, quantity, description, unit in parsed:
-            item = _item_for_line(sku)
-            StockDocumentLine.objects.create(
-                document=document,
-                item=item,
-                sku=sku,
-                description=description or (item.description if item else sku),
-                quantity=quantity,
-                # The line states its own unit; an unstated one comes from the
-                # catalogue at the moment of booking (a snapshot, not a join).
-                unit=unit or (item.unit if item else ""),
-                arabic_name=arabic_names.get(sku, "") if item is None else "",
-            )
+        _write_lines(document, parsed, arabic_names)
         if not pending:
             _apply(document, approved_by=created_by)
     document.refresh_from_db()
@@ -366,6 +356,182 @@ def create_document(
         description=_describe(document),
     )
     return document
+
+
+def _write_lines(document, parsed, arabic_names) -> None:
+    """Store the parsed lines of a document; the unit and names are snapshots."""
+    for sku, quantity, description, unit in parsed:
+        item = _item_for_line(sku)
+        StockDocumentLine.objects.create(
+            document=document,
+            item=item,
+            sku=sku,
+            description=description or (item.description if item else sku),
+            quantity=quantity,
+            # The line states its own unit; an unstated one comes from the
+            # catalogue at the moment of booking (a snapshot, not a join).
+            unit=unit or (item.unit if item else ""),
+            arabic_name=arabic_names.get(sku, "") if item is None else "",
+        )
+
+
+# The details of an addition that can change after it is entered. The lines
+# are not among them: an approved addition has already moved the stock.
+EDITABLE_ADDITION_FIELDS = (
+    "counterparty",
+    "reference",
+    "notes",
+    "location",
+    "engineer_name",
+    "representative",
+    "document_date",
+)
+
+
+def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
+    """Change an addition, and record the change.
+
+    A pending addition can change everything, including its type and its
+    lines, and it is checked as if it were entered again. An approved one can
+    change only its details: its quantities are already in the stock, so a
+    wrong quantity is corrected by a new document, never by editing this one.
+    """
+    with transaction.atomic():
+        current = StockDocument.objects.select_for_update().get(pk=document.pk)
+        if current.direction != IN:
+            raise DocumentError("Only an addition can be changed here.")
+        if current.status == StockDocument.REJECTED:
+            raise DocumentError("A rejected addition cannot be changed.")
+        if current.oracle_posted_at is not None:
+            raise DocumentError(
+                "This addition is already posted to Oracle and cannot be changed."
+            )
+
+        changed = []
+        if current.status == StockDocument.PENDING:
+            doc_type = header.get("doc_type") or current.doc_type
+            if doc_type in StockDocument.CORRECTION_TYPES:
+                raise DocumentError("A correction is made from the addition it corrects.")
+            if doc_type not in StockDocument.IN_TYPES:
+                raise DocumentError("Choose the type of addition.")
+            if doc_type != current.doc_type:
+                changed.append("type")
+            current.doc_type = doc_type
+            counterparty = str(header.get("counterparty", current.counterparty) or "").strip()
+            location = str(header.get("location", current.location) or "").strip()[:200]
+            _check_header(doc_type, current.site, counterparty, location)
+            if lines is not None:
+                parsed = parse_lines(lines)
+                arabic_names = _arabic_names(lines)
+                for sku, _quantity, description, _unit in parsed:
+                    if _item_for_line(sku) is None:
+                        _require_new_item_names(sku, description, arabic_names.get(sku, ""))
+                current.lines.all().delete()
+                _write_lines(current, parsed, arabic_names)
+                changed.append("lines")
+        elif lines is not None:
+            raise DocumentError(
+                "An approved addition cannot change its lines; its stock has already moved."
+            )
+
+        for field in EDITABLE_ADDITION_FIELDS:
+            if field not in header:
+                continue
+            value = header[field]
+            if isinstance(value, str):
+                value = value.strip()
+                if field == "location":
+                    value = value[:200]
+                elif field in ("engineer_name", "representative"):
+                    value = value[:120]
+            if getattr(current, field) != value:
+                setattr(current, field, value)
+                changed.append(field)
+        if changed:
+            current.save()
+            record(
+                user=user,
+                action=AuditEvent.DOCUMENT_EDITED,
+                entity="stock_document",
+                entity_id=current.pk,
+                description=f"{current.number}: " + ", ".join(changed),
+            )
+    current.refresh_from_db()
+    return current
+
+
+def correct_addition(original, *, user, changes, reason: str) -> list[StockDocument]:
+    """Correct the quantities of an approved addition with correction documents.
+
+    ``changes`` maps each line of the addition to its right quantity. The
+    difference is booked as a new document: more received (correction in) or
+    less received (correction out), each pointing at the addition it corrects.
+    The addition itself is never changed, so its history stays true.
+    """
+    reason = str(reason or "").strip()[:500]
+    if not reason:
+        raise DocumentError("Write the reason for the correction.")
+    with transaction.atomic():
+        current = StockDocument.objects.select_for_update().get(pk=original.pk)
+        if current.direction != IN or current.doc_type in StockDocument.CORRECTION_TYPES:
+            raise DocumentError("Only an addition can be corrected.")
+        if current.status != StockDocument.APPROVED:
+            raise DocumentError("Only an approved addition is corrected; a pending one is edited.")
+        if current.oracle_posted_at is not None:
+            raise DocumentError(
+                "This addition is already posted to Oracle and cannot be corrected."
+            )
+
+        lines = {line.pk: line for line in current.lines.all()}
+        more, less = [], []
+        for raw_id, raw_quantity in changes.items():
+            try:
+                line = lines[int(raw_id)]
+            except (KeyError, TypeError, ValueError):
+                raise DocumentError("That line is not in this addition.")
+            try:
+                right = int(str(raw_quantity).strip())
+            except (TypeError, ValueError):
+                raise DocumentError(f"Enter a whole quantity for {line.sku}.")
+            if right < 0:
+                raise DocumentError(f"The quantity of {line.sku} cannot be negative.")
+            difference = right - line.quantity
+            if difference == 0:
+                continue
+            spec = {
+                "sku": line.sku,
+                "quantity": abs(difference),
+                "description": line.description,
+                "unit": line.unit,
+            }
+            (more if difference > 0 else less).append(spec)
+        if not more and not less:
+            raise DocumentError("Nothing changed: enter a different quantity.")
+
+        made = []
+        for doc_type, specs in ((StockDocument.CORRECTION_IN, more), (StockDocument.CORRECTION_OUT, less)):
+            if not specs:
+                continue
+            document = create_document(
+                doc_type=doc_type,
+                lines=specs,
+                counterparty=current.counterparty,
+                reference=current.number,
+                notes=reason,
+                created_by=user,
+            )
+            StockDocument.objects.filter(pk=document.pk).update(corrects=current)
+            document.refresh_from_db()
+            made.append(document)
+    return made
+
+
+def _check_header(doc_type, site, counterparty, location) -> None:
+    """The same checks the document was entered with."""
+    if doc_type in SITE_TYPES and site is None and not location:
+        raise DocumentError("Choose the site for this document.")
+    if doc_type in COUNTERPARTY_REQUIRED and not counterparty:
+        raise DocumentError("Enter the supplier or project name.")
 
 
 def _describe(document) -> str:
