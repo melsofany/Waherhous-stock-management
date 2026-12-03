@@ -93,23 +93,23 @@ def request_number(document) -> str:
 
 
 def group_lines(lines) -> list[dict]:
-    """The rows of a sheet: one per place, item, unit and voucher.
+    """The rows of a sheet: one per site, item, unit and voucher.
 
-    The book is written per item, so the same item issued to the same place on
-    several requests is one row with the total, and the request numbers behind
-    it stay visible.
+    The book is written per item, so one item issued to a site on several
+    requests — under one written location or several — is one row with the
+    total; the requests and locations behind it stay visible.
     """
     rows: dict[tuple, dict] = {}
     for line in lines:
         site, location = place_of(line.document)
         unit = line.unit or (line.item.unit if line.item else "")
-        key = (site, location, line.sku, unit, line.voucher_id)
+        key = (site, line.sku, unit, line.voucher_id)
         row = rows.get(key)
         if row is None:
             row = rows[key] = {
                 "site": site,
-                "location": location,
-                "place": " — ".join(part for part in (site, location) if part),
+                "locations": [],
+                "place": site,
                 "sku": line.sku,
                 "internal_code": line.item.internal_code if line.item else "",
                 "description": line.description,
@@ -123,6 +123,8 @@ def group_lines(lines) -> list[dict]:
                 "voucher": line.voucher,
             }
         row["quantity"] += line.quantity
+        if location and location not in row["locations"]:
+            row["locations"].append(location)
         if line.item is None:
             row["unit_error"] = _("Item %(sku)s is not in the warehouse.") % {"sku": line.sku}
         elif not row["unit_error"]:
@@ -138,9 +140,12 @@ def group_lines(lines) -> list[dict]:
 
     result = sorted(
         rows.values(),
-        key=lambda row: (row["site"], row["location"], row["sku"], row["unit"]),
+        key=lambda row: (row["site"], row["sku"], row["unit"]),
     )
     for row in result:
+        row["place"] = " — ".join(
+            part for part in (row["site"], "، ".join(row["locations"])) if part
+        )
         row["value"] = ",".join(str(pk) for pk in row["line_ids"])
     return result
 

@@ -53,7 +53,7 @@ suggestions (`COMMON_UNITS` in `documents.py`). Rules that the tests pin:
 
 ## Tests
 
-`python -m pytest -q tests/` — 1004 pass, 41 skip (a user-supplied, gitignored
+`python -m pytest -q tests/` — 1006 pass, 41 skip (a user-supplied, gitignored
 `spreadsheet_convert.py`). `pip install Pillow` and
 `python -m playwright install chromium` are needed for the full run; the e2e
 suites skip themselves when Chromium is missing.
@@ -925,7 +925,7 @@ shelf lost an asset that was still the company's.
 - Tests: `tests/test_custody.py` (32) covers the deduction, both refusal paths,
   partial/full/over return, the unique paper number, the catalogue guard, the
   issue refusal, the report/reconciliation exclusion, site scoping and the
-  receipt. Full run: **1004 passed, 41 skipped**.
+  receipt. Full run: **1006 passed, 41 skipped**.
 
 ## Spending sheets: approval, draft sheet, voucher number, Oracle
 
@@ -941,6 +941,13 @@ The paper trail follows the company's own order; keep the code matching it.
   holds, so an issue approved after printing cannot change the printed paper.
   It prints as DRAFT with the quantities, Oracle code and place; the operator
   copies it by hand into the three-copy voucher book (the app never replaces it).
+- **The printed book is per item, so the rows are too.** `spending.group_lines`
+  groups by site, SKU, unit and voucher — **not** by the written location, which
+  is a column value. Two requests for one site, one of them under «ZONE C», are
+  one row with the summed quantity, both request numbers and the locations
+  listed (`site — ZONE C`); the operator was printing the same article twice and
+  adding it up by hand. Two sites stay two rows, and a row split across vouchers
+  stays split, because the voucher column has to name one number.
 - **Voucher number (`IssueVoucher`).** Typed back against the chosen sheet lines.
   One sheet spans several vouchers; one voucher may cover several sites. A
   number already in use needs "add to the existing voucher" ticked; a posted
@@ -978,4 +985,4 @@ The operator types the code once; the line completes itself.
 - Tests: ``tests/test_item_lookup.py`` (7) covers names/unit/stock, internal
   code → Oracle code, a scanner's extra spaces, an unknown code, the sign-in
   requirement, and both pages loading the module with the hint.
-  Full run: **1004 passed, 41 skipped**.
+  Full run: **1006 passed, 41 skipped**.

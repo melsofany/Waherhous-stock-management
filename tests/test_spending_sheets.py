@@ -105,6 +105,22 @@ class TestSheets:
         assert rows[0]["requests"] == ["REQ-1", "REQ-2"]
         assert not spending.open_lines().exists()
 
+    def test_one_item_under_two_locations_is_one_row(
+        self, manager, shop_user, make_item
+    ):
+        """The book is written per item: two zones of one site are one line."""
+        make_item(sku="SKU-1", quantity=100, unit="قطعة")
+        issue(manager, shop_user, [("SKU-1", 3)], external_ref="REQ-1", location="ZONE C")
+        issue(manager, shop_user, [("SKU-1", 4)], external_ref="REQ-2")
+
+        sheet = spending.create_sheet(line_ids=all_ids(), user=manager)
+        rows = spending.sheet_rows(sheet)
+
+        assert len(rows) == 1
+        assert rows[0]["quantity"] == 7
+        assert rows[0]["requests"] == ["REQ-1", "REQ-2"]
+        assert rows[0]["place"] == f"{shop_user.username} — ZONE C"
+
     def test_a_later_issue_does_not_change_a_printed_sheet(
         self, manager, two_sites
     ):
@@ -331,6 +347,21 @@ class TestPages:
         voucher.refresh_from_db()
         assert voucher.oracle_posted_at is not None
         assert "000501" in client.get("/spending/").content.decode()
+
+    def test_the_draft_prints_one_line_per_item(
+        self, client, manager, shop_user, make_item
+    ):
+        make_item(sku="SKU-1", quantity=100, unit="قطعة")
+        issue(manager, shop_user, [("SKU-1", 3)], external_ref="REQ-1", location="ZONE C")
+        issue(manager, shop_user, [("SKU-1", 4)], external_ref="REQ-2")
+        sheet = spending.create_sheet(line_ids=all_ids(), user=manager)
+
+        client.force_login(manager)
+        draft = client.get(f"/spending/{sheet.pk}/print/").content.decode()
+
+        assert draft.count("SKU-1") == 1
+        assert "ZONE C" in draft
+        assert "REQ-1" in draft and "REQ-2" in draft
 
     def test_a_refused_number_is_kept_in_the_form(self, client, manager, two_sites):
         client.force_login(manager)
