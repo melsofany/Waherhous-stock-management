@@ -138,6 +138,7 @@ def _serialize_document(document):
             {
                 "sku": line.sku,
                 "description": line.description,
+                "arabic_name": line.arabic,
                 "quantity": line.quantity,
             }
             for line in document.lines.all()

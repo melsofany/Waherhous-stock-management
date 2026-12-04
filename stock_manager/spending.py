@@ -113,6 +113,7 @@ def group_lines(lines) -> list[dict]:
                 "sku": line.sku,
                 "internal_code": line.item.internal_code if line.item else "",
                 "description": line.description,
+                "arabic_name": line.arabic,
                 "unit": unit,
                 "quantity": 0,
                 "oracle_unit": oracle_unit_of(line.item) if line.item else "",

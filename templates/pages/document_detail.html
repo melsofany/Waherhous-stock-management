@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{{ document.number }}{% endblock %}
 {% block crumb %}<a href="{{ back_url }}">{% if document.direction == "in" %}{% trans "Additions" %}{% else %}{% trans "Issues" %}{% endif %}</a>{% endblock %}
@@ -146,7 +147,7 @@
                     <tr>
                         <td dir="ltr">{{ line.item.internal_code|default:"—" }}</td>
                         <td dir="ltr">{{ line.sku }}</td>
-                        <td>{{ line.description }}</td>
+                        <td>{{ line.description|with_arabic:line.arabic }}</td>
                         <td>{{ line.quantity }}</td>
                         <td>{{ line.unit|default:"—" }}</td>
                         <td>

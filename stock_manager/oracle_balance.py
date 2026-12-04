@@ -129,6 +129,7 @@ class BalanceRow:
     unit_cost: Decimal | None = None
     value: Decimal | None = None
     problem: str = ""
+    arabic_name: str = ""
 
     @property
     def status_label(self):
@@ -420,6 +421,7 @@ def _unit_row(item, line, problem: str) -> BalanceRow:
         oracle_code=line.oracle_code if line else item.sku,
         internal_code=item.internal_code,
         description=(line.description if line else "") or item.description,
+        arabic_name=item.arabic_name,
         unit=oracle_unit_of(item),
         warehouse_quantity=None,
         oracle_quantity=line.quantity if line else None,
@@ -440,6 +442,7 @@ def _compare(item, line) -> BalanceRow:
         oracle_code=line.oracle_code,
         internal_code=item.internal_code,
         description=line.description or item.description,
+        arabic_name=item.arabic_name,
         unit=oracle_unit_of(item),
         warehouse_quantity=warehouse,
         oracle_quantity=line.quantity,
@@ -467,6 +470,7 @@ def build_rows(snapshot: OracleSnapshot | None) -> list[BalanceRow]:
                     oracle_code=line.oracle_code,
                     internal_code="",
                     description=line.description,
+                    arabic_name="",
                     unit=line.unit,
                     warehouse_quantity=None,
                     oracle_quantity=line.quantity,
@@ -494,6 +498,7 @@ def build_rows(snapshot: OracleSnapshot | None) -> list[BalanceRow]:
                 oracle_code=item.sku,
                 internal_code=item.internal_code,
                 description=item.description,
+                arabic_name=item.arabic_name,
                 unit=oracle_unit_of(item),
                 warehouse_quantity=warehouse,
                 oracle_quantity=None,

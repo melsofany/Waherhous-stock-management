@@ -219,6 +219,7 @@ def _item_payload(item):
     return {
         "code": item.sku,
         "description": item.description,
+        "arabic_name": item.arabic_name,
         "unit": item.unit or "",
         "quantity": item.quantity,
         "price": str(item.retail_price),
@@ -256,6 +257,7 @@ def _document_payload(document, with_lines=True):
             {
                 "code": line.sku,
                 "description": line.description,
+                "arabic_name": line.arabic,
                 "quantity": line.quantity,
                 "unit": line.unit,
                 "internalCode": line.item.internal_code if line.item else "",
@@ -439,6 +441,7 @@ def _document_input(request):
                 "sku": item.sku,
                 "quantity": quantity,
                 "description": item.description,
+                "arabic_name": item.arabic_name,
                 # The catalogue's unit, never one sent by the phone.
                 "unit": item.unit or "",
             }

@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Spending sheets" %}{% endblock %}
 {% block crumb %}{% trans "Spending sheets" %}{% endblock %}
@@ -73,7 +74,7 @@
                         <td>{{ row.place|default:"—" }}</td>
                         <td dir="ltr">{{ row.line.sku }}</td>
                         <td dir="ltr">{{ row.line.item.internal_code|default:"—" }}</td>
-                        <td class="sap-table__wide">{{ row.line.description }}</td>
+                        <td class="sap-table__wide">{{ row.line.description|with_arabic:row.line.arabic }}</td>
                         <td dir="ltr">{{ row.line.quantity }}</td>
                         <td>{{ row.line.unit|default:"—" }}</td>
                         <td>{{ row.line.document.engineer_name|default:"—" }}</td>

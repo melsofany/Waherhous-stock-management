@@ -100,6 +100,7 @@ class MissingLine:
     party: str
     permit: str
     pending: bool
+    arabic_name: str = ""
 
     @property
     def reason_label(self):
@@ -206,6 +207,7 @@ def _document_rows(date_from, date_to, site) -> list[MissingLine]:
                     sku=line.sku,
                     internal_code=line.item.internal_code if line.item_id else "",
                     description=line.description,
+                    arabic_name=line.arabic,
                     quantity=line.quantity,
                     unit=line.unit,
                     party=document.site.get_username()
@@ -269,6 +271,7 @@ def _receipt_rows(date_from, date_to) -> list[MissingLine]:
                     sku=line.sku,
                     internal_code=line.item.internal_code if line.item_id else "",
                     description=line.description,
+                    arabic_name=line.item.arabic_name if line.item_id else "",
                     quantity=line.quantity,
                     unit=line.unit,
                     party=receipt.supplier,

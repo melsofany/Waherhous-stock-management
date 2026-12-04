@@ -2519,3 +2519,12 @@ body.sap-login {
 .sap-row--muted td {
     opacity: 0.6;
 }
+
+/* An item's Arabic name, shown on its own right-to-left line under the English name. */
+.sap-arabic {
+    display: block;
+    direction: rtl;
+    text-align: right;
+    color: var(--sap-text-secondary);
+    font-size: 0.95em;
+}

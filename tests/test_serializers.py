@@ -55,6 +55,7 @@ class TestItemSerializer:
         assert set(data.keys()) == {
             "sku",
             "description",
+            "arabic_name",
             "retail_price",
             "quantity",
             "unit",

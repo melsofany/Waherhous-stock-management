@@ -22,6 +22,7 @@ class ItemSerializer(serializers.ModelSerializer):
         fields = [
             "sku",
             "description",
+            "arabic_name",
             "retail_price",
             "quantity",
             "unit",
@@ -88,11 +89,12 @@ class ShopItemSerializer(serializers.ModelSerializer):
     shop_user = UserSerializer()
     item_is_active = serializers.SerializerMethodField()
     item_description = serializers.SerializerMethodField()
+    item_arabic_name = serializers.SerializerMethodField()
     item_sku = serializers.SerializerMethodField()
 
     class Meta:
         model = ShopItem
-        fields = ["shop_user", "item", "quantity", "last_updated", "item_is_active", "item_description", "item_sku"]
+        fields = ["shop_user", "item", "quantity", "last_updated", "item_is_active", "item_description", "item_arabic_name", "item_sku"]
 
     def get_item_is_active(self, obj):
         if obj.item:
@@ -103,6 +105,11 @@ class ShopItemSerializer(serializers.ModelSerializer):
         if obj.item:
             return getattr(obj.item, 'description', None)
         return None
+
+    def get_item_arabic_name(self, obj):
+        if obj.item:
+            return obj.item.arabic_name
+        return ""
 
     def get_item_sku(self, obj):
         if obj.item:

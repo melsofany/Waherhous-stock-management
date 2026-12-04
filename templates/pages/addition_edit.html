@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Edit addition" %}{% endblock %}
 {% block crumb %}<a href="/receipts/">{% trans "Additions" %}</a>{% endblock %}
@@ -81,7 +82,7 @@
                         <td><input class="sap-input" type="text" name="unit" value="{{ line.unit }}" list="unitOptions"></td>
                         {% else %}
                         <td dir="ltr">{{ line.sku }}</td>
-                        <td>{{ line.description }}</td>
+                        <td>{{ line.description|with_arabic:line.arabic }}</td>
                         <td dir="rtl">{{ line.arabic_name|default:"—" }}</td>
                         <td class="number" dir="ltr">{{ line.quantity }}</td>
                         <td>{{ line.unit|default:"—" }}</td>
