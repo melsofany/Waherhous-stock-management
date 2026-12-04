@@ -2013,6 +2013,20 @@ body.sap-login {
     display: none;
 }
 
+/* The addition form's lines have six fields: code, English name, Arabic name,
+   unit, quantity and the remove button. The default grid has five columns, so
+   the Arabic name and the quantity were squeezed; this grid gives each field
+   room for what is typed in it. */
+.sap-lines > .sap-line:not(.sap-line--card) {
+    grid-template-columns: minmax(7rem, 10rem) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(6rem, 7rem) minmax(6rem, 7rem) 2.25rem;
+}
+
+@media (max-width: 860px) {
+    .sap-lines > .sap-line:not(.sap-line--card) {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
 .sap-checklist {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
