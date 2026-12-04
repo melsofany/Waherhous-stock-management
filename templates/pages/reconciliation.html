@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Missing paperwork" %}{% endblock %}
 {% block crumb %}{% trans "Missing paperwork" %}{% endblock %}
@@ -120,7 +121,7 @@
                         <td>{{ row.reference|default:"—" }}</td>
                         <td dir="ltr">{{ row.internal_code|default:"—" }}</td>
                         <td dir="ltr">{{ row.sku }}</td>
-                        <td>{{ row.description }}</td>
+                        <td>{{ row.description|with_arabic:row.arabic_name }}</td>
                         <td>{{ row.quantity }}{% if row.unit %} {{ row.unit }}{% endif %}</td>
                         <td>{{ row.party|default:"—" }}</td>
                         <td>

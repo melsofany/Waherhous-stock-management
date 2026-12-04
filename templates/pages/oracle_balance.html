@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Oracle balance" %}{% endblock %}
 {% block crumb %}{% trans "Oracle balance" %}{% endblock %}
@@ -200,7 +201,7 @@
                         <td><span class="sap-pill {{ row.status_class }}"{% if row.problem %} title="{{ row.problem }}"{% endif %}>{{ row.status_label }}</span></td>
                         <td dir="ltr">{{ row.oracle_code }}</td>
                         <td dir="ltr">{{ row.internal_code|default:"—" }}</td>
-                        <td>{{ row.description|default:"—" }}</td>
+                        <td>{{ row.description|with_arabic:row.arabic_name|default:"—" }}</td>
                         <td>{{ row.unit|default:"—" }}</td>
                         <td dir="ltr">{{ row.warehouse_text }}</td>
                         <td dir="ltr">{{ row.oracle_text }}</td>

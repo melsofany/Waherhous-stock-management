@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n l10n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Company permits" %}{% endblock %}
 {% block crumb %}{% trans "Issues report" %}{% endblock %}
@@ -111,7 +112,7 @@
                                                 {% if row.permit_no and entry.permit_no == row.permit_no %}checked{% endif %}>
                                             <span>
                                                 <span dir="ltr">{{ entry.line.sku }}</span>
-                                                — {{ entry.line.description }}
+                                                — {{ entry.line.description|with_arabic:entry.line.arabic }}
                                                 × {{ entry.line.quantity }}
                                                 {% if entry.line.unit %}{{ entry.line.unit }}{% endif %}
                                             </span>
@@ -120,7 +121,7 @@
                                         {% if row.permit_no and entry.permit_no == row.permit_no %}
                                         <span>
                                             <span dir="ltr">{{ entry.line.sku }}</span>
-                                            — {{ entry.line.description }}
+                                            — {{ entry.line.description|with_arabic:entry.line.arabic }}
                                             × {{ entry.line.quantity }}
                                         </span>
                                         {% endif %}
@@ -168,7 +169,7 @@
                     {% for entry in line_rows %}
                     <tr data-permit="{{ entry.permit_no }}">
                         <td dir="ltr">{{ entry.line.sku }}</td>
-                        <td class="sap-table__wide">{{ entry.line.description }}</td>
+                        <td class="sap-table__wide">{{ entry.line.description|with_arabic:entry.line.arabic }}</td>
                         <td>{{ entry.line.quantity }}{% if entry.line.unit %} {{ entry.line.unit }}{% endif %}</td>
                         <td dir="ltr">{{ entry.value }}</td>
                         <td>

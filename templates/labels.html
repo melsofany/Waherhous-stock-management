@@ -1,3 +1,4 @@
+{% load bilingual %}
 {% load static i18n %}{% get_current_language as CURRENT_LANGUAGE %}<!DOCTYPE html>
 <html lang="{{ CURRENT_LANGUAGE }}" dir="{% if CURRENT_LANGUAGE == 'ar' %}rtl{% else %}ltr{% endif %}">
 
@@ -116,7 +117,7 @@
             <div class="label__oracle-codes" dir="ltr">
                 {% for code in entry.oracle_codes %}{{ code }}{% if not forloop.last %} · {% endif %}{% endfor %}
             </div>
-            <div class="label__desc">{{ entry.item.description }}</div>
+            <div class="label__desc">{{ entry.item.description|with_arabic:entry.item.arabic_name }}</div>
         </div>
         {% endfor %}{% endfor %}
     </div>

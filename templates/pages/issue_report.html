@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Issues report" %}{% endblock %}
 {% block crumb %}{% trans "Issues report" %}{% endblock %}
@@ -113,7 +114,7 @@
                         <td>{{ row.supplier|default:"—" }}</td>
                         <td dir="ltr">{{ row.internal_code|default:"—" }}</td>
                         <td>{{ row.sku }}</td>
-                        <td class="sap-table__wide">{{ row.description }}</td>
+                        <td class="sap-table__wide">{{ row.description|with_arabic:row.arabic_name }}</td>
                         <td>{{ row.quantity }}</td>
                         <td>{{ row.unit|default:"—" }}</td>
                         <td>{{ row.value_display }}</td>

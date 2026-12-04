@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Barcode printing" %}{% endblock %}
 {% block crumb %}{% trans "Barcode printing" %}{% endblock %}
@@ -50,7 +51,7 @@
                         <td><input type="checkbox" class="labelPick" value="{{ item.sku }}"></td>
                         <td dir="ltr">{{ item.internal_code|default:"—" }}</td>
                         <td>{{ item.sku }}</td>
-                        <td>{{ item.description }}</td>
+                        <td>{{ item.description|with_arabic:item.arabic_name }}</td>
                         <td>{{ item.unit|default:"—" }}</td>
                         <td>{{ item.quantity }}</td>
                         <td><input class="sap-input sap-input--narrow cardCopies" type="number" min="0" max="{{ max_copies }}" value="1" aria-label="{% trans 'Item card copies' %}"></td>

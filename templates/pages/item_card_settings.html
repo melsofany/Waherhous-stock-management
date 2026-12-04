@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Item card settings" %}{% endblock %}
 {% block crumb %}{% trans "Item card settings" %}{% endblock %}
@@ -80,7 +81,7 @@
                     {% for item in items %}
                     <tr>
                         <td dir="ltr">{{ item.sku }}</td>
-                        <td>{{ item.description }}</td>
+                        <td>{{ item.description|with_arabic:item.arabic_name }}</td>
                         <td>
                             <input type="hidden" name="item_{{ forloop.counter0 }}" value="{{ item.pk }}">
                             <input class="sap-input" type="text" name="sub_{{ forloop.counter0 }}"

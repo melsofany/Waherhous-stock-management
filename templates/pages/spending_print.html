@@ -1,3 +1,4 @@
+{% load bilingual %}
 {% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}<!DOCTYPE html>
 <html lang="{{ CURRENT_LANGUAGE }}" dir="{% if CURRENT_LANGUAGE == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
@@ -103,7 +104,7 @@
                 <td>{{ forloop.counter }}</td>
                 <td class="code" dir="ltr">{{ row.sku }}</td>
                 <td class="code" dir="ltr">{{ row.internal_code|default:"—" }}</td>
-                <td>{{ row.description }}</td>
+                <td>{{ row.description|with_arabic:row.arabic_name }}</td>
                 <td class="number" dir="ltr">{{ row.quantity }}</td>
                 <td>{{ row.unit|default:"—" }}</td>
                 <td class="number" dir="ltr">{% if row.unit_error %}—{% else %}{{ row.oracle_quantity }}{% endif %}</td>

@@ -173,6 +173,7 @@ def release_requests(
                         "sku": request.item.sku,
                         "quantity": quantity,
                         "description": request.item.description,
+                        "arabic_name": request.item.arabic_name,
                         "unit": request.item.unit,
                     }
                 )

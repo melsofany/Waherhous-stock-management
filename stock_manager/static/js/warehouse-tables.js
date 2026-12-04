@@ -125,9 +125,12 @@
                         const retailPriceField = isManager ?
                             `<input type="number" min="0" step="0.01" value="${item.retail_price}" class="sap-input wh_editable-field" data-sku="${safeSku}" data-field="retail_price">` :
                             parseFloat(item.retail_price).toFixed(2);
-                        const descriptionField = isManager ?
+                        const arabicLine = item.arabic_name
+                            ? `<span dir="rtl" class="sap-arabic">${W.escapeHtml(item.arabic_name)}</span>`
+                            : '';
+                        const descriptionField = (isManager ?
                             `<input type="text" value="${W.escapeHtml(item.description)}" class="sap-input wh_editable-field" data-sku="${safeSku}" data-field="description">` :
-                            W.escapeHtml(item.description);
+                            W.escapeHtml(item.description)) + arabicLine;
                         const unitSuffix = item.unit ? `<span class="sap-muted"> · ${W.escapeHtml(item.unit)}</span>` : '';
                         const skuField = isManager
                             ? `<input type="text" value="${safeSku}" class="sap-input wh_editable-field wh_sku-field" data-sku="${safeSku}" data-field="sku" dir="ltr" autocomplete="off">`
@@ -153,7 +156,7 @@
 <tr class="${highlightClass}" data-ordered="${item.ordered}" data-sku="${safeSku}" data-quantity="${item.quantity}">
     ${isManager ? `<td>${safeShopUser}</td>` : ''}
     <td class="sap-table__sku">${safeSku}</td>
-    <td>${W.escapeHtml(item.item.description)}</td>
+    <td>${W.escapeHtml(item.item.description)}${item.item.arabic_name ? `<br><span dir="rtl" class="sap-arabic">${W.escapeHtml(item.item.arabic_name)}</span>` : ''}</td>
     <td class="sap-table__num">${item.quantity}</td>
     <td class="actions">
     <button class="sap-btn sap-btn--sm sap-btn--negative cancel-btn" type="button" data-sku="${safeSku}" data-shop-user="${safeShopUser}" ${window.userGroups && !isManager && item.ordered ? 'disabled' : ''} id="deleteButton-${safeSku}">Cancel</button>

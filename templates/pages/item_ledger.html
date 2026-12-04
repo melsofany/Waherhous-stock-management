@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{% trans "Item record" %}{% endblock %}
 {% block crumb %}<a href="/stock/">{% trans "Items" %}</a>{% endblock %}
@@ -37,7 +38,7 @@
                     <tr>
                         <td><a href="/stock/ledger/?q={{ match.sku|urlencode }}" dir="ltr">{{ match.sku }}</a></td>
                         <td dir="ltr">{{ match.internal_code|default:"—" }}</td>
-                        <td>{{ match.description }}</td>
+                        <td>{{ match.description|with_arabic:match.arabic_name }}</td>
                         <td dir="rtl">{{ match.arabic_name|default:"—" }}</td>
                     </tr>
                     {% empty %}
@@ -60,7 +61,7 @@
         <dl class="sap-kv" id="ledgerHead">
             <div><dt>{% trans "Item code" %}</dt><dd dir="ltr">{{ item.sku }}</dd></div>
             <div><dt>{% trans "Internal code" %}</dt><dd dir="ltr">{{ item.internal_code|default:"—" }}</dd></div>
-            <div><dt>{% trans "Description" %}</dt><dd>{{ item.description }}</dd></div>
+            <div><dt>{% trans "Description" %}</dt><dd>{{ item.description|with_arabic:item.arabic_name }}</dd></div>
             <div><dt>{% trans "Arabic name" %}</dt><dd dir="rtl">{{ item.arabic_name|default:"—" }}</dd></div>
             <div><dt>{% trans "Stock unit" %}</dt><dd>{{ item.unit|default:"—" }}</dd></div>
             <div><dt>{% trans "Balance in the warehouse" %}</dt><dd class="number" dir="ltr">{{ item.quantity }}</dd></div>

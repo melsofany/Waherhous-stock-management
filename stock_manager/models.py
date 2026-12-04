@@ -8,6 +8,7 @@ from django.db.models.functions import Cast
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _lazy
 
+from .bilingual import display_name
 from .phones import canonical_phone
 
 # Override the __str__ method of the User model to return the username
@@ -101,6 +102,9 @@ class Admin(models.Model):
         return f"Configuration Options"
 
 
+from stock_manager.bilingual import display_name  # noqa: E402
+
+
 class ItemGroup(models.Model):
     """Our own item code: one internal code over one or more Oracle codes.
 
@@ -180,6 +184,10 @@ class Item(models.Model):
     @property
     def internal_code(self):
         return self.internal_group.code if self.internal_group_id else ""
+
+    @property
+    def display_name(self):
+        return display_name(self.description, self.arabic_name)
 
     def save(self, *args, **kwargs):
         """
@@ -626,6 +634,13 @@ class StockDocumentLine(models.Model):
 
     def __str__(self):
         return f"{self.sku} x{self.quantity}"
+
+    @property
+    def arabic(self):
+        """The Arabic name: the catalogue item's once it exists, else the one typed on the line."""
+        if self.item_id and self.item.arabic_name:
+            return self.item.arabic_name
+        return self.arabic_name
 
 
 class AuditEvent(models.Model):

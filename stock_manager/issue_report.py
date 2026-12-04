@@ -142,6 +142,7 @@ def build_report(date_from: date, date_to: date, *, doc_types=None):
                 "sku": line.sku,
                 "internal_code": line.item.internal_code if line.item else "",
                 "description": line.description,
+                "arabic_name": line.arabic,
                 "quantity": line.quantity,
                 "unit": line.unit or (line.item.unit if line.item else ""),
                 "unit_price": unit_price,

@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load bilingual %}
 
 {% block title %}{{ sheet.number }}{% endblock %}
 {% block crumb %}<a href="/spending/">{% trans "Spending sheets" %}</a>{% endblock %}
@@ -93,7 +94,7 @@
                         </td>
                         <td dir="ltr">{{ row.sku }}</td>
                         <td dir="ltr">{{ row.internal_code|default:"—" }}</td>
-                        <td class="sap-table__wide">{{ row.description }}</td>
+                        <td class="sap-table__wide">{{ row.description|with_arabic:row.arabic_name }}</td>
                         <td dir="ltr">{{ row.quantity }}</td>
                         <td>{{ row.unit|default:"—" }}</td>
                         <td dir="ltr">{% if row.unit_error %}<span class="sap-pill sap-pill--critical">{{ row.unit_error }}</span>{% else %}{{ row.oracle_quantity }}{% endif %}</td>

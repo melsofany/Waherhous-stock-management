@@ -1,3 +1,4 @@
+{% load bilingual %}
 {% load static i18n %}{% language 'en' %}<!DOCTYPE html>
 <html lang="en" dir="{{ card_direction }}">
 
@@ -209,7 +210,7 @@
             </div>
             <div class="card__row">
                 <dt>{% trans "Item Description" %}</dt>
-                <dd>{{ card.item.description }}</dd>
+                <dd>{{ card.item.description|with_arabic:card.item.arabic_name }}</dd>
             </div>
             <div class="card__row">
                 <dt>{% trans "Arabic Item" %}</dt>
