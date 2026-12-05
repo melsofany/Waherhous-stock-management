@@ -1267,3 +1267,109 @@ number is: what the warehouse **issued** to a site, less what that site **return
   English title, the subtitle and the Arabic wording.
 - **The API keys are untouched** (`site_stock`/`ShopItem`): only the visible labels
   changed, so the installed Android builds keep working.
+
+## إضافة إلى المخزن: three cases, three papers — and the permits can arrive later
+
+The operator described how goods actually arrive and what paper each way carries.
+The form asked one generic set of questions («Supplier / other project», «Purchase
+order / reference») whatever the type, so a clerk filing a transfer had to guess
+where the transfer number belonged.
+
+- **`stock_manager/document_fields.py` is the one definition.** `PaperField`
+  (name, label, required, kind, placeholder, hint, `later`) and three tuples —
+  `TRANSFER_IN_FIELDS`, `PO_RECEIPT_FIELDS`, `SITE_RETURN_FIELDS` — held in
+  `FIELDS_BY_TYPE`. A type that is not there (an issue, a correction, custody)
+  keeps the form it always had; `tests/test_addition_paper_fields.py` pins that the
+  issues page carries no specification.
+- **The cases, as the operator listed them**
+  - `project_transfer_in` — المشروع المحوّل منه · رقم إذن التحويل · تاريخ إذن
+    التحويل · أمين المخزن القائم بالتحويل · اسم المستلم · رقم إذن الإضافة · تاريخ
+    إذن الإضافة · الملاحظات,
+  - `po_receipt` — اسم المورد · رقم أمر الشراء (PO) · تاريخ الاستلام · اسم
+    المستلم · رقم إذن الإضافة · تاريخ إذن الإضافة · الملاحظات,
+  - `site_return` — الموقع المرتجع منه · المهندس القائم بالارتجاع · تاريخ الارتجاع ·
+    رقم إذن الارتجاع · تاريخ إذن الارتجاع · الملاحظات.
+  The addition permit and its date are `later=True`: the clerk often does not have
+  the paper when the goods are on the shelf, and the operator asked for them to be
+  fillable after saving.
+- **Three new columns on `StockDocument`** (migration `0027`, adopted with
+  `ensure_models`): `reference_date` (the date on the permit named in `reference`),
+  `permit_date` (the date on the addition permit) and `handed_by`. All nullable or
+  blank — a database that refuses the entry until the paper is found pushes the
+  work onto a note on the desk.
+- **The labels, the required marks and the visibility are one specification with
+  three readers.** `template_spec()` renders it into the page with `json_script`
+  (in the reader's language), `document-form.js` shows / renames / reorders the
+  fields, and `document_fields.validate()` refuses the POST naming what is missing
+  («الإضافة ناقصة البيانات دي: …»). A date the browser cannot read counts as
+  missing (`31/11/2026` is not a date).
+- **A hidden field must not stay `required`.** Switching the type left `required`
+  on a field the new type hides, and the browser then refused to submit with no
+  message at all — the form simply did nothing. `applyPaper()` clears `required`
+  before applying the specification. Found in the browser, not by the tests.
+- **The fields the form renders once** are wrapped in `[data-field=…]` inside
+  `[data-paper-grid]`; `reference_date`, `handed_by` and `permit_date` are
+  `d-none` by default, because an issue form has no transfer permit.
+- **The validation is on the web form, not inside `create_document`.** The phone's
+  payload is simpler and installed builds must keep working; a phone document is
+  approved by a manager who can fill the paper from `/documents/<pk>/edit/`.
+- **`/documents/<pk>/` says which paper it is showing.** `paper_rows()` labels the
+  rows with the words the type uses — «رقم إذن التحويل» on a transfer, «رقم أمر
+  الشراء» on a delivery — instead of one generic «المرجع» for three different
+  sheets. The empty «مكان الاستخدام» / «اسم المهندس» rows are no longer printed on
+  an addition.
+- **`/receipts/` now refuses an incomplete delivery.** Supplier, PO, receipt date
+  and receiver are required; `tests/test_documents.py`, `tests/test_items_without_codes.py`
+  and three e2e cases were updated to fill them, and
+  `test_an_incomplete_document_is_refused` now asserts the browser marks the
+  supplier required (the server refuses the same thing — both are tested).
+
+### The papers attached to a document (المستندات المرفقة)
+
+- **`DocumentAttachment`** (migration `0027`): document FK, `name`,
+  `content_type`, `size`, the bytes in a `BinaryField`, uploader and time. Several
+  pages per document — a transfer permit and the addition permit are two sheets of
+  one movement. `MAX_BYTES = 8 MB` a page, `MAX_PER_DOCUMENT = 10`, and only JPG /
+  PNG / WEBP / PDF (a browser that says `octet-stream` is decided by the extension).
+- **Kept in the database, never on disk**: Render wipes the disk on every deploy,
+  the same reason the voucher photo is a `BinaryField`.
+- **Uploaded any time after saving** — `/documents/<pk>/attachments/` is its own
+  POST, so a failed upload cannot look like a failed booking. The card on the
+  document page lists each page with its size, uploader and a delete button
+  (manager only: a missing page is a missing permit), and the file is served back
+  from `/documents/<pk>/attachments/<id>/`.
+- **Who may attach**: a warehouse manager, or the person the document belongs to
+  (its creator, or the site it was issued to). `stock_manager/attachments.py` is
+  the only rule; the download view asks the same question.
+- **Audited** as `attachment_added` / `attachment_removed`, with the document
+  number and the file name.
+- Tests: `tests/test_document_attachments.py` (14) — two pages stored and listed,
+  the site owner attaching, another site refused, an `.exe` refused, the size and
+  the ten-page limits, download bytes and content type, manager-only removal, and
+  "an upload never moves stock".
+
+## كارت الصنف: 400 cards a sheet, not 60
+
+The operator printed a project's item cards and got 60 of them:
+`MANUAL_CARD_ROWS = 60` was the number of typed rows the server read, so every row
+after the sixtieth vanished without a word.
+
+- **`MANUAL_CARD_ROWS = 400`.** A project's items are printed in one go.
+- **The rows are counted as the longest posted column**, not as the number of
+  descriptions: a row that names only an internal code is still a row.
+- **Rows past the limit are reported, not dropped**: the sheet prints the first
+  400 and says «%(extra)s سطر ما اطبعوش: الورقة الواحدة بتاخد %(limit)s سطر كحد
+  أقصى.» Silent truncation is the defect, not the limit.
+- **`MANUAL_CARD_LIMIT = 4000` cards a sheet.** A row may ask for up to
+  `MAX_COPIES` (400) copies, so 400 rows could mean 160,000 pages; past 4000 the
+  sheet refuses and names the row it stopped at, rather than handing a browser a
+  page that never finishes.
+- **`DATA_UPLOAD_MAX_NUMBER_FIELDS = 12000` in `ssm/settings.py`.** Seven fields a
+  row × 400 rows is 2,800 parameters, over Django's default of 1,000: without this
+  the POST died in `TooManyFieldsSent` before the view ran. The limit stays
+  bounded; a form is not an attack surface here, an unbounded POST is.
+- The form states the limits in one sentence («الورقة الواحدة بتاخد لحد 400 سطر
+  و4000 كارت»), so "why did only some print" has an answer on the page.
+- Tests: `tests/test_manual_item_cards.py` (+4) — 400 rows all print, 405 rows
+  print 400 and report 5, the 4000-card cap is enforced and named, the form states
+  the limits. Full suite: **1144 passed, 3 skipped**.

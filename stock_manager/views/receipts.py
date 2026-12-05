@@ -20,6 +20,7 @@ from rest_framework.response import (
     Response,
 )  # For returning HTTP responses in REST framework
 
+from .. import document_fields
 from .. import documents as stock_documents
 from ..models import (
     Admin,
@@ -231,8 +232,11 @@ def receipts_page(request):
             messages.error(request, _("Choose the type of addition."))
             return HttpResponseRedirect("/receipts/")
         try:
+            # The paper the type needs is checked before anything is written: a
+            # transfer without its permit is not a transfer yet.
+            document_fields.validate(doc_type, request.POST)
             document = document_from_form(request, doc_type)
-        except stock_documents.DocumentError as exc:
+        except (stock_documents.DocumentError, document_fields.PaperError) as exc:
             messages.error(request, str(exc))
             return HttpResponseRedirect("/receipts/")
         announce(request, document)
@@ -276,6 +280,7 @@ def receipts_page(request):
             "form_hint": _("Stock goes IN"),
             "submit_label": _("Save the addition"),
             "site_types": StockDocument.SITE_RETURN,
+            "paper_fields": document_fields.template_spec(),
             "action_url": "/receipts/",
         },
     )

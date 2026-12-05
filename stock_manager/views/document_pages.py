@@ -17,7 +17,9 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
+from .. import document_fields
 from .. import documents as stock_documents
+from ..attachments import may_attach as pages_may_attach
 from ..models import (
     AdditionAmendment,
     Item,
@@ -88,6 +90,11 @@ def document_from_form(request, doc_type, *, pending=None):
         location=request.POST.get("location", ""),
         engineer_name=request.POST.get("engineer_name", ""),
         representative=request.POST.get("representative", ""),
+        # The rest of the paper: the permit the goods arrived on, who handed
+        # them over, and the addition permit written after the delivery.
+        reference_date=form_date(request.POST.get("reference_date")),
+        permit_date=form_date(request.POST.get("permit_date")),
+        handed_by=request.POST.get("handed_by", ""),
     )
 
 
@@ -226,6 +233,10 @@ def document_detail(request, pk):
             "pending_change": pending_change,
             "corrected_total": corrected_total,
             "has_photo": bool(document.photo),
+            "paper_rows": document_fields.paper_rows(document),
+            "attachments": list(document.attachments.select_related("uploaded_by")),
+            "can_attach": pages_may_attach(request.user, document),
+            "can_remove_attachment": is_warehouse_manager(request.user),
             "is_manager": is_warehouse_manager(request.user),
             "back_url": request.GET.get("next")
             or ("/receipts/" if document.direction == StockDocument.IN else "/issues/"),

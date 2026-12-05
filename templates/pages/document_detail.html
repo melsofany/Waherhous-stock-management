@@ -65,16 +65,20 @@
             <dt>{% if document.doc_type == "site_issue" %}{% trans "Request number" %}{% else %}{% trans "Voucher number" %}{% endif %}</dt>
             <dd dir="ltr">{{ document.external_ref|default:"—" }}</dd>
 
+            {% if document.location %}
             <dt>{% trans "Used at / installed at" %}</dt>
-            <dd>{{ document.location|default:"—" }}</dd>
-
-            <dt>{% trans "Signed by (engineer)" %}</dt>
-            <dd>{{ document.engineer_name|default:"—" }}</dd>
-
-            {% if document.direction == "out" %}
-            <dt>{% trans "Representative" %}</dt>
-            <dd>{{ document.representative|default:"—" }}</dd>
+            <dd>{{ document.location }}</dd>
             {% endif %}
+
+            {% if document.engineer_name %}
+            <dt>{% trans "Signed by (engineer)" %}</dt>
+            <dd>{{ document.engineer_name }}</dd>
+            {% endif %}
+
+            {% for row in paper_rows %}
+            <dt>{{ row.label }}</dt>
+            <dd{% if row.ltr %} dir="ltr"{% endif %}>{{ row.value }}</dd>
+            {% endfor %}
 
             {% if document.site or document.counterparty %}
             <dt>{% trans "Site" %}</dt>
@@ -127,6 +131,67 @@
     </div>
 </div>
 {% endif %}
+
+<div class="sap-card" id="documentPagesCard">
+    <div class="sap-card__header">
+        <div class="sap-card__heading">
+            <h2 class="sap-card__title">{% trans "The papers attached" %}</h2>
+            <p class="sap-card__subtitle">
+                {% trans "The permits behind this movement: a photo or a scan. They can be attached at any time." %}
+            </p>
+        </div>
+        <div class="sap-card__header-actions">
+            <span class="sap-pill sap-pill--neutral">{{ attachments|length }}</span>
+        </div>
+    </div>
+    <div class="sap-card__body">
+        {% if attachments %}
+        <ul class="sap-attachments">
+            {% for page in attachments %}
+            <li class="sap-attachments__item">
+                <a class="sap-attachments__name" href="/documents/{{ document.id }}/attachments/{{ page.id }}/">
+                    <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-paperclip"></use></svg>
+                    {{ page.name }}
+                </a>
+                <span class="sap-muted" dir="ltr">{{ page.size|filesizeformat }} · {{ page.uploaded_at|date:"Y-m-d H:i" }}</span>
+                <span class="sap-muted">{{ page.uploaded_by.username|default:"—" }}</span>
+                {% if can_remove_attachment %}
+                <form method="post" action="/documents/{{ document.id }}/attachments/{{ page.id }}/delete/" class="sap-inline-form">
+                    {% csrf_token %}
+                    <button class="sap-btn sap-btn--icon sap-btn--ghost" type="submit"
+                        aria-label="{% trans 'Remove the page' %}" title="{% trans 'Remove the page' %}">
+                        <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-x-circle"></use></svg>
+                    </button>
+                </form>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="sap-muted">{% trans "No papers attached yet." %}</p>
+        {% endif %}
+
+        {% if can_attach %}
+        <form method="post" action="/documents/{{ document.id }}/attachments/" enctype="multipart/form-data" class="sap-form">
+            {% csrf_token %}
+            <div class="sap-field">
+                <label for="documentPages">{% trans "Attach a photo or a scan" %}</label>
+                <input class="sap-input" id="documentPages" name="documents" type="file" multiple
+                    accept="image/jpeg,image/png,image/webp,application/pdf">
+                <span class="sap-field__hint">
+                    {% trans "JPG, PNG, WEBP or PDF — up to 8 MB a page." %}
+                </span>
+            </div>
+            <div class="sap-inline-actions">
+                <button class="sap-btn sap-btn--emphasized" type="submit">
+                    <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-upload"></use></svg>
+                    {% trans "Attach" %}
+                </button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
 
 {% if pending_change %}
 <div class="sap-card" id="additionAmendment">

@@ -3,7 +3,7 @@
 from django.urls import reverse
 
 from stock_manager.models import AuditEvent, Item, ShopItem
-from stock_manager.views.labels import MAX_COPIES
+from stock_manager.views.labels import MANUAL_CARD_LIMIT, MANUAL_CARD_ROWS, MAX_COPIES
 
 URL = "/labels/manual-cards/"
 
@@ -113,6 +113,93 @@ class TestManualCards:
         client.force_login(manager)
         response = client.post(URL, _fields(copies=["500"], internal_code=[""]))
         assert response.content.decode().count('<section class="card">') == MAX_COPIES
+
+    def test_the_sheet_takes_four_hundred_rows(self):
+        """The operator prints a project's items in one go: 400 rows, not 60."""
+        assert MANUAL_CARD_ROWS == 400
+
+    def test_four_hundred_typed_rows_all_print(self, client, manager, app_config):
+        client.force_login(manager)
+        rows = MANUAL_CARD_ROWS
+        response = client.post(
+            URL,
+            {
+                "project_name": ["P"],
+                "project_code": ["P-1"],
+                "card_direction": ["rtl"],
+                "card_orientation": ["portrait"],
+                "internal_code": [f"{index:05d}" for index in range(rows)],
+                "oracle_codes": [""] * rows,
+                "sub_inventory": [""] * rows,
+                "unit": [""] * rows,
+                "description": [f"Item {index}" for index in range(rows)],
+                "arabic_name": [f"صنف {index}" for index in range(rows)],
+                "copies": ["1"] * rows,
+            },
+        )
+        html = response.content.decode()
+
+        assert html.count('<section class="card">') == rows
+        assert "Item 399" in html
+
+    def test_rows_beyond_the_limit_are_reported_not_dropped(
+        self, client, manager, app_config
+    ):
+        client.force_login(manager)
+        rows = MANUAL_CARD_ROWS + 5
+        response = client.post(
+            URL,
+            {
+                "project_name": ["P"],
+                "project_code": ["P-1"],
+                "card_direction": ["rtl"],
+                "card_orientation": ["portrait"],
+                "internal_code": [f"{index:05d}" for index in range(rows)],
+                "oracle_codes": [""] * rows,
+                "sub_inventory": [""] * rows,
+                "unit": [""] * rows,
+                "description": [f"Item {index}" for index in range(rows)],
+                "arabic_name": [f"صنف {index}" for index in range(rows)],
+                "copies": ["1"] * rows,
+            },
+        )
+        html = response.content.decode()
+
+        assert html.count('<section class="card">') == MANUAL_CARD_ROWS
+        # The operator is told what did not print, instead of counting cards.
+        assert "5 rows were not printed" in html
+
+    def test_the_total_number_of_cards_is_capped_and_named(
+        self, client, manager, app_config
+    ):
+        client.force_login(manager)
+        rows = 40
+        response = client.post(
+            URL,
+            {
+                "project_name": ["P"],
+                "project_code": ["P-1"],
+                "card_direction": ["rtl"],
+                "card_orientation": ["portrait"],
+                "internal_code": [f"{index:05d}" for index in range(rows)],
+                "oracle_codes": [""] * rows,
+                "sub_inventory": [""] * rows,
+                "unit": [""] * rows,
+                "description": [f"Item {index}" for index in range(rows)],
+                "arabic_name": [f"صنف {index}" for index in range(rows)],
+                "copies": [str(MAX_COPIES)] * rows,
+            },
+        )
+        html = response.content.decode()
+
+        assert html.count('<section class="card">') == MANUAL_CARD_LIMIT
+        assert f"at most {MANUAL_CARD_LIMIT} cards" in html
+
+    def test_the_form_states_the_limits(self, client, manager, app_config):
+        client.force_login(manager)
+        html = client.get(URL).content.decode()
+
+        assert "One sheet takes up to 400 rows and 4000 cards." in html
 
     def test_the_picker_links_to_the_form(self, client, manager, app_config):
         client.force_login(manager)

@@ -35,6 +35,9 @@ from .views import (
     decide_document,
     document_detail,
     document_photo,
+    attach_pages,
+    attachment_file,
+    remove_page,
     issues_report_page,
     issue_permits_page,
     release_site_requests,
@@ -214,6 +217,22 @@ urlpatterns = [
         "documents/<int:pk>/photo/",
         document_photo,
         name="document_photo",
+    ),
+    # The pages attached to the paper: the permits, photographed or scanned.
+    path(
+        "documents/<int:pk>/attachments/",
+        attach_pages,
+        name="document_attachments",
+    ),
+    path(
+        "documents/<int:pk>/attachments/<int:attachment_id>/",
+        attachment_file,
+        name="document_attachment_file",
+    ),
+    path(
+        "documents/<int:pk>/attachments/<int:attachment_id>/delete/",
+        remove_page,
+        name="document_attachment_delete",
     ),
     path("api/issue/", issue_to_site, name="issue_to_site"),
 ]

@@ -45,6 +45,112 @@
             siteSelect.required = needsSite;
         }
 
+        // --- the paper each type of addition arrives on --------------------
+        // The specification is rendered by the server (stock_manager/document_fields.py)
+        // in the reader's language, so the labels are translated once and this
+        // script only shows, renames and orders the fields. A type with no
+        // specification keeps the form it always had.
+        var specNode = document.getElementById("paperFieldsSpec");
+        var spec = {};
+        try {
+            spec = specNode ? JSON.parse(specNode.textContent) : {};
+        } catch (error) {
+            spec = {};
+        }
+        var grid = form.querySelector("[data-paper-grid]");
+        var laterText = form.dataset.msgLater || "";
+        var paperFields = [];
+
+        if (grid) {
+            Array.prototype.forEach.call(grid.querySelectorAll("[data-field]"), function (node, index) {
+                var label = node.querySelector("[data-label]");
+                var hint = node.querySelector("[data-hint]");
+                var input = node.querySelector("input, select");
+                paperFields.push({
+                    name: node.getAttribute("data-field"),
+                    node: node,
+                    input: input,
+                    label: label,
+                    hint: hint,
+                    order: index,
+                    text: label ? label.textContent : "",
+                    placeholder: input ? input.placeholder : "",
+                    hintText: hint ? hint.textContent.trim() : "",
+                    required: input ? input.required : false,
+                    hidden: node.classList.contains("d-none")
+                });
+            });
+        }
+
+        function paperField(name) {
+            for (var i = 0; i < paperFields.length; i += 1) {
+                if (paperFields[i].name === name) {
+                    return paperFields[i];
+                }
+            }
+            return null;
+        }
+
+        function showDefault(field) {
+            field.node.classList.toggle("d-none", field.hidden);
+            if (field.label) {
+                field.label.textContent = field.text;
+            }
+            if (field.input) {
+                field.input.required = field.required;
+                field.input.placeholder = field.placeholder;
+            }
+            if (field.hint) {
+                field.hint.textContent = field.hintText;
+            }
+        }
+
+        function showAs(field, wanted) {
+            field.node.classList.remove("d-none");
+            if (field.label) {
+                field.label.textContent = wanted.label + (wanted.required ? " *" : "");
+            }
+            if (field.input) {
+                field.input.required = !!wanted.required;
+                field.input.placeholder = wanted.placeholder || "";
+            }
+            if (field.hint) {
+                field.hint.textContent = wanted.hint || (wanted.later ? laterText : "");
+            }
+        }
+
+        function applyPaper() {
+            var wanted = spec[docType.value];
+            if (!wanted || !grid) {
+                paperFields
+                    .slice()
+                    .sort(function (a, b) { return a.order - b.order; })
+                    .forEach(function (field) {
+                        showDefault(field);
+                        grid.appendChild(field.node);
+                    });
+                return false;
+            }
+            paperFields.forEach(function (field) {
+                field.node.classList.add("d-none");
+                // A hidden field must not be required: the browser refuses to
+                // submit a form whose invisible input is empty, and the operator
+                // sees a form that does nothing.
+                if (field.input) {
+                    field.input.required = false;
+                }
+            });
+            wanted.forEach(function (item) {
+                var field = paperField(item.name);
+                if (!field) {
+                    return;
+                }
+                showAs(field, item);
+                grid.appendChild(field.node);
+            });
+            return true;
+        }
+
         function hint(line, message) {
             var node = line.querySelector(".sap-line__hint");
             if (node) {
@@ -161,6 +267,19 @@
         if (docType && siteField && siteSelect) {
             docType.addEventListener("change", syncSite);
             syncSite();
+        }
+
+        if (docType) {
+            // The specification decides the site field too, so the two rules
+            // never disagree: the spec wins when the type has one.
+            docType.addEventListener("change", function () {
+                if (applyPaper() && siteField) {
+                    siteField.classList.toggle("d-none", docType.value !== "site_return");
+                }
+            });
+            if (applyPaper() && siteField) {
+                siteField.classList.toggle("d-none", docType.value !== "site_return");
+            }
         }
     }
 })();

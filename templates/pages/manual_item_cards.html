@@ -77,7 +77,10 @@
                 {% trans "Open the cards" %}
             </button>
         </div>
-        <p class="sap-muted">{% trans "The cards open on their own page, ready to print or save as PDF." %}</p>
+        <p class="sap-muted">
+            {% trans "The cards open on their own page, ready to print or save as PDF." %}
+            {% blocktrans with rows=max_rows cards=max_cards %}One sheet takes up to {{ rows }} rows and {{ cards }} cards.{% endblocktrans %}
+        </p>
     </div>
 </form>
 {% endblock %}

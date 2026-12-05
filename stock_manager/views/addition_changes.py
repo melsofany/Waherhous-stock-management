@@ -22,6 +22,7 @@ HEADER_FIELDS = (
     "location",
     "engineer_name",
     "representative",
+    "handed_by",
 )
 
 
@@ -39,8 +40,9 @@ def addition_edit(request, pk):
 
     if request.method == "POST":
         header = {key: request.POST.get(key, "") for key in HEADER_FIELDS if key in request.POST}
-        if "document_date" in request.POST:
-            header["document_date"] = form_date(request.POST.get("document_date"))
+        for date_field in ("document_date", "reference_date", "permit_date"):
+            if date_field in request.POST:
+                header[date_field] = form_date(request.POST.get(date_field))
         if document.status == StockDocument.PENDING:
             header["doc_type"] = request.POST.get("doc_type", document.doc_type)
             lines = _form_lines(request)

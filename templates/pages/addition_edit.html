@@ -52,8 +52,22 @@
                 <span class="sap-field__hint">{% trans "The number printed on the paper. Another document cannot use it." %}</span>
             </label>
             <label class="sap-field">
+                <span class="sap-label">{% trans "Permit date" %}</span>
+                <input class="sap-input" type="date" name="reference_date" value="{{ document.reference_date|date:'Y-m-d'|default:'' }}">
+                <span class="sap-field__hint">{% trans "The date on the transfer permit or the purchase order." %}</span>
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Handed over by" %}</span>
+                <input class="sap-input" type="text" name="handed_by" value="{{ document.handed_by }}">
+            </label>
+            <label class="sap-field">
                 <span class="sap-label">{% trans "Document date" %}</span>
                 <input class="sap-input" type="date" name="document_date" value="{{ document.document_date|date:'Y-m-d'|default:'' }}">
+            </label>
+            <label class="sap-field">
+                <span class="sap-label">{% trans "Permit date" %}</span>
+                <input class="sap-input" type="date" name="permit_date" value="{{ document.permit_date|date:'Y-m-d'|default:'' }}">
+                <span class="sap-field__hint">{% trans "The date on the addition permit, if it is written later." %}</span>
             </label>
             <label class="sap-field">
                 <span class="sap-label">{% trans "Where the goods go" %}</span>

@@ -16,8 +16,23 @@ msgstr "%(codes)s صنف طويل الأجل: سلّمه كعهدة من صفح�
 msgid "%(codes)s is already a line of this addition: change its quantity instead of adding it again."
 msgstr "%(codes)s بند موجود بالفعل في هذه الإضافة: عدّل كميته بدل إضافته مرة أخرى."
 
+msgid "%(count)s page(s) attached to %(number)s."
+msgstr "تم إرفاق %(count)s صفحة على %(number)s."
+
+msgid "%(extra)s rows were not printed: one sheet takes at most %(limit)s rows."
+msgstr "%(extra)s سطر ما اطبعوش: الورقة الواحدة بتاخد %(limit)s سطر كحد أقصى."
+
+msgid "%(name)s is empty."
+msgstr "الملف %(name)s فاضي."
+
+msgid "%(name)s is larger than %(size)s MB."
+msgstr "الملف %(name)s أكبر من %(size)s ميجا."
+
 msgid "%(name)s was not bound to any phone."
 msgstr "حساب %(name)s مش مرتبط بأي هاتف."
+
+msgid "%(name)s was removed."
+msgstr "تم حذف %(name)s."
 
 msgid "%(sku)s is already on a spending sheet; record its voucher there."
 msgstr "الصنف %(sku)s موجود بالفعل في صرفية؛ سجّل رقم إذنه من هناك."
@@ -48,6 +63,9 @@ msgstr "أحد البنود المحددة مسجّل عليه إذن على ا�
 
 msgid "A correction is made from the addition it corrects."
 msgstr "التصحيح يُعمل من الإضافة التي يصححها."
+
+msgid "A document holds at most %(count)s pages."
+msgstr "المستند بياخد %(count)s صفحة كحد أقصى."
 
 msgid "A document takes at most %(max)s company permits."
 msgstr "المستند يأخذ %(max)s إذن صرف كحد أقصى."
@@ -150,6 +168,12 @@ msgstr "إضافة لم تُعتمد — المخزون لم يزد"
 
 msgid "Addition not found."
 msgstr "السند غير موجود."
+
+msgid "Addition permit date"
+msgstr "تاريخ إذن الإضافة"
+
+msgid "Addition permit number"
+msgstr "رقم إذن الإضافة"
 
 msgid "Additions"
 msgstr "الإضافة"
@@ -277,6 +301,12 @@ msgstr "المجال"
 msgid "At least %(n)s characters."
 msgstr "على الأقل %(n)s حروف."
 
+msgid "Attach"
+msgstr "إرفاق"
+
+msgid "Attach a photo or a scan"
+msgstr "إرفاق صورة أو سكان"
+
 msgid "Audit log"
 msgstr "سجل التدقيق"
 
@@ -355,6 +385,9 @@ msgstr "حسب اليوم"
 msgid "By site"
 msgstr "حسب الموقع"
 
+msgid "Can be filled after saving."
+msgstr "يمكن إدخاله بعد الحفظ."
+
 msgid "Cancel"
 msgstr "إلغاء"
 
@@ -432,6 +465,9 @@ msgstr "اختر الأصناف"
 
 msgid "Choose the items, then print their labels."
 msgstr "اختر الأصناف ثم اطبع ملصقاتها."
+
+msgid "Choose the page to attach."
+msgstr "اختر الملف اللي عايز ترفقه."
 
 msgid "Choose the site"
 msgstr "اختر الموقع"
@@ -751,6 +787,12 @@ msgstr "تم حفظ الإذن %(number)s وتحرّك المخزون."
 msgid "Document approved"
 msgstr "اعتماد مستند"
 
+msgid "Document attached"
+msgstr "مستند مرفق"
+
+msgid "Document attachment removed"
+msgstr "مرفق محذوف"
+
 msgid "Document created"
 msgstr "إنشاء مستند"
 
@@ -834,6 +876,9 @@ msgstr "البريد الإلكتروني"
 
 msgid "Engineer"
 msgstr "المهندس"
+
+msgid "Engineer who returned it"
+msgstr "المهندس القائم بالارتجاع"
 
 msgid "English name"
 msgstr "الاسم الإنجليزي"
@@ -1014,6 +1059,9 @@ msgstr "المُسلَّم"
 
 msgid "Handed by"
 msgstr "المُسلِّم"
+
+msgid "Handed over by"
+msgstr "القائم بالتسليم"
 
 msgid "Handover date"
 msgstr "تاريخ التسليم"
@@ -1276,6 +1324,9 @@ msgstr "البنود التي يغطيها هذا الإذن"
 msgid "Items: SUB and Arabic name"
 msgstr "الأصناف: الـSUB والاسم العربي"
 
+msgid "JPG, PNG, WEBP or PDF — up to 8 MB a page."
+msgstr "JPG أو PNG أو WEBP أو PDF — بحد أقصى 8 ميجا للصفحة."
+
 msgid "Keep this copy in the warehouse file."
 msgstr "احتفظ بهذه النسخة في ملف المخزن."
 
@@ -1516,6 +1567,9 @@ msgstr "لم تُسجَّل أي حركة لهذا الصنف بعد."
 msgid "No one signs in from the app yet."
 msgstr "مفيش حد بيدخل من التطبيق لحد دلوقتي."
 
+msgid "No papers attached yet."
+msgstr "مافيش مستندات مرفقة لحد الآن."
+
 msgid "No pending request."
 msgstr "لا توجد طلبات معلّقة."
 
@@ -1654,8 +1708,17 @@ msgstr "صف واحد لكل كود أوراكل."
 msgid "One row per line, not per document."
 msgstr "سطر لكل بند، لا لكل مستند."
 
+msgid "One sheet takes up to %(rows)s rows and %(cards)s cards."
+msgstr "الورقة الواحدة بتاخد لحد %(rows)s سطر و%(cards)s كارت."
+
 msgid "One voucher may cover several sites, and one sheet usually needs several vouchers."
 msgstr "الإذن الواحد قد يغطي أكثر من موقع، والصرفية الواحدة غالبًا تحتاج أكثر من إذن."
+
+msgid "Only %(room)s more pages fit on this document."
+msgstr "فاضل %(room)s صفحات بس على المستند ده."
+
+msgid "Only a photo (JPG, PNG, WEBP) or a PDF can be attached: %(name)s is neither."
+msgstr "المرفقات تكون صورة (JPG أو PNG أو WEBP) أو PDF: %(name)s مش واحد منهم."
 
 msgid "Only a site issue permit has three copies."
 msgstr "إذن الصرف الخاص بالموقع فقط هو الذي له ثلاث نسخ."
@@ -1722,6 +1785,9 @@ msgstr "تعديل الإضافة لمدير المخزن فقط."
 
 msgid "Only the warehouse manager can correct an addition."
 msgstr "تصحيح الإضافة لمدير المخزن فقط."
+
+msgid "Only the warehouse manager can remove a page."
+msgstr "أمين المخزن بس هو اللي يحذف صفحة."
 
 msgid "Only warehouse staff can open the item record."
 msgstr "سجل الصنف لموظفي المخزن فقط."
@@ -1864,6 +1930,9 @@ msgstr "الإذن %(permit)s مكرر على هذا المستند."
 msgid "Permit amount"
 msgstr "مبلغ الإذن"
 
+msgid "Permit date"
+msgstr "تاريخ الإذن"
+
 msgid "Permit number"
 msgstr "رقم الإذن"
 
@@ -1969,6 +2038,9 @@ msgstr "كود المشروع"
 msgid "Project name"
 msgstr "اسم المشروع"
 
+msgid "Project transferred from"
+msgstr "المشروع المحوّل منه"
+
 msgid "Publish"
 msgstr "نشر"
 
@@ -1992,6 +2064,9 @@ msgstr "توريد أمر شراء"
 
 msgid "Purchase order number"
 msgstr "رقم أمر الشراء"
+
+msgid "Purchase order number (PO)"
+msgstr "رقم أمر الشراء (PO)"
 
 msgid "Purchase order receipt"
 msgstr "توريد بأمر شراء"
@@ -2035,6 +2110,9 @@ msgstr "سبب التصحيح"
 msgid "Receipt"
 msgstr "إيصال"
 
+msgid "Receipt date"
+msgstr "تاريخ الاستلام"
+
 msgid "Receipts (30 days)"
 msgstr "توريدات (30 يومًا)"
 
@@ -2052,6 +2130,9 @@ msgstr "استلمه"
 
 msgid "Receiver"
 msgstr "المستلم"
+
+msgid "Receiver name"
+msgstr "اسم المستلم"
 
 msgid "Receiving (PO)"
 msgstr "الاستلام (أمر شراء)"
@@ -2131,6 +2212,9 @@ msgstr "حذف السطر"
 msgid "Remove the number"
 msgstr "مسح الرقم"
 
+msgid "Remove the page"
+msgstr "حذف الصفحة"
+
 msgid "Removed"
 msgstr "محذوف"
 
@@ -2195,10 +2279,16 @@ msgid "Return"
 msgstr "إرجاع"
 
 msgid "Return date"
-msgstr "تاريخ الإرجاع"
+msgstr "تاريخ الارتجاع"
 
 msgid "Return from site to warehouse"
 msgstr "ارتجاع من الموقع إلى المخزن"
+
+msgid "Return permit date"
+msgstr "تاريخ إذن الارتجاع"
+
+msgid "Return permit number"
+msgstr "رقم إذن الارتجاع"
 
 msgid "Returned"
 msgstr "المُرتجع"
@@ -2449,6 +2539,9 @@ msgstr "مخزون المواقع"
 msgid "Site stock lines"
 msgstr "سطور مخزون المواقع"
 
+msgid "Site the goods came back from"
+msgstr "الموقع المرتجع منه"
+
 msgid "Site transfer requests are paused until the manager reopens the warehouse."
 msgstr "طلبات نقل المخزون للمواقع متوقفة حتى يعيد المدير فتح المخزن."
 
@@ -2629,6 +2722,9 @@ msgstr "المحاسب يقرأ هذه الجملة بجانب التصحيح."
 msgid "The addition is approved and its stock has moved, so this page does not rewrite it: the change is booked as a correction document that points at this addition. Type a line's right quantity (0 removes it), or add a line that was missing."
 msgstr "الإضافة معتمدة والمخزون تحرّك، فهذه الصفحة لا تعيد كتابتها: التغيير يُسجَّل مستند تصحيح يشير إلى هذه الإضافة. اكتب الكمية الصحيحة للبند (0 يحذفه)، أو أضف بندًا كان ناقصًا."
 
+msgid "The addition needs: %(fields)s."
+msgstr "الإضافة ناقصة البيانات دي: %(fields)s"
+
 msgid "The addition was saved."
 msgstr "تم حفظ الإضافة."
 
@@ -2700,6 +2796,12 @@ msgstr "رقم إذن الشركة أطول من المسموح."
 
 msgid "The custody catalogue was saved. %(count)s items changed."
 msgstr "تم حفظ دليل العهدة. تغيّر %(count)s صنفًا."
+
+msgid "The date on the addition permit, if it is written later."
+msgstr "تاريخ إذن الإضافة، لو هيتكتب بعد الحفظ."
+
+msgid "The date on the transfer permit or the purchase order."
+msgstr "تاريخ إذن التحويل أو أمر الشراء."
 
 msgid "The date written on the paper, not today's date."
 msgstr "التاريخ المكتوب على الورقة، وليس تاريخ اليوم."
@@ -2776,11 +2878,17 @@ msgstr "الرقم المطبوع على الورق. لا يمكن أن يستخ
 msgid "The number printed on the request"
 msgstr "الرقم المطبوع على الطلب"
 
+msgid "The number written on the paper. It can be filled after saving."
+msgstr "الرقم المكتوب على الورق. يمكن إدخاله بعد الحفظ."
+
 msgid "The number written on the permit book"
 msgstr "الرقم المكتوب في دفتر إذن الصرف"
 
 msgid "The old .xls format is not supported. Save the sheet as .xlsx or .csv."
 msgstr "صيغة .xls القديمة غير مدعومة. احفظ الشيت بصيغة .xlsx أو .csv."
+
+msgid "The papers attached"
+msgstr "المستندات المرفقة"
 
 msgid "The password could not be changed."
 msgstr "لم يتم تغيير كلمة المرور."
@@ -2800,6 +2908,9 @@ msgstr "لا توجد كمية مصروفة في الإذن."
 msgid "The permit number is too long."
 msgstr "رقم الإذن أطول من المسموح."
 
+msgid "The permits behind this movement: a photo or a scan. They can be attached at any time."
+msgstr "أذون الحركة دي: صورة أو سكان. يمكن إرفاقها في أي وقت."
+
 msgid "The person receiving the item"
 msgstr "الشخص الذي يستلم الصنف"
 
@@ -2817,6 +2928,9 @@ msgstr "تقارن الهواتف هذا الرقم برقمها: يجب أن ي
 
 msgid "The photographed document"
 msgstr "صورة المستند"
+
+msgid "The project the goods came from"
+msgstr "اسم المشروع اللي جت منه البضاعة"
 
 msgid "The quantity must be a whole number."
 msgstr "الكمية يجب أن تكون عددًا صحيحًا."
@@ -2880,6 +2994,9 @@ msgstr "يجب أن يحتوي الشيت على عمود CODE وعمود ON_HAN
 
 msgid "The sheet must have the CODE and ON_HAND columns. Duplicate Oracle codes are summed into one line, and every upload is kept as a daily snapshot."
 msgstr "يجب أن يحتوي الشيت على عمودي CODE وON_HAND. الأكواد المكررة تُجمع في سطر واحد، وكل رفع يُحفظ كنسخة يومية."
+
+msgid "The sheet prints at most %(limit)s cards at once: %(code)s and the rows after it were not printed."
+msgstr "الورقة بتطبع %(limit)s كارت كحد أقصى في المرة: %(code)s والسطور اللي بعده ما اطبعوش."
 
 msgid "The sign-in lockout of %(name)s was cleared. They can sign in now."
 msgstr "اتفتح قفل الدخول للحساب %(name)s. يقدر يدخل دلوقتي."
@@ -3012,6 +3129,12 @@ msgstr "تحويل وارد من مشروع آخر"
 
 msgid "Transfer out to another project"
 msgstr "تحويل لمشروع آخر"
+
+msgid "Transfer permit date"
+msgstr "تاريخ إذن التحويل"
+
+msgid "Transfer permit number"
+msgstr "رقم إذن التحويل"
 
 msgid "Transfer qty"
 msgstr "كمية النقل"
@@ -3217,6 +3340,9 @@ msgstr "أصناف المخزن"
 msgid "Warehouse keeper"
 msgstr "أمين المخزن"
 
+msgid "Warehouse keeper who handed it over"
+msgstr "أمين المخزن القائم بالتحويل"
+
 msgid "Warehouse maintenance is in progress."
 msgstr "صيانة المخزن جارية."
 
@@ -3285,6 +3411,9 @@ msgstr "اكتب سبب التصحيح."
 
 msgid "You can return at most %(held)s of %(sku)s: that is what is still held."
 msgstr "أقصى كمية يمكن إرجاعها من %(sku)s هي %(held)s: هذا ما تبقى في العهدة."
+
+msgid "You cannot attach a page to this document."
+msgstr "مالكش صلاحية ترفق صفحة على المستند ده."
 
 msgid "You cannot close your own account."
 msgstr "لا يمكنك إغلاق حسابك أنت."

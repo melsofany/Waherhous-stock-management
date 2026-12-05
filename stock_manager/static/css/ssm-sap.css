@@ -2601,3 +2601,34 @@ body.sap-login {
     color: var(--sap-text-secondary);
     font-size: 0.95em;
 }
+
+/* The pages attached to a document: one row per page, the name first. */
+.sap-attachments {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+}
+
+.sap-attachments__item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-block: 0.35rem;
+    border-block-end: 1px solid var(--sap-border);
+}
+
+.sap-attachments__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    margin-inline-end: auto;
+}
+
+.sap-inline-form {
+    display: inline;
+    margin: 0;
+}

@@ -319,6 +319,9 @@ def create_document(
     location: str = "",
     engineer_name: str = "",
     representative: str = "",
+    reference_date=None,
+    permit_date=None,
+    handed_by: str = "",
     photo=None,
     photo_type: str = "",
     photo_name: str = "",
@@ -337,6 +340,7 @@ def create_document(
     location = (location or "").strip()[:200]
     engineer_name = (engineer_name or "").strip()[:120]
     representative = (representative or "").strip()[:120]
+    handed_by = (handed_by or "").strip()[:120]
 
     # A site account OR a written location: the voucher names the place, and
     # requiring a registered account would refuse a real permit typed by hand.
@@ -414,6 +418,9 @@ def create_document(
         document.location = location
         document.engineer_name = engineer_name
         document.representative = representative
+        document.reference_date = reference_date
+        document.permit_date = permit_date
+        document.handed_by = handed_by
         document.save(
             update_fields=[
                 "photo",
@@ -424,6 +431,9 @@ def create_document(
                 "location",
                 "engineer_name",
                 "representative",
+                "reference_date",
+                "permit_date",
+                "handed_by",
             ]
         )
         _write_lines(document, parsed, arabic_names)
@@ -470,6 +480,11 @@ EDITABLE_ADDITION_FIELDS = (
     "engineer_name",
     "representative",
     "document_date",
+    # The paper the goods arrived on: the permit named in ``reference``, who
+    # handed them over, and the addition permit written after the delivery.
+    "reference_date",
+    "permit_date",
+    "handed_by",
 )
 
 
@@ -528,7 +543,7 @@ def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
                 value = value.strip()
                 if field == "location":
                     value = value[:200]
-                elif field in ("engineer_name", "representative"):
+                elif field in ("engineer_name", "representative", "handed_by"):
                     value = value[:120]
             if field == "external_ref":
                 # The paper number is unique across documents: an empty one is

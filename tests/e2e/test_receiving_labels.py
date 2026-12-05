@@ -6,7 +6,7 @@ picker on /labels/. The dashboard only points at them.
 
 import pytest
 
-from stock_manager.models import Item
+from stock_manager.models import Item, StockDocument
 
 pytestmark = [pytest.mark.e2e, pytest.mark.django_db]
 
@@ -21,6 +21,8 @@ class TestReceivingFlow:
         page.select_option("#docType", "po_receipt")
         page.fill("#counterparty", "Elsewedy Cables")
         page.fill("#documentForm input[name=reference]", "PO-2026-000777")
+        page.fill('#documentForm input[name=document_date]', "2026-11-03")
+        page.fill('#documentForm input[name=representative]', "المستلم")
         page.fill('#documentLines input[name=sku]', "NSCOM-2001")
         page.fill('#documentLines input[name=description]', "Steel conduit 25mm")
         page.fill('#documentLines input[name=arabic_name]', "ماسورة حديد 25مم")
@@ -36,7 +38,9 @@ class TestReceivingFlow:
     def test_an_incomplete_document_is_refused(
         self, page, live_server, login, manager, app_config
     ):
-        # A receipt must name the supplier; without it nothing is booked.
+        # A receipt must name the supplier; without it nothing is booked. The
+        # field is marked required by the page, so the browser refuses before a
+        # request is sent — and the server refuses the same thing if it is.
         login("manager")
         page.goto(f"{live_server.url}/receipts/")
 
@@ -45,9 +49,10 @@ class TestReceivingFlow:
         page.fill('#documentLines input[name=quantity]', "1")
         page.click("#documentForm button[type=submit]")
 
-        page.wait_for_selector(".sap-msgstrip--error")
-        assert "supplier" in page.locator(".sap-msgstrip--error").first.inner_text().lower()
+        assert page.locator("#counterparty").evaluate("node => node.required") is True
+        page.wait_for_timeout(300)
         assert not Item.objects.filter(sku="NSCOM-2001").exists()
+        assert not StockDocument.objects.exists()
 
 
 class TestLabelSheet:
