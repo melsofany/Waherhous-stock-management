@@ -359,3 +359,152 @@ class TestTheLineControlsOnThePage:
         assert response.status_code == 302
         assert approved.corrections.get().doc_type == StockDocument.CORRECTION_OUT
         assert Item.objects.get(pk="SKU-1").quantity == 5
+
+
+class TestTheDocumentPageShowsTheCorrection:
+    """The operator edits an addition, opens it, and must find what he added."""
+
+    def test_an_added_line_is_on_the_addition_page(self, client, manager, make_item):
+        make_item(sku="SKU-1", quantity=0, unit="قطعة")
+        doc = service.create_document(
+            doc_type=StockDocument.PO_RECEIPT,
+            lines=[{"sku": "SKU-1", "quantity": 4}],
+            counterparty="Elsewedy",
+            reference="PO-1",
+            created_by=manager,
+        )
+        made = service.correct_addition(
+            doc,
+            user=manager,
+            changes={},
+            reason="line forgotten",
+            new_lines=[
+                {
+                    "sku": "SKU-2",
+                    "quantity": 7,
+                    "description": "Steel bar",
+                    "arabic_name": "قطعة",
+                    "unit": "قطعة",
+                }
+            ],
+        )
+        client.force_login(manager)
+
+        html = client.get(f"/documents/{doc.pk}/").content.decode()
+
+        # The page names the correction and the article it carried.
+        assert 'id="documentCorrections"' in html
+        assert made[0].number in html
+        assert "SKU-2" in html
+        assert "line forgotten" in html
+
+    def test_the_table_says_what_each_line_reads_after_the_correction(
+        self, client, manager, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0, unit="قطعة")
+        doc = service.create_document(
+            doc_type=StockDocument.PO_RECEIPT,
+            lines=[{"sku": "SKU-1", "quantity": 4}],
+            counterparty="Elsewedy",
+            reference="PO-1",
+            created_by=manager,
+        )
+        line = doc.lines.get()
+        service.correct_addition(
+            doc,
+            user=manager,
+            changes={str(line.pk): 6},
+            reason="counted 6",
+        )
+        client.force_login(manager)
+
+        html = client.get(f"/documents/{doc.pk}/").content.decode()
+
+        # 4 on the paper, +2 from the correction, 6 as it stands.
+        assert "After the corrections" in html
+        assert "+2" in html
+
+    def test_a_document_without_corrections_has_no_such_card(
+        self, client, manager, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0, unit="قطعة")
+        doc = service.create_document(
+            doc_type=StockDocument.PO_RECEIPT,
+            lines=[{"sku": "SKU-1", "quantity": 4}],
+            counterparty="Elsewedy",
+            reference="PO-1",
+            created_by=manager,
+        )
+        client.force_login(manager)
+
+        html = client.get(f"/documents/{doc.pk}/").content.decode()
+
+        assert 'id="documentCorrections"' not in html
+
+    def test_a_correction_names_the_addition_it_corrects(
+        self, client, manager, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0, unit="قطعة")
+        doc = service.create_document(
+            doc_type=StockDocument.PO_RECEIPT,
+            lines=[{"sku": "SKU-1", "quantity": 4}],
+            counterparty="Elsewedy",
+            reference="PO-1",
+            created_by=manager,
+        )
+        line = doc.lines.get()
+        made = service.correct_addition(
+            doc, user=manager, changes={str(line.pk): 6}, reason="counted 6"
+        )
+        client.force_login(manager)
+
+        html = client.get(f"/documents/{made[0].pk}/").content.decode()
+
+        assert "This document is a correction of" in html
+        assert f'href="/documents/{doc.pk}/"' in html
+
+
+class TestTheCorrectionIsAnnouncedWhereTheOperatorLands:
+    def test_saving_a_correction_lands_on_the_corrections_card(
+        self, client, manager, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0, unit="قطعة")
+        doc = service.create_document(
+            doc_type=StockDocument.PO_RECEIPT,
+            lines=[{"sku": "SKU-1", "quantity": 4}],
+            counterparty="Elsewedy",
+            reference="PO-1",
+            created_by=manager,
+        )
+        line = doc.lines.get()
+        client.force_login(manager)
+
+        response = client.post(
+            f"/documents/{doc.pk}/correct/",
+            {"line_id": [str(line.pk)], "new_quantity": ["6"], "reason": "counted 6"},
+        )
+
+        assert response.status_code == 302
+        assert response["Location"] == f"/documents/{doc.pk}/#documentCorrections"
+
+    def test_the_total_tile_reads_after_the_corrections(
+        self, client, manager, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0, unit="قطعة")
+        doc = service.create_document(
+            doc_type=StockDocument.PO_RECEIPT,
+            lines=[{"sku": "SKU-1", "quantity": 4}],
+            counterparty="Elsewedy",
+            reference="PO-1",
+            created_by=manager,
+        )
+        line = doc.lines.get()
+        service.correct_addition(
+            doc, user=manager, changes={str(line.pk): 6}, reason="counted 6"
+        )
+        client.force_login(manager)
+
+        html = client.get(f"/documents/{doc.pk}/").content.decode()
+
+        # The tile sits beside the paper total, so 4 and 6 are both visible.
+        assert html.count("After the corrections") == 2

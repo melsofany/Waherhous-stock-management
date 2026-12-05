@@ -189,14 +189,34 @@ def document_detail(request, pk):
     if document is None:
         messages.error(request, _("Document not found."))
         return HttpResponseRedirect("/issues/")
+    lines = list(
+        document.lines.select_related("item__internal_group", "sheet", "voucher")
+    )
+    corrections = list(
+        document.corrections.select_related("created_by")
+        .prefetch_related("lines__item")
+        .order_by("created_at", "id")
+    )
+    # What each line reads as after its corrections. The page used to show the
+    # paper only, so a line added by a correction existed in another document and
+    # the operator could not find what he had just entered.
+    delta = {}
+    for correction in corrections:
+        sign = 1 if correction.doc_type == StockDocument.CORRECTION_IN else -1
+        for line in correction.lines.all():
+            delta[line.sku] = delta.get(line.sku, 0) + sign * line.quantity
+    for line in lines:
+        line.correction_delta = delta.get(line.sku, 0)
+        line.corrected_quantity = line.quantity + line.correction_delta
+    corrected_total = sum(line.corrected_quantity for line in lines)
     return render(
         request,
         "pages/document_detail.html",
         {
             "document": document,
-            "lines": document.lines.select_related(
-                "item__internal_group", "sheet", "voucher"
-            ).all(),
+            "lines": lines,
+            "corrections": corrections,
+            "corrected_total": corrected_total,
             "has_photo": bool(document.photo),
             "is_manager": is_warehouse_manager(request.user),
             "back_url": request.GET.get("next")

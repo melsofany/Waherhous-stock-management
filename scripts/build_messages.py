@@ -1381,6 +1381,13 @@ ARABIC.update({
         "اكتب كود الصنف، أو اسمه ليأخذ كودًا مؤقتًا.",
     "Enter the item code: only an addition can take an article that has no code yet.":
         "اكتب كود الصنف: الإضافة وحدها تقبل صنفًا ليس له كود بعد.",
+    # --- the corrections on the document page ------------------------------
+    "Corrections to this addition": "تصحيحات هذه الإضافة",
+    "Added or removed": "المضاف والمحذوف",
+    "More received": "زيادة وارد",
+    "Less received": "نقص وارد",
+    "After the corrections": "بعد التصحيحات",
+    "This document is a correction of": "هذا المستند تصحيح للإضافة",
 })
 
 
