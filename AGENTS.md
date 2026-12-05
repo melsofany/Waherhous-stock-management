@@ -1113,3 +1113,37 @@ added and a line can be removed — not only the details retyped.
   and `tests/test_addition_changes.py` (a pending addition adds and removes
   lines from the page, nothing moves). Full run: **1084 passed, 3 skipped**
   (Chromium installed, so the E2E suites ran).
+
+## صنف ليس له كود أوراكل بعد: الإضافة تقبله بكود مؤقت TMP-n
+
+Goods reach the shelf before Oracle issues the item code, and the form demanded
+a code, so the line could not be entered at all: the goods were on the shelf and
+off the books. An addition now takes a line with a name and no code.
+
+- **`with_temp_codes()` in `documents.py` is the one place that allocates.** It
+  runs for an addition — `create_document` when the direction is IN, the pending
+  edit, and `correct_addition`'s added lines — and nowhere else: an issue of an
+  article that is not in the catalogue is refused (`parse_lines`), because
+  nothing can leave a shelf it was never booked onto.
+- **A blank row stays blank; a row with a quantity and nothing else is
+  refused.** `_form_lines` keeps a row that has a name even without a code, so
+  the name reaches the service; a row with a quantity but no code and no name is
+  an error, because dropping it silently is a document that lies.
+- **The number is never reused.** `next_temp_number()` counts the codes in the
+  catalogue **and** in the document lines, so a pending addition already holds
+  its number, and a code whose article was renamed stays spent. An old paper
+  must never point at a new article. Two named lines in one document get
+  TMP-00001 and TMP-00002.
+- **The exit is the existing rename.** The manager types the Oracle code over
+  `TMP-…` on the Items page; `views.items._rename_oracle_code` moves the item
+  and every live reference (`StockDocumentLine.item`, `ShopItem`,
+  `TransferItem`, `GoodsReceiptLine`) and keeps the line's `sku` snapshot, so
+  the paper still says what was written on it when it was booked.
+- **The pages say so**: the additions page and both edit cards carry one
+  sentence («صنف ليس له كود أوراكل بعد: اكتب اسمه واترك الكود فارغًا…»), so the
+  operator does not have to know the rule from a conversation.
+- Tests: `tests/test_items_without_codes.py` (13) — the temporary code, one
+  number per article, a coded and a codeless line in one document, both names
+  still required, the quantity-only row refused, the issue refused, the pending
+  edit, the correction card, the page post, the hint, and the rename that takes
+  the code over. Full run: **1097 passed, 3 skipped**.

@@ -76,6 +76,7 @@
     {% if is_pending %}
     <div class="sap-card__body">
         <h3 class="sap-subheading">{% trans "Items" %}</h3>
+        <p class="sap-muted" id="editNoCodeHint">{% trans "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page." %}</p>
         <div class="sap-lines" id="additionEditLines" data-document-lines>
             {% for line in lines %}
             <div class="sap-line">
@@ -195,6 +196,7 @@
     </header>
     <div class="sap-card__body">
         <p class="sap-muted">{% trans "The addition is approved and its stock has moved, so this page does not rewrite it: the change is booked as a correction document that points at this addition. Type a line's right quantity (0 removes it), or add a line that was missing." %}</p>
+        <p class="sap-muted" id="correctNoCodeHint">{% trans "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page." %}</p>
         <div class="sap-lines" id="additionCorrectLines" data-document-lines>
             {% for line in lines %}
             <div class="sap-line sap-line--booked" data-booked="{{ line.quantity }}">

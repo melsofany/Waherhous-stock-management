@@ -10,6 +10,7 @@
 
 {% block content %}
 {% include "partials/document_form.html" %}
+<p class="sap-muted" id="additionNoCodeHint">{% trans "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page." %}</p>
 
 {% include "partials/pending_documents.html" %}
 {% include "partials/addition_search.html" %}

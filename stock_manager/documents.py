@@ -105,6 +105,64 @@ def _require_new_item_names(sku: str, english: str, arabic: str) -> None:
         )
 
 
+TEMP_CODE_PREFIX = "TMP-"
+
+
+def next_temp_number() -> int:
+    """One past the highest temporary code in use.
+
+    Goods arrive before Oracle issues its item code, and refusing the line left
+    the goods on the shelf and off the books. The code is allocated here, never
+    typed; the manager replaces it with the Oracle code on the items page, and
+    that rename moves every reference (``views.items._rename_oracle_code``).
+    """
+    # The catalogue AND the documents: a pending addition already carries its
+    # temporary code, and a number is never reused — not even after the article
+    # was renamed — so an old paper can never point at a new article.
+    codes = list(
+        Item.objects.filter(sku__startswith=TEMP_CODE_PREFIX).values_list("sku", flat=True)
+    ) + list(
+        StockDocumentLine.objects.filter(sku__startswith=TEMP_CODE_PREFIX).values_list(
+            "sku", flat=True
+        )
+    )
+    last = 0
+    for code in codes:
+        digits = code[len(TEMP_CODE_PREFIX):]
+        if digits.isdigit():
+            last = max(last, int(digits))
+    return last + 1
+
+
+def with_temp_codes(raw_lines) -> list:
+    """Give every named line that has no code yet the temporary one it is booked under.
+
+    A row with neither a code nor a name is a blank row of the form and is left
+    alone; a row with a quantity and nothing to identify it is refused, because
+    dropping it silently is a document that lies about what it moved.
+    """
+    rows = []
+    number = None
+    for raw in raw_lines or []:
+        if not isinstance(raw, dict):
+            rows.append(raw)
+            continue
+        row = dict(raw)
+        if not str(row.get("sku") or "").strip():
+            name = str(row.get("description") or "").strip()
+            if name:
+                # Two named lines in one document are two articles: the number
+                # is counted here, because neither is in the catalogue yet.
+                number = next_temp_number() if number is None else number + 1
+                row["sku"] = f"{TEMP_CODE_PREFIX}{number:05d}"
+            elif str(row.get("quantity") or "").strip():
+                raise DocumentError(
+                    "Enter the item code, or its name to give it a temporary one."
+                )
+        rows.append(row)
+    return rows
+
+
 def parse_lines(raw_lines) -> list[tuple[str, int, str, str]]:
     """Normalise submitted lines into ``[(sku, quantity, description)]``.
 
@@ -118,6 +176,10 @@ def parse_lines(raw_lines) -> list[tuple[str, int, str, str]]:
             raise DocumentError("Each line must be an item and a quantity.")
         sku = str(raw.get("sku") or "").strip()
         if not sku:
+            if str(raw.get("description") or "").strip():
+                raise DocumentError(
+                    "Enter the item code: only an addition can take an article that has no code yet."
+                )
             continue
         # A typed internal code is resolved to the Oracle code it stands for,
         # so the document keeps naming an Oracle code (and its own balance).
@@ -283,6 +345,8 @@ def create_document(
     if doc_type in COUNTERPARTY_REQUIRED and not counterparty:
         raise DocumentError("Enter the supplier or project name.")
 
+    if direction == IN:
+        lines = with_temp_codes(lines)
     parsed = parse_lines(lines)
     arabic_names = _arabic_names(lines)
     if doc_type == StockDocument.SITE_ISSUE:
@@ -442,6 +506,7 @@ def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
             location = str(header.get("location", current.location) or "").strip()[:200]
             _check_header(doc_type, current.site, counterparty, location)
             if lines is not None:
+                lines = with_temp_codes(lines)
                 parsed = parse_lines(lines)
                 arabic_names = _arabic_names(lines)
                 for sku, _quantity, description, _unit in parsed:
@@ -546,9 +611,10 @@ def correct_addition(
             }
             (more if difference > 0 else less).append(spec)
 
+        new_lines = with_temp_codes(new_lines)
         typed = [
             row
-            for row in (new_lines or [])
+            for row in new_lines
             if isinstance(row, dict) and str(row.get("sku") or "").strip()
         ]
         added = parse_lines(typed) if typed else []
