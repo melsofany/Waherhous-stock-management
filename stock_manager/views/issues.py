@@ -33,6 +33,7 @@ from ..permissions import SITE_GROUP, is_warehouse_manager
 from .document_pages import (
     RECENT_DOCUMENTS,
     announce,
+    attach_uploaded_pages,
     document_from_form,
     form_date,
 )
@@ -185,7 +186,8 @@ def issues_page(request):
             messages.error(request, str(exc))
             return HttpResponseRedirect("/issues/")
         announce(request, document)
-        return HttpResponseRedirect("/issues/")
+        attach_uploaded_pages(request, document)
+        return HttpResponseRedirect(f"/documents/{document.pk}/")
 
     return render(
         request,
@@ -224,6 +226,7 @@ def issues_page(request):
             "form_hint": _("Stock goes OUT"),
             "submit_label": _("Save the issue"),
             "site_types": "site_issue,site_return",
+            "show_attachments": True,
             "action_url": "/issues/",
         },
     )

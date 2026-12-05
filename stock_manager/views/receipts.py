@@ -32,7 +32,12 @@ from ..models import (
 from ..permissions import is_warehouse_manager
 from ..units import UnitError, to_stock
 from .addition_changes import additions_search
-from .document_pages import RECENT_DOCUMENTS, announce, document_from_form
+from .document_pages import (
+    RECENT_DOCUMENTS,
+    announce,
+    attach_uploaded_pages,
+    document_from_form,
+)
 from .transfers import site_accounts
 
 logger = logging.getLogger(__name__)
@@ -240,7 +245,10 @@ def receipts_page(request):
             messages.error(request, str(exc))
             return HttpResponseRedirect("/receipts/")
         announce(request, document)
-        return HttpResponseRedirect("/receipts/")
+        attach_uploaded_pages(request, document)
+        # The document page is where the paper lives: the operator sees what was
+        # booked and can add the rest of the pages there.
+        return HttpResponseRedirect(f"/documents/{document.pk}/")
 
     return render(
         request,
@@ -282,6 +290,7 @@ def receipts_page(request):
             # The paper specification decides which fields a type shows, the site
             # select included: a return names its place in words.
             "site_types": "",
+            "show_attachments": True,
             "paper_fields": document_fields.template_spec(),
             "action_url": "/receipts/",
         },

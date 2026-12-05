@@ -1,5 +1,6 @@
 {% load i18n %}
 <form method="post" action="{{ action_url }}" class="sap-card" id="documentForm"
+    enctype="multipart/form-data"
     data-document-form
     data-site-types="{{ site_types }}"
     data-msg-custody="{% trans 'This is a custody item: hand it over on the Custody page, not as an issue.' %}"
@@ -128,6 +129,18 @@
             <option value="{{ unit }}"></option>
             {% endfor %}
         </datalist>
+        {% if show_attachments %}
+        <h3 class="sap-subheading">{% trans "Attached documents" %}</h3>
+        <label class="sap-field">
+            <span class="sap-label">{% trans "Photo or scan of the permit (optional)" %}</span>
+            <input class="sap-input" type="file" name="documents" multiple
+                accept=".jpg,.jpeg,.png,.webp,.pdf">
+            <span class="sap-field__hint">
+                {% trans "JPG, PNG, WEBP or PDF — up to 8 MB a page. It can also be attached later from the document page." %}
+            </span>
+        </label>
+        {% endif %}
+
         <div class="sap-form-actions">
             <button type="button" class="sap-btn sap-btn--ghost" id="addLine" data-add-line>
                 <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg>

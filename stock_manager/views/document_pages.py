@@ -17,6 +17,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
+from .. import attachments as pages
 from .. import document_fields
 from .. import documents as stock_documents
 from ..attachments import may_attach as pages_may_attach
@@ -258,6 +259,29 @@ def document_photo(request, pk):
     response["Cache-Control"] = "private, max-age=3600"
     return response
 
+
+
+def attach_uploaded_pages(request, document):
+    """Store the pages posted with the booking form, and say what was stored.
+
+    The paper often arrives with the goods, so the form takes the file in the same
+    post. A page the server refuses does not undo the booking: the message names
+    the file, and the document page still takes it later.
+    """
+    files = [upload for upload in request.FILES.getlist("documents") if upload.name]
+    if not files or not pages.may_attach(request.user, document):
+        return 0
+    try:
+        created = pages.save_files(document, files, request.user)
+    except pages.AttachmentError as exc:
+        messages.error(request, str(exc))
+        return 0
+    messages.success(
+        request,
+        _("%(count)s page(s) attached to %(number)s.")
+        % {"count": len(created), "number": document.number},
+    )
+    return len(created)
 
 
 def announce(request, document):

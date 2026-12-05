@@ -1348,8 +1348,20 @@ where the transfer number belonged.
   PNG / WEBP / PDF (a browser that says `octet-stream` is decided by the extension).
 - **Kept in the database, never on disk**: Render wipes the disk on every deploy,
   the same reason the voucher photo is a `BinaryField`.
-- **Uploaded any time after saving** — `/documents/<pk>/attachments/` is its own
-  POST, so a failed upload cannot look like a failed booking. The card on the
+- **The paper is uploaded on the form that books the goods, and after saving.**
+  The operator's first report was «لم أجد شيئًا لرفع المستندات»: the card lived
+  only on `/documents/<pk>/`, and the form redirected back to `/receipts/`, so
+  nobody met it. `partials/document_form.html` now carries the file input
+  (`show_attachments`, on `/receipts/` and `/issues/`), the form is
+  `multipart/form-data`, and `attach_uploaded_pages()` stores what was posted —
+  then the operator lands on the document page (`/documents/<pk>/`), which is
+  where the rest of the pages and the print buttons are.
+- **A refused page never undoes the booking**: the file is checked after the
+  stock has moved, so the message names the file and the document page still
+  takes it later. (`tests/test_document_attachments.py::
+  test_a_refused_file_does_not_undo_the_booking`.)
+- **Uploaded any time after saving too** — `/documents/<pk>/attachments/` is its
+  own POST, so a failed upload cannot look like a failed booking. The card on the
   document page lists each page with its size, uploader and a delete button
   (manager only: a missing page is a missing permit), and the file is served back
   from `/documents/<pk>/attachments/<id>/`.
@@ -1358,7 +1370,7 @@ where the transfer number belonged.
   the only rule; the download view asks the same question.
 - **Audited** as `attachment_added` / `attachment_removed`, with the document
   number and the file name.
-- Tests: `tests/test_document_attachments.py` (14) — two pages stored and listed,
+- Tests: `tests/test_document_attachments.py` (19) — two pages stored and listed,
   the site owner attaching, another site refused, an `.exe` refused, the size and
   the ten-page limits, download bytes and content type, manager-only removal, and
   "an upload never moves stock".
@@ -1387,4 +1399,4 @@ after the sixtieth vanished without a word.
   و4000 كارت»), so "why did only some print" has an answer on the page.
 - Tests: `tests/test_manual_item_cards.py` (+4) — 400 rows all print, 405 rows
   print 400 and report 5, the 4000-card cap is enforced and named, the form states
-  the limits. Full suite: **1146 passed, 3 skipped**.
+  the limits. Full suite: **1151 passed, 3 skipped**.

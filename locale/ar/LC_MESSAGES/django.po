@@ -307,6 +307,9 @@ msgstr "إرفاق"
 msgid "Attach a photo or a scan"
 msgstr "إرفاق صورة أو سكان"
 
+msgid "Attached documents"
+msgstr "المستندات المرفقة"
+
 msgid "Audit log"
 msgstr "سجل التدقيق"
 
@@ -1333,6 +1336,9 @@ msgstr "الأصناف: الـSUB والاسم العربي"
 msgid "JPG, PNG, WEBP or PDF — up to 8 MB a page."
 msgstr "JPG أو PNG أو WEBP أو PDF — بحد أقصى 8 ميجا للصفحة."
 
+msgid "JPG, PNG, WEBP or PDF — up to 8 MB a page. It can also be attached later from the document page."
+msgstr "JPG أو PNG أو WEBP أو PDF — بحد أقصى 8 ميجا للصفحة. ممكن ترفعها كمان بعد الحفظ من صفحة الإذن."
+
 msgid "Keep this copy in the warehouse file."
 msgstr "احتفظ بهذه النسخة في ملف المخزن."
 
@@ -1974,6 +1980,9 @@ msgstr "فك ارتباط الهاتف بالتطبيق"
 
 msgid "Photo"
 msgstr "صورة"
+
+msgid "Photo or scan of the permit (optional)"
+msgstr "صورة أو سكان الإذن (اختياري)"
 
 msgid "Photographed document"
 msgstr "المستند المصوَّر"

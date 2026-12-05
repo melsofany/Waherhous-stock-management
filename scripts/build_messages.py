@@ -1443,6 +1443,9 @@ ARABIC.update(
         "Only the warehouse manager can remove a page.": "أمين المخزن بس هو اللي يحذف صفحة.",
         "Document attached": "مستند مرفق",
         "Document attachment removed": "مرفق محذوف",
+        "Attached documents": "المستندات المرفقة",
+        "Photo or scan of the permit (optional)": "صورة أو سكان الإذن (اختياري)",
+        "JPG, PNG, WEBP or PDF — up to 8 MB a page. It can also be attached later from the document page.": "JPG أو PNG أو WEBP أو PDF — بحد أقصى 8 ميجا للصفحة. ممكن ترفعها كمان بعد الحفظ من صفحة الإذن.",
         # --- the site return names its place ---------------------------------
         "Returned from — place of installation in the project": "الموقع المرتجع منه — مكان التركيب في المشروع",
         "Project / block / floor": "المشروع / البلوك / الدور",
