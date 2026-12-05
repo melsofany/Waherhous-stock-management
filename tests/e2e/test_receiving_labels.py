@@ -29,11 +29,17 @@ class TestReceivingFlow:
         page.fill('#documentLines input[name=quantity]', "15")
         page.click("#documentForm button[type=submit]")
 
-        # The saved document is announced and listed among the recent ones.
+        # The operator lands on the document he just booked, where the paper is
+        # kept and the photo can be attached.
         page.wait_for_selector(".sap-msgstrip--success")
         assert "RCV-" in page.locator(".sap-msgstrip--success").first.inner_text()
-        assert "PO-2026-000777" in page.locator("#recentDocuments").inner_text()
+        assert "RCV-" in page.title()
+        assert page.locator("#documentPagesCard").count() == 1
         assert Item.objects.get(sku="NSCOM-2001").quantity == 15
+
+        # It is also listed among the recent additions on the form's page.
+        page.goto(f"{live_server.url}/receipts/")
+        assert "PO-2026-000777" in page.locator("#recentDocuments").inner_text()
 
     def test_an_incomplete_document_is_refused(
         self, page, live_server, login, manager, app_config

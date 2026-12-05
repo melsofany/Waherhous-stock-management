@@ -256,3 +256,98 @@ class TestRemoving:
         document.delete()
 
         assert DocumentAttachment.objects.count() == 0
+
+
+class TestThePaperComesWithTheForm:
+    """The operator asked where to upload: on the form he books the goods with."""
+
+    def test_the_addition_form_carries_the_upload(self, client, manager, app_config):
+        client.force_login(manager)
+
+        html = client.get("/receipts/").content.decode()
+
+        assert 'name="documents"' in html
+        assert 'enctype="multipart/form-data"' in html
+        assert "Attached documents" in html
+
+    def test_the_issue_form_carries_the_upload(self, client, manager, app_config):
+        client.force_login(manager)
+
+        html = client.get("/issues/").content.decode()
+
+        assert 'name="documents"' in html
+        assert "Attached documents" in html
+
+    def test_booking_an_addition_with_its_photo_stores_it(
+        self, client, manager, app_config, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0)
+        client.force_login(manager)
+
+        response = client.post(
+            "/receipts/",
+            {
+                "doc_type": StockDocument.PO_RECEIPT,
+                "counterparty": "شركة الأسمنت",
+                "reference": "PO-77",
+                "document_date": "2026-11-03",
+                "representative": "المستلم",
+                "sku": ["SKU-1"],
+                "quantity": ["2"],
+                "documents": a_page("addition.png"),
+            },
+        )
+
+        document = StockDocument.objects.get(reference="PO-77")
+        # The operator lands on the page that holds the paper, not on an empty form.
+        assert response["Location"] == f"/documents/{document.pk}/"
+        assert DocumentAttachment.objects.filter(document=document).count() == 1
+
+    def test_a_refused_file_does_not_undo_the_booking(
+        self, client, manager, app_config, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0)
+        client.force_login(manager)
+
+        response = client.post(
+            "/receipts/",
+            {
+                "doc_type": StockDocument.PO_RECEIPT,
+                "counterparty": "شركة الأسمنت",
+                "reference": "PO-78",
+                "document_date": "2026-11-03",
+                "representative": "المستلم",
+                "sku": ["SKU-1"],
+                "quantity": ["2"],
+                "documents": a_page("virus.exe", b"MZ", "application/x-msdownload"),
+            },
+            follow=True,
+        )
+
+        document = StockDocument.objects.get(reference="PO-78")
+        assert document.status == StockDocument.APPROVED
+        assert DocumentAttachment.objects.filter(document=document).count() == 0
+        assert "virus.exe" in response.content.decode()
+
+    def test_an_issue_books_with_its_request_photo(
+        self, client, manager, app_config, make_item, shop_user
+    ):
+        make_item(sku="SKU-1", quantity=10)
+        client.force_login(manager)
+
+        response = client.post(
+            "/issues/",
+            {
+                "doc_type": StockDocument.SITE_ISSUE,
+                "site": str(shop_user.pk),
+                "location": "بلوك 3",
+                "document_date": "2026-11-04",
+                "sku": ["SKU-1"],
+                "quantity": ["3"],
+                "documents": a_page("request.png"),
+            },
+        )
+
+        document = StockDocument.objects.get(doc_type=StockDocument.SITE_ISSUE)
+        assert response["Location"] == f"/documents/{document.pk}/"
+        assert DocumentAttachment.objects.filter(document=document).count() == 1
