@@ -492,13 +492,18 @@ def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
     return current
 
 
-def correct_addition(original, *, user, changes, reason: str) -> list[StockDocument]:
-    """Correct the quantities of an approved addition with correction documents.
+def correct_addition(
+    original, *, user, changes, reason: str, new_lines=None
+) -> list[StockDocument]:
+    """Correct an approved addition, its lines included.
 
-    ``changes`` maps each line of the addition to its right quantity. The
-    difference is booked as a new document: more received (correction in) or
-    less received (correction out), each pointing at the addition it corrects.
-    The addition itself is never changed, so its history stays true.
+    ``changes`` maps each line of the addition to its right quantity — 0 means
+    the line should not be there — and ``new_lines`` are items the addition was
+    missing. The difference is booked as a new document: more received
+    (correction in) or less received (correction out), each pointing at the
+    addition it corrects. The addition itself is never changed: its lines are
+    what the item's record is read from, so rewriting them would make the record
+    disagree with the stock it moved.
     """
     reason = str(reason or "").strip()[:500]
     if not reason:
@@ -516,6 +521,7 @@ def correct_addition(original, *, user, changes, reason: str) -> list[StockDocum
 
         lines = {line.pk: line for line in current.lines.all()}
         more, less = [], []
+        kept = set()
         for raw_id, raw_quantity in changes.items():
             try:
                 line = lines[int(raw_id)]
@@ -528,6 +534,8 @@ def correct_addition(original, *, user, changes, reason: str) -> list[StockDocum
             if right < 0:
                 raise DocumentError(f"The quantity of {line.sku} cannot be negative.")
             difference = right - line.quantity
+            if right > 0:
+                kept.add(line.sku)
             if difference == 0:
                 continue
             spec = {
@@ -537,8 +545,34 @@ def correct_addition(original, *, user, changes, reason: str) -> list[StockDocum
                 "unit": line.unit,
             }
             (more if difference > 0 else less).append(spec)
+
+        typed = [
+            row
+            for row in (new_lines or [])
+            if isinstance(row, dict) and str(row.get("sku") or "").strip()
+        ]
+        added = parse_lines(typed) if typed else []
+        repeated = sorted({sku for sku, _qty, _desc, _unit in added} & kept)
+        if repeated:
+            raise DocumentError(
+                _(
+                    "%(codes)s is already a line of this addition: change its quantity instead of adding it again."
+                )
+                % {"codes": "، ".join(repeated)}
+            )
+        arabic_names = _arabic_names(new_lines)
+        for sku, quantity, description, unit in added:
+            more.append(
+                {
+                    "sku": sku,
+                    "quantity": quantity,
+                    "description": description,
+                    "unit": unit,
+                    "arabic_name": arabic_names.get(sku, ""),
+                }
+            )
         if not more and not less:
-            raise DocumentError("Nothing changed: enter a different quantity.")
+            raise DocumentError("Nothing changed: enter a different quantity or a new line.")
 
         made = []
         for doc_type, specs in ((StockDocument.CORRECTION_IN, more), (StockDocument.CORRECTION_OUT, less)):

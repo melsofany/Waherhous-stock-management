@@ -13,6 +13,9 @@ msgstr "%(active)s نشِط من %(total)s"
 msgid "%(codes)s is a long-life item: hand it over as custody (عهدة) on the custody page, not as an issue."
 msgstr "%(codes)s صنف طويل الأجل: سلّمه كعهدة من صفحة العهد، وليس كصرف."
 
+msgid "%(codes)s is already a line of this addition: change its quantity instead of adding it again."
+msgstr "%(codes)s بند موجود بالفعل في هذه الإضافة: عدّل كميته بدل إضافته مرة أخرى."
+
 msgid "%(name)s was not bound to any phone."
 msgstr "حساب %(name)s مش مرتبط بأي هاتف."
 
@@ -127,6 +130,9 @@ msgstr "إضافة صنف"
 msgid "Add line"
 msgstr "إضافة سطر"
 
+msgid "Add or remove lines"
+msgstr "إضافة بنود أو حذف بنود"
+
 msgid "Add to the existing voucher"
 msgstr "إضافة إلى الإذن المسجّل من قبل"
 
@@ -232,6 +238,9 @@ msgstr "معتمد"
 msgid "Approved by"
 msgstr "اعتمده"
 
+msgid "Approved: the stock has already moved, so its lines are changed by a correction document linked to it — adding a line, removing one, or correcting a quantity."
+msgstr "معتمدة والمخزون تحرّك، فبنودها تتغيّر بمستند تصحيح مرتبط بها — إضافة بند أو حذفه أو تعديل كمية."
+
 msgid "Approved: the stock has already moved, so only the details can change. A wrong quantity is corrected by a new document."
 msgstr "معتمد: الكميات دخلت المخزن فعلاً، فلا يتغير إلا البيانات. الكمية الغلط تُصحَّح بسند جديد."
 
@@ -301,11 +310,17 @@ msgstr "ملصقات الباركود"
 msgid "Barcode printing"
 msgstr "طباعة الباركود"
 
+msgid "Book the change"
+msgstr "تسجيل التغيير"
+
 msgid "Book the correction"
 msgstr "تسجيل التصحيح"
 
 msgid "Book the delivery against the purchase order number; the quantities are added to the warehouse."
 msgstr "سجّل التوريد على رقم أمر الشراء؛ تُضاف الكميات إلى المخزن."
+
+msgid "Booked: %(quantity)s %(unit)s"
+msgstr "المسجَّل: %(quantity)s %(unit)s"
 
 msgid "Bookkeeping only: the app signs in with the phone."
 msgstr "للتنظيم فقط: التطبيق يسجّل الدخول بالرقم."
@@ -2086,6 +2101,9 @@ msgstr "طلبات الصرف"
 msgid "Requests submitted from a site account"
 msgstr "طلبات مقدَّمة من حساب موقع"
 
+msgid "Restore"
+msgstr "استرجاع"
+
 msgid "Retail price"
 msgstr "سعر البيع"
 
@@ -2514,6 +2532,12 @@ msgstr "أُغلق حساب %(name)s."
 
 msgid "The account of %(name)s was reopened."
 msgstr "أُعيد فتح حساب %(name)s."
+
+msgid "The accountant reads this sentence next to the correction."
+msgstr "المحاسب يقرأ هذه الجملة بجانب التصحيح."
+
+msgid "The addition is approved and its stock has moved, so this page does not rewrite it: the change is booked as a correction document that points at this addition. Type a line's right quantity (0 removes it), or add a line that was missing."
+msgstr "الإضافة معتمدة والمخزون تحرّك، فهذه الصفحة لا تعيد كتابتها: التغيير يُسجَّل مستند تصحيح يشير إلى هذه الإضافة. اكتب الكمية الصحيحة للبند (0 يحذفه)، أو أضف بندًا كان ناقصًا."
 
 msgid "The addition was saved."
 msgstr "تم حفظ الإضافة."
@@ -3057,6 +3081,9 @@ msgstr "منتظر إذن صرف"
 
 msgid "Waiting for approval"
 msgstr "في انتظار الاعتماد"
+
+msgid "Waiting for approval: every part can still change, and lines can be added or removed."
+msgstr "بانتظار الاعتماد: كل بياناتها قابلة للتغيير، ويمكن إضافة بنود أو حذفها."
 
 msgid "Waiting for approval: every part can still change, the lines included."
 msgstr "في انتظار الاعتماد: يمكن تغيير كل البيانات، والأصناف كمان."

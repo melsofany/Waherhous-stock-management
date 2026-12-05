@@ -2017,12 +2017,44 @@ body.sap-login {
    unit, quantity and the remove button. The default grid has five columns, so
    the Arabic name and the quantity were squeezed; this grid gives each field
    room for what is typed in it. */
-.sap-lines > .sap-line:not(.sap-line--card) {
+.sap-lines > .sap-line:not(.sap-line--card):not(.sap-line--booked) {
     grid-template-columns: minmax(7rem, 10rem) minmax(8rem, 1fr) minmax(8rem, 1fr) minmax(6rem, 7rem) minmax(6rem, 7rem) 2.25rem;
 }
 
+/* A line already booked on an approved addition: its code and names, what was
+   booked, the right quantity and the remove toggle. It is not one of the six
+   input columns, so it has its own grid. */
+.sap-lines > .sap-line--booked {
+    grid-template-columns: minmax(9rem, 1.4fr) minmax(7rem, 1fr) 5rem 6rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--sap-border);
+}
+
+.sap-line__label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+
+.sap-line__booked {
+    font-size: 0.8rem;
+    color: var(--sap-text-muted);
+}
+
+/* Zeroed but not yet saved: the row stays readable so the operator can undo. */
+.sap-line--booked.is-removed .sap-line__label,
+.sap-line--booked.is-removed .sap-line__booked {
+    text-decoration: line-through;
+    opacity: 0.55;
+}
+
 @media (max-width: 860px) {
-    .sap-lines > .sap-line:not(.sap-line--card) {
+    .sap-lines > .sap-line:not(.sap-line--card):not(.sap-line--booked) {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .sap-lines > .sap-line--booked {
         grid-template-columns: 1fr 1fr;
     }
 }

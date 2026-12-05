@@ -183,3 +183,179 @@ class TestCorrectionPage:
 
         assert 'id="additionCorrectForm"' in html
         assert 'id="additionCorrections"' in html
+
+
+class TestAddingAndRemovingLines:
+    """A line the addition was missing, and a line it should not have.
+
+    The addition is approved and its lines are what the item's record is read
+    from, so both are booked as corrections rather than written over it.
+    """
+
+    def test_a_missing_line_is_added_by_a_correction_in(self, manager, approved, make_item):
+        make_item(sku="SKU-2", quantity=0, unit="قطعة")
+
+        made = service.correct_addition(
+            approved,
+            user=manager,
+            changes={},
+            reason="a line was forgotten",
+            new_lines=[{"sku": "SKU-2", "quantity": 3, "unit": "قطعة"}],
+        )
+
+        assert len(made) == 1
+        correction = made[0]
+        assert correction.doc_type == StockDocument.CORRECTION_IN
+        assert correction.corrects_id == approved.pk
+        assert [(l.sku, l.quantity) for l in correction.lines.all()] == [("SKU-2", 3)]
+        assert Item.objects.get(pk="SKU-2").quantity == 3
+        # The addition itself keeps the lines it was booked with.
+        assert [l.sku for l in approved.lines.all()] == ["SKU-1"]
+
+    def test_a_line_removed_with_zero_is_booked_as_a_correction_out(self, manager, approved):
+        line = line_of(approved)
+
+        made = service.correct_addition(
+            approved, user=manager, changes={line.pk: "0"}, reason="entered by mistake"
+        )
+
+        assert [doc.doc_type for doc in made] == [StockDocument.CORRECTION_OUT]
+        assert made[0].lines.get().quantity == 4
+        assert Item.objects.get(pk="SKU-1").quantity == 5
+        assert line_of(approved).quantity == 4  # the paper is not rewritten
+
+    def test_adding_and_removing_in_one_save_books_both_documents(
+        self, manager, approved, make_item
+    ):
+        make_item(sku="SKU-2", quantity=0, unit="قطعة")
+        line = line_of(approved)
+
+        made = service.correct_addition(
+            approved,
+            user=manager,
+            changes={line.pk: "0"},
+            reason="swapped the article",
+            new_lines=[{"sku": "SKU-2", "quantity": 4, "unit": "قطعة"}],
+        )
+
+        assert sorted(doc.doc_type for doc in made) == sorted(
+            [StockDocument.CORRECTION_IN, StockDocument.CORRECTION_OUT]
+        )
+        assert Item.objects.get(pk="SKU-1").quantity == 5
+        assert Item.objects.get(pk="SKU-2").quantity == 4
+
+    def test_a_new_line_that_the_addition_already_has_is_refused(self, manager, approved):
+        line = line_of(approved)
+
+        with pytest.raises(service.DocumentError, match="SKU-1"):
+            service.correct_addition(
+                approved,
+                user=manager,
+                changes={line.pk: "4"},
+                reason="x",
+                new_lines=[{"sku": "SKU-1", "quantity": 2, "unit": "قطعة"}],
+            )
+
+        assert not approved.corrections.exists()
+        assert Item.objects.get(pk="SKU-1").quantity == 9
+
+    def test_a_new_item_still_needs_its_two_names(self, manager, approved):
+        with pytest.raises(service.DocumentError, match="English and the Arabic name"):
+            service.correct_addition(
+                approved,
+                user=manager,
+                changes={},
+                reason="x",
+                new_lines=[{"sku": "SKU-NEW", "quantity": 2, "unit": "قطعة"}],
+            )
+
+        assert not approved.corrections.exists()
+
+    def test_a_new_item_is_created_with_the_names_typed_for_it(
+        self, manager, approved
+    ):
+        service.correct_addition(
+            approved,
+            user=manager,
+            changes={},
+            reason="x",
+            new_lines=[
+                {
+                    "sku": "SKU-NEW",
+                    "quantity": 2,
+                    "description": "Widget",
+                    "arabic_name": "ودجت",
+                    "unit": "قطعة",
+                }
+            ],
+        )
+
+        item = Item.objects.get(pk="SKU-NEW")
+        assert item.description == "Widget"
+        assert item.arabic_name == "ودجت"
+        assert item.quantity == 2
+
+
+class TestTheLineControlsOnThePage:
+    """The approved page offers add and remove, and books them as corrections."""
+
+    def test_the_page_offers_a_way_to_add_and_to_remove_a_line(self, client, manager, approved):
+        client.force_login(manager)
+
+        html = client.get(f"/documents/{approved.pk}/edit/").content.decode()
+
+        assert 'id="additionCorrectLines"' in html
+        assert "remove-booked" in html
+        assert "data-add-line" in html
+        assert "data-line-template" in html
+        assert 'name="new_quantity"' in html
+        assert "js/document-form.js" in html
+
+    def test_the_booked_row_keeps_its_quantity_for_the_undo(self, client, manager, approved):
+        client.force_login(manager)
+
+        html = client.get(f"/documents/{approved.pk}/edit/").content.decode()
+
+        assert 'data-booked="4"' in html
+
+    def test_the_manager_adds_a_missing_line_from_the_page(self, client, manager, approved, make_item):
+        make_item(sku="SKU-2", quantity=0, unit="قطعة")
+        line = line_of(approved)
+        client.force_login(manager)
+
+        response = client.post(
+            f"/documents/{approved.pk}/correct/",
+            {
+                "line_id": [str(line.pk)],
+                "new_quantity": ["4"],
+                "sku": ["SKU-2"],
+                "quantity": ["3"],
+                "description": [""],
+                "arabic_name": [""],
+                "unit": [""],
+                "reason": "a line was forgotten",
+            },
+        )
+
+        assert response.status_code == 302
+        correction = approved.corrections.get()
+        assert correction.doc_type == StockDocument.CORRECTION_IN
+        assert Item.objects.get(pk="SKU-2").quantity == 3
+        assert Item.objects.get(pk="SKU-1").quantity == 9
+
+    def test_the_manager_removes_a_line_from_the_page(self, client, manager, approved):
+        line = line_of(approved)
+        client.force_login(manager)
+
+        response = client.post(
+            f"/documents/{approved.pk}/correct/",
+            {
+                "line_id": [str(line.pk)],
+                "new_quantity": ["0"],
+                "reason": "entered by mistake",
+            },
+        )
+
+        assert response.status_code == 302
+        assert approved.corrections.get().doc_type == StockDocument.CORRECTION_OUT
+        assert Item.objects.get(pk="SKU-1").quantity == 5
