@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n people %}
 {% comment %}
 The approval queue, in one place.
 
@@ -43,7 +43,7 @@ Context: `pending` (documents), `pending_title`, `is_manager`, `back_url`.
                         </td>
                         <td>
                             {% if document.location %}{{ document.location }}
-                            {% elif document.site %}{{ document.site.username }}
+                            {% elif document.site %}{{ document.site|person }}
                             {% else %}{{ document.counterparty|default:"—" }}{% endif %}
                         </td>
                         <td>{{ document.engineer_name|default:"—" }}</td>

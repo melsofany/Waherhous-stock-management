@@ -18,6 +18,7 @@ from io import BytesIO
 
 from django.utils import timezone
 
+from .people import person_name
 from .models import StockDocument
 
 DEFAULT_RANGE_DAYS = 7
@@ -152,8 +153,8 @@ def build_report(date_from: date, date_to: date, *, doc_types=None):
                 "unit_price": unit_price,
                 "value": value,
                 "value_display": money(value),
-                "issued_by": document.created_by.username if document.created_by else "",
-                "approved_by": document.decided_by.username if document.decided_by else "",
+                "issued_by": person_name(document.created_by) if document.created_by else "",
+                "approved_by": person_name(document.decided_by) if document.decided_by else "",
                 "notes": document.notes,
                 "permit_no": (
                     permit_by_id[line.permit_id].permit_no
@@ -219,7 +220,7 @@ def _oracle_state(document, line) -> str:
 
 def _destination(document) -> str:
     if document.site_id and document.site:
-        return document.site.username
+        return person_name(document.site)
     return document.counterparty
 
 

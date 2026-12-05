@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load people %}
 {% load i18n %}
 
 {% block title %}{% trans "Custody" %}{% endblock %}
@@ -67,7 +68,7 @@
                 <select class="sap-input" name="site">
                     <option value="">{% trans "No site" %}</option>
                     {% for site in sites %}
-                    <option value="{{ site.id }}">{{ site.username }}</option>
+                    <option value="{{ site.id }}">{{ site.name }}</option>
                     {% endfor %}
                 </select>
             </label>
@@ -141,7 +142,7 @@
                             <div class="sap-muted" dir="ltr">{{ row.national_id }}</div>
                             {% endif %}
                         </td>
-                        <td>{{ row.site.username|default:"—" }}</td>
+                        <td>{{ row.site|person }}</td>
                         <td class="sap-nowrap" dir="ltr">{{ row.handed_at|date:"Y-m-d" }}</td>
                         <td dir="ltr">{{ row.quantity }}</td>
                         <td dir="ltr">{{ row.returned_quantity }}</td>

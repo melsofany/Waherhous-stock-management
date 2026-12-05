@@ -29,6 +29,7 @@ from ..models import (
     Item,
     StockDocument,
 )
+from ..people import person_name
 from ..permissions import is_warehouse_manager
 from ..units import UnitError, to_stock
 from .addition_changes import additions_search
@@ -180,7 +181,7 @@ def receive_from_supplier(request):
             "po_number": receipt.po_number,
             "supplier": receipt.supplier,
             "received_at": receipt.received_at,
-            "received_by": request.user.username,
+            "received_by": person_name(request.user),
             "lines": booked,
             "total_quantity": sum(line["quantity"] for line in booked),
         },
@@ -210,7 +211,7 @@ def list_receipts(request):
                 "po_number": receipt.po_number,
                 "supplier": receipt.supplier,
                 "received_at": receipt.received_at,
-                "received_by": receipt.received_by.username
+                "received_by": person_name(receipt.received_by)
                 if receipt.received_by
                 else "",
                 "notes": receipt.notes,

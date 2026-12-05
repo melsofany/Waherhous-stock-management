@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load people %}
 {% load static i18n %}
 {% load bilingual %}
 
@@ -65,7 +66,7 @@
                 <tbody>
                     {% for row in site_rows %}
                     <tr>
-                        <td>{{ row.shop_user.username }}</td>
+                        <td>{{ row.shop_user|person }}</td>
                         <td dir="ltr">{{ row.item.internal_code|default:"—" }}</td>
                         <td>{{ row.item.sku }}</td>
                         <td>{{ row.item.description|with_arabic:row.item.arabic_name }}</td>

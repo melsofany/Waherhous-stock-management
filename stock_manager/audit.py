@@ -21,6 +21,7 @@ from django.contrib.auth.signals import (
 from django.dispatch import receiver
 
 from .models import AuditEvent
+from .people import person_name
 
 logger = logging.getLogger("stock_manager.audit")
 
@@ -49,7 +50,7 @@ def record(user=None, action=None, entity="", entity_id="", description=""):
     try:
         AuditEvent.objects.create(
             actor=actor,
-            actor_name=(getattr(actor, "username", "") or "")[:150],
+            actor_name=person_name(actor)[:150],
             action=action,
             entity=(entity or "")[:40],
             entity_id=str(entity_id or "")[:80],

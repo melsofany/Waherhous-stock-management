@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load people %}
 {% load i18n %}{% load static %}
 
 {% block title %}{% trans "Users" %}{% endblock %}
@@ -10,7 +11,7 @@
 {% if editing %}
 <div class="sap-card">
     <div class="sap-card__header">
-        <h2 class="sap-card__title">{% blocktrans with name=editing.get_username %}Edit {{ name }}{% endblocktrans %}</h2>
+        <h2 class="sap-card__title">{% blocktrans with name=editing|person %}Edit {{ name }}{% endblocktrans %}</h2>
         <div class="sap-card__header-actions">
             <a class="sap-btn sap-btn--ghost sap-btn--sm" href="/users/">{% trans "Close" %}</a>
         </div>
@@ -212,7 +213,7 @@
                     {% for item in phone_requests %}
                     <tr>
                         <td dir="ltr">{{ item.created_at|date:"Y-m-d H:i" }}</td>
-                        <td>{{ item.user.get_username }}</td>
+                        <td>{{ item.user|account }}</td>
                         <td dir="ltr">{{ item.current_phone|default:"—" }}</td>
                         <td dir="ltr">{{ item.requested_phone }}</td>
                         <td>{{ item.reason|default:"—" }}</td>

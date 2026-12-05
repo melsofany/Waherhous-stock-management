@@ -1,4 +1,5 @@
 {% load i18n %}
+{% load people %}
 <section class="sap-card" aria-labelledby="additionSearchTitle">
     <header class="sap-card__header">
         <h2 class="sap-card__title" id="additionSearchTitle">{% trans "Find an addition" %}</h2>
@@ -63,7 +64,7 @@
                     <tr>
                         <td><a href="/documents/{{ document.id }}/">{{ document.number }}</a></td>
                         <td>{{ document.type_label }}</td>
-                        <td>{% if document.site %}{{ document.site.username }}{% else %}{{ document.counterparty|default:"—" }}{% endif %}</td>
+                        <td>{% if document.site %}{{ document.site|person }}{% else %}{{ document.counterparty|default:"—" }}{% endif %}</td>
                         <td>{{ document.reference|default:"—" }}</td>
                         <td>{{ document.lines.all|length }}</td>
                         <td>{{ document.total_quantity }}</td>

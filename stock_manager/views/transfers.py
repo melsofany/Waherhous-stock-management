@@ -26,6 +26,7 @@ from ..models import (
 )
 from ..ordering import apply_ordering
 from ..pagination import CustomPagination
+from ..people import person_name
 from ..permissions import is_warehouse_manager
 from ..serializers import TransferItemSerializer
 
@@ -62,11 +63,15 @@ class TransferItemViewSet(viewsets.ReadOnlyModelViewSet):
 
 def site_accounts():
     """The construction sites stock can be issued to (they are user accounts)."""
-    return list(
+    rows = (
         User.objects.filter(groups__name="shop_users", is_active=True)
         .order_by("username")
-        .values("id", "username")
+        .only("id", "username", "first_name", "last_name")
     )
+    return [
+        {"id": user.pk, "username": user.get_username(), "name": person_name(user)}
+        for user in rows
+    ]
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])

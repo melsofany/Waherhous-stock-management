@@ -1,5 +1,6 @@
 from django.db import IntegrityError, models, transaction
 from django.contrib.auth.models import User
+
 import re
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from django.core.validators import MinValueValidator
@@ -9,10 +10,13 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _lazy
 
 from .bilingual import display_name
+from .people import person_name
 from .phones import canonical_phone
 
 # Override the __str__ method of the User model to return the username
-User.add_to_class("__str__", lambda self: self.username)
+# The person, not the login: the operator reads «Ahmed Youssef», and the user
+# name stays the key he signs in with.
+User.add_to_class("__str__", lambda self: person_name(self))
 
 
 class Admin(models.Model):

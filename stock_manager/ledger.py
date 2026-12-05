@@ -20,6 +20,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from .people import person_name
 from .models import GoodsReceiptLine, StockDocument, StockDocumentLine
 from .units import UnitError, to_stock
 
@@ -60,7 +61,7 @@ def _document_movement(item, line) -> Movement:
     except UnitError:
         stock_quantity = None
     party = document.counterparty or (
-        document.site.username if document.site_id else ""
+        person_name(document.site) if document.site_id else ""
     ) or document.location
     return Movement(
         day=document.document_date or _day(document.applied_at or document.created_at),

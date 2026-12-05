@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load people %}
 {% load i18n static %}
 
 {% block title %}{% trans "Issues" %}{% endblock %}
@@ -59,7 +60,7 @@
                         </td>
                         <td dir="ltr">{{ document.external_ref|default:"—" }}</td>
                         <td>{{ document.type_label }}</td>
-                        <td>{% if document.site %}{{ document.site.username }}{% else %}{{ document.counterparty }}{% endif %}</td>
+                        <td>{% if document.site %}{{ document.site|person }}{% else %}{{ document.counterparty }}{% endif %}</td>
                         <td>{{ document.lines.all|length }}</td>
                         <td>{{ document.total_quantity }}</td>
                         <td>
@@ -78,8 +79,8 @@
                             <span class="sap-muted">—</span>
                             {% endfor %}
                         </td>
-                        <td>{{ document.created_by.username|default:"—" }}</td>
-                        <td>{{ document.decided_by.username|default:"—" }}</td>
+                        <td>{{ document.created_by|person }}</td>
+                        <td>{{ document.decided_by|person }}</td>
                         <td dir="ltr">{{ document.created_at|date:"Y-m-d H:i" }}</td>
                     </tr>
                     {% empty %}

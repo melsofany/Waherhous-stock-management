@@ -23,6 +23,7 @@ from django.utils.translation import gettext as _
 
 from . import documents as stock_documents
 from .models import StockDocument, TransferItem
+from .people import person_name
 
 MAX_REQUEST_NUMBER_LENGTH = 80
 
@@ -190,7 +191,7 @@ def release_requests(
             source=StockDocument.WEB,
             pending=False,
             document_date=document_date or timezone.localdate(),
-            location=(location or "").strip() or site.username,
+            location=(location or "").strip() or person_name(site),
             engineer_name=engineer_name,
             representative=representative,
         )

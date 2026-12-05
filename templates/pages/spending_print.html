@@ -1,4 +1,5 @@
 {% load bilingual %}
+{% load people %}
 {% load i18n %}{% get_current_language as CURRENT_LANGUAGE %}<!DOCTYPE html>
 <html lang="{{ CURRENT_LANGUAGE }}" dir="{% if CURRENT_LANGUAGE == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
@@ -75,7 +76,7 @@
             <h1>{% trans "Spending sheet" %} <span dir="ltr">{{ sheet.number }}</span></h1>
             <div class="draft__meta">
                 {% trans "Date" %}: <span dir="ltr">{{ sheet.created_at|date:"Y-m-d" }}</span>
-                · {% trans "Prepared by" %}: {{ sheet.created_by.username|default:"—" }}
+                · {% trans "Prepared by" %}: {{ sheet.created_by|person }}
                 · {% trans "Lines" %}: <span dir="ltr">{{ rows|length }}</span>
             </div>
         </div>
