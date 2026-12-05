@@ -1,5 +1,6 @@
 {% load i18n %}
 <form method="post" action="{{ action_url }}" class="sap-card" id="documentForm"
+    data-document-form
     data-site-types="{{ site_types }}"
     data-msg-custody="{% trans 'This is a custody item: hand it over on the Custody page, not as an issue.' %}"
     data-msg-closed="{% trans 'This item is closed.' %}"
@@ -77,7 +78,7 @@
         </div>
 
         <h3 class="sap-subheading">{% trans "Items" %}</h3>
-        <div class="sap-lines" id="documentLines">
+        <div class="sap-lines" id="documentLines" data-document-lines>
             {% for _ in "1234" %}
             <div class="sap-line">
                 <input class="sap-input" type="text" name="sku" placeholder="{% trans 'Item code' %}"
@@ -106,7 +107,7 @@
             {% endfor %}
         </datalist>
         <div class="sap-form-actions">
-            <button type="button" class="sap-btn sap-btn--ghost" id="addLine">
+            <button type="button" class="sap-btn sap-btn--ghost" id="addLine" data-add-line>
                 <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg>
                 {% trans "Add line" %}
             </button>

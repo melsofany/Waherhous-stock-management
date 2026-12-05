@@ -317,3 +317,56 @@ class TestPages:
         response = client.get(f"/documents/{doc.pk}/")
 
         assert f"/documents/{doc.pk}/edit/" in response.content.decode()
+
+
+class TestLinesOnThePage:
+    """Adding and removing lines from the edit page, not only from the service."""
+
+    def test_a_pending_addition_adds_and_removes_lines_from_the_page(
+        self, client, manager, stock_item, make_item
+    ):
+        make_item(sku="SKU-2", quantity=1, unit="قطعة")
+        doc = addition(
+            manager,
+            [{"sku": "SKU-1", "quantity": 4}, {"sku": "SKU-2", "quantity": 2}],
+            pending=True,
+        )
+        client.force_login(manager)
+
+        # SKU-2's row is gone, SKU-1's quantity is changed, SKU-3 is a new line.
+        response = client.post(
+            f"/documents/{doc.pk}/edit/",
+            {
+                "counterparty": "Elsewedy",
+                "reference": "PO-100",
+                "sku": ["SKU-1", "SKU-3", ""],
+                "quantity": ["6", "5", ""],
+                "description": ["", "New article", ""],
+                "arabic_name": ["", "صنف جديد", ""],
+                "unit": ["", "قطعة", ""],
+            },
+        )
+
+        assert response.status_code == 302
+        doc.refresh_from_db()
+        assert sorted((l.sku, l.quantity) for l in doc.lines.all()) == [
+            ("SKU-1", 6),
+            ("SKU-3", 5),
+        ]
+        # Nothing moved: the addition is still waiting for approval.
+        assert Item.objects.get(pk="SKU-1").quantity == 5
+        assert not Item.objects.filter(pk="SKU-3").exists()
+
+    def test_the_pending_page_offers_the_add_and_remove_controls(
+        self, client, manager, stock_item
+    ):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}], pending=True)
+        client.force_login(manager)
+
+        html = client.get(f"/documents/{doc.pk}/edit/").content.decode()
+
+        assert "data-add-line" in html
+        assert "remove-line" in html
+        assert "data-line-template" in html
+        assert 'data-document-lines' in html
+        assert "js/document-form.js" in html

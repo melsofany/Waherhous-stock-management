@@ -104,6 +104,8 @@ def addition_correct(request, pk):
             user=request.user,
             changes=changes,
             reason=request.POST.get("reason", ""),
+            # The blank rows on the same card: a line the addition was missing.
+            new_lines=_form_lines(request),
         )
     except stock_documents.DocumentError as exc:
         messages.error(request, str(exc))

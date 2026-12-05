@@ -1357,6 +1357,25 @@ ARABIC.update(
     }
 )
 
+ARABIC.update({
+    # --- lines of an existing addition (pages/addition_edit.html) ----------
+    "Waiting for approval: every part can still change, and lines can be added or removed.":
+        "بانتظار الاعتماد: كل بياناتها قابلة للتغيير، ويمكن إضافة بنود أو حذفها.",
+    "Approved: the stock has already moved, so its lines are changed by a correction document linked to it — adding a line, removing one, or correcting a quantity.":
+        "معتمدة والمخزون تحرّك، فبنودها تتغيّر بمستند تصحيح مرتبط بها — إضافة بند أو حذفه أو تعديل كمية.",
+    "Add or remove lines": "إضافة بنود أو حذف بنود",
+    "The addition is approved and its stock has moved, so this page does not rewrite it: the change is booked as a correction document that points at this addition. Type a line's right quantity (0 removes it), or add a line that was missing.":
+        "الإضافة معتمدة والمخزون تحرّك، فهذه الصفحة لا تعيد كتابتها: التغيير يُسجَّل مستند تصحيح يشير إلى هذه الإضافة. اكتب الكمية الصحيحة للبند (0 يحذفه)، أو أضف بندًا كان ناقصًا.",
+    "Booked: %(quantity)s %(unit)s": "المسجَّل: %(quantity)s %(unit)s",
+    "Right quantity": "الكمية الصحيحة",
+    "Restore": "استرجاع",
+    "Book the change": "تسجيل التغيير",
+    "The accountant reads this sentence next to the correction.":
+        "المحاسب يقرأ هذه الجملة بجانب التصحيح.",
+    "%(codes)s is already a line of this addition: change its quantity instead of adding it again.":
+        "%(codes)s بند موجود بالفعل في هذه الإضافة: عدّل كميته بدل إضافته مرة أخرى.",
+})
+
 
 def main():
     msgids = collect_msgids()

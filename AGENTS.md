@@ -1074,3 +1074,42 @@ Then `android/local.properties` holds `sdk.dir=…` (gitignored) and
 `scripts/publish_app.py` is pointed at them with `JAVA_HOME`, `ANDROID_HOME`,
 `GRADLE_BIN`, `GRADLE_USER_HOME`. `unzip` is missing — `python -c "import
 zipfile…"` unpacks both archives.
+
+## تعديل الإضافة: بنود تُضاف وبنود تُحذف
+
+The operator asked for one thing on the addition's edit page: a line can be
+added and a line can be removed — not only the details retyped.
+
+- **A pending addition is edited in place.** `/documents/<pk>/edit/` now draws
+  its lines as `.sap-lines` rows (the same markup as the create form) with an
+  «إضافة بند» button, a remove button on every row, and the catalogue lookup:
+  typing a code fills the names and the unit and shows the stock. Saving
+  replaces the lines with the submitted ones, so a row that is gone from the
+  page is gone from the document — nothing has moved yet.
+- **An approved addition is corrected, never rewritten.** Its lines are what
+  `ledger.py` reads an item's movements from, so editing them in place would
+  make the record disagree with the stock it moved. The card is now
+  «إضافة بنود أو حذف بنود»: each booked line shows what was booked, a right
+  quantity (0 removes it) and a remove toggle, plus blank rows to add a line
+  that was missing, and a reason. `correct_addition(..., new_lines=…)` books
+  the increases and the additions as one correction-in document and the
+  decreases as one correction-out, both pointing at the addition.
+- **The remove button zeroes the quantity and says so** (`data-booked` keeps the
+  number for the undo, a second click restores it). A booked row cannot leave
+  the DOM: a row that is not submitted is a line the server never hears about,
+  so it would silently stay.
+- **A line already on the addition cannot be added again** — the refusal names
+  the code and points at the quantity field instead. Two lines for one article
+  would be counted twice in the record.
+- **`document-form.js` serves every form on the page** (`form[data-document-form]`,
+  `[data-document-lines]`, `[data-add-line]`, `template[data-line-template]`),
+  because the approved page carries two forms. Binding only the first one left
+  the correction card's buttons dead — found in a browser, not by the tests.
+- **A blank row is cloned from a `<template>`**, never from the first row: the
+  first row of a correction card is a booked line, and cloning it carried its
+  `line_id` and quantity into the new line.
+- Tests: `tests/test_addition_corrections.py` (adding, removing, both at once,
+  a repeated code, a new item's two names, the page's controls and both saves)
+  and `tests/test_addition_changes.py` (a pending addition adds and removes
+  lines from the page, nothing moves). Full run: **1084 passed, 3 skipped**
+  (Chromium installed, so the E2E suites ran).
