@@ -35,11 +35,12 @@ class TestBalanceSheet:
         )
         assert sheet["B1"].value == "Ras El Hekma"
         assert sheet["B2"].value == "كشف أرصدة المخزن"
-        assert [sheet.cell(row=4, column=i).value for i in range(1, 7)] == [
+        assert [sheet.cell(row=4, column=i).value for i in range(1, 8)] == [
             "م",
             "الكود الداخلي",
             "كود أوراكل",
             "التوصيف",
+            "التوصيف العربي",
             "وحدة القياس",
             "الكمية",
         ]
@@ -48,8 +49,12 @@ class TestBalanceSheet:
     def test_each_oracle_code_is_a_separate_row_under_the_internal_code(
         self, client, manager, app_config, make_item
     ):
-        first = make_item(sku="ORA-A", description="Cable A", unit="MTR", quantity=5)
-        second = make_item(sku="ORA-B", description="Cable B", unit="MTR", quantity=8)
+        first = make_item(
+            sku="ORA-A", description="Cable A", arabic_name="كابل أ", unit="MTR", quantity=5
+        )
+        second = make_item(
+            sku="ORA-B", description="Cable B", arabic_name="كابل ب", unit="MTR", quantity=8
+        )
         group = item_codes.merge_codes([first.sku, second.sku])
 
         _, workbook, _ = _download(client, manager, app_config)
@@ -60,10 +65,50 @@ class TestBalanceSheet:
         assert [row[1] for row in rows] == [group.code, group.code]
         assert [row[2] for row in rows] == ["ORA-A", "ORA-B"]
         assert [row[3] for row in rows] == ["Cable A", "Cable B"]
-        assert [row[4] for row in rows] == ["MTR", "MTR"]
-        assert [row[5] for row in rows] == [5, 8]
+        assert [row[4] for row in rows] == ["كابل أ", "كابل ب"]
+        assert [row[5] for row in rows] == ["MTR", "MTR"]
+        assert [row[6] for row in rows] == [5, 8]
         assert [row[0] for row in rows] == [1, 2]
         assert "ORA-A\nORA-B" not in [row[2] for row in rows]
+
+    def test_the_arabic_description_has_its_own_column(
+        self, client, manager, app_config, make_item
+    ):
+        make_item(
+            sku="ORA-1",
+            description="Steel bar 12mm",
+            arabic_name="حديد ١٢",
+            unit="قطعة",
+            quantity=4,
+        )
+
+        _, workbook, _ = _download(client, manager, app_config)
+        sheet = workbook.active
+
+        assert sheet["E4"].value == "التوصيف العربي"
+        assert sheet["E5"].value == "حديد ١٢"
+        # The English description keeps its own cell beside it.
+        assert sheet["D5"].value == "Steel bar 12mm"
+        assert sheet["F5"].value == "قطعة"
+        assert sheet["G5"].value == 4
+
+    def test_an_item_without_an_arabic_name_leaves_the_cell_empty(
+        self, client, manager, app_config, make_item
+    ):
+        make_item(sku="ORA-1", description="Cable", arabic_name="")
+
+        _, workbook, _ = _download(client, manager, app_config)
+
+        assert workbook.active["E5"].value in (None, "")
+
+    def test_a_formula_in_the_arabic_name_is_exported_as_text(
+        self, client, manager, app_config, make_item
+    ):
+        make_item(sku="ORA-1", arabic_name="=1+1")
+
+        _, workbook, _ = _download(client, manager, app_config)
+
+        assert workbook.active["E5"].value == "'=1+1"
 
     def test_the_logo_is_embedded_in_the_workbook(
         self, client, manager, app_config, make_item

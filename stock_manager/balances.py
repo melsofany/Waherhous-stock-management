@@ -17,14 +17,20 @@ from openpyxl.worksheet.properties import PageSetupProperties
 from .models import Admin, Item
 from .utils import escape_formula
 
-HEADERS = (
-    "م",
-    "الكود الداخلي",
-    "كود أوراكل",
-    "التوصيف",
-    "وحدة القياس",
-    "الكمية",
+# (header, column width, how the cell is written). The Arabic description sits
+# beside the English one because the sheet is handed to Arabic readers who know
+# the article by its Arabic name, not by its catalogue description.
+COLUMNS = (
+    ("م", 15.5, "index"),
+    ("الكود الداخلي", 16, "code"),
+    ("كود أوراكل", 20, "code"),
+    ("التوصيف", 46, "text"),
+    ("التوصيف العربي", 40, "text"),
+    ("وحدة القياس", 12, "center"),
+    ("الكمية", 10, "number"),
 )
+HEADERS = tuple(header for header, _width, _kind in COLUMNS)
+LAST_COLUMN = get_column_letter(len(COLUMNS))
 
 LOGO_PATH = Path(__file__).resolve().parent / "static" / "img" / "company-logo.png"
 
@@ -53,6 +59,7 @@ def balance_rows():
             "internal_code": item.internal_code,
             "sku": item.sku,
             "description": item.description,
+            "arabic_name": item.arabic_name,
             "unit": item.unit,
             "quantity": item.quantity,
         }
@@ -91,17 +98,16 @@ def workbook_bytes():
     sheet.sheet_view.rightToLeft = True
     sheet.sheet_view.showGridLines = False
 
-    widths = (15.5, 16, 20, 50, 12, 10)
-    for index, width in enumerate(widths, start=1):
+    for index, (_header, width, _kind) in enumerate(COLUMNS, start=1):
         sheet.column_dimensions[get_column_letter(index)].width = width
 
-    sheet.merge_cells("B1:F1")
+    sheet.merge_cells(f"B1:{LAST_COLUMN}1")
     project_name = sheet["B1"]
     project_name.value = escape_formula(project["name"]) or "—"
     project_name.font = Font(name="Arial", size=16, bold=True, color=BRAND)
     project_name.alignment = Alignment(horizontal="right", vertical="center")
 
-    sheet.merge_cells("B2:F2")
+    sheet.merge_cells(f"B2:{LAST_COLUMN}2")
     title = sheet["B2"]
     title.value = "كشف أرصدة المخزن"
     title.font = Font(name="Arial", size=12, italic=True, color="5B6B7A")
@@ -133,30 +139,31 @@ def workbook_bytes():
             escape_formula(row["internal_code"]),
             escape_formula(row["sku"]),
             escape_formula(row["description"]),
+            escape_formula(row["arabic_name"]),
             escape_formula(row["unit"]),
             row["quantity"],
         )
         for column, value in enumerate(values, start=1):
+            kind = COLUMNS[column - 1][2]
             cell = sheet.cell(row=excel_row, column=column, value=value)
-            is_text = column != 1 and column != 6
             _style_cell(
                 cell,
-                font=CODE_FONT if column in (2, 3) else TEXT_FONT,
+                font=CODE_FONT if kind == "code" else TEXT_FONT,
                 fill=STRIPE_FILL if offset % 2 else None,
-                alignment=wrapped if column == 4 else centered,
+                alignment=wrapped if kind == "text" else centered,
             )
-            if is_text:
-                cell.number_format = "@"
-            elif column == 6:
+            if kind == "number":
                 cell.number_format = "0"
+            elif kind != "index":
+                cell.number_format = "@"
         sheet.row_dimensions[excel_row].height = 20
 
     last_row = header_row + len(rows)
     if rows:
-        sheet.auto_filter.ref = f"A{header_row}:F{last_row}"
+        sheet.auto_filter.ref = f"A{header_row}:{LAST_COLUMN}{last_row}"
     sheet.freeze_panes = f"A{header_row + 1}"
     sheet.print_title_rows = f"{header_row}:{header_row}"
-    sheet.print_area = f"A1:F{max(last_row, header_row)}"
+    sheet.print_area = f"A1:{LAST_COLUMN}{max(last_row, header_row)}"
 
     sheet.page_setup.orientation = "portrait"
     sheet.page_setup.paperSize = sheet.PAPERSIZE_A4

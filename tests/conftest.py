@@ -145,6 +145,7 @@ def make_item(db):
         is_active=True,
         unit="",
         is_custody=False,
+        arabic_name="",
     ):
         return Item.objects.create(
             sku=sku,
@@ -154,6 +155,7 @@ def make_item(db):
             is_active=is_active,
             unit=unit,
             is_custody=is_custody,
+            arabic_name=arabic_name,
         )
 
     return _make_item
