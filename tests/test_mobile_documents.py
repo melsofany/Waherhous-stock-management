@@ -116,6 +116,18 @@ def test_a_scanned_label_resolves_to_the_item_and_its_unit(client, token, cable)
     assert item["quantity"] == 100
 
 
+def test_the_lookup_carries_the_arabic_name_the_operator_reads(client, token, cable):
+    """The phone shows the Arabic name under the English one, so it must be there."""
+    cable.arabic_name = "كابل ٣×٢٫٥"
+    cable.save(update_fields=["arabic_name"])
+    response = client.get(
+        "/api/mobile/items/lookup/?code=CBL-3X25",
+        HTTP_AUTHORIZATION=f"Bearer {token}",
+    )
+    assert response.status_code == 200, response.content
+    assert response.json()["item"]["arabic_name"] == "كابل ٣×٢٫٥"
+
+
 def test_the_lookup_tolerates_a_scanner_that_adds_spaces_or_lowercase(client, token, cable):
     for code in ("cbl-3x25", " CBL-3X25 ", "CBL 3X25"):
         response = client.get(

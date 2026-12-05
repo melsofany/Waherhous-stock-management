@@ -29,6 +29,8 @@ data class ItemInfo(
     val unit: String,
     val quantity: Int,
     val price: String,
+    /** The catalogue's Arabic name, shown under the English one. */
+    val arabicName: String = "",
 )
 
 data class DraftLine(
@@ -38,6 +40,7 @@ data class DraftLine(
     var quantity: Int,
     /** What the shelf held when the label was scanned; null when unknown. */
     val available: Int? = null,
+    val arabicName: String = "",
 ) {
     /**
      * More than the warehouse holds. A quantity above the shelf is refused
@@ -83,6 +86,7 @@ class DocumentDraft(val direction: DocumentDirection) {
         val line = DraftLine(
             code = item.code,
             description = item.description,
+            arabicName = item.arabicName,
             unit = item.unit,
             quantity = amount,
             // An addition has no ceiling: it is what the shelf is about to get.
@@ -163,6 +167,7 @@ data class SubmittedDocument(
 fun parseItem(json: JSONObject): ItemInfo = ItemInfo(
     code = json.optString("code"),
     description = json.optString("description"),
+    arabicName = json.optString("arabic_name"),
     unit = json.optString("unit"),
     quantity = json.optInt("quantity", 0),
     price = json.optString("price"),
@@ -189,4 +194,21 @@ fun parseDocuments(text: String): List<SubmittedDocument> {
     return (0 until array.length()).mapNotNull { index ->
         array.optJSONObject(index)?.let { parseDocument(it) }
     }
+}
+
+/**
+ * What a typed quantity means.
+ *
+ * The + and − buttons step by one, but a pallet of 240 is typed. A blank field
+ * is "not a number yet", not zero: treating it as zero would wipe a quantity the
+ * operator is still typing.
+ *
+ * Arabic-Indic digits (٤٢) need no translation: `toIntOrNull` goes through
+ * `Character.digit`, which reads any Unicode decimal digit, so the phone's own
+ * keyboard works whatever its language.
+ */
+object QuantityText {
+    /** Null for a blank, unreadable or non-positive entry — never zero. */
+    fun parse(text: String?): Int? =
+        text.orEmpty().trim().toIntOrNull()?.takeIf { it > 0 }
 }
