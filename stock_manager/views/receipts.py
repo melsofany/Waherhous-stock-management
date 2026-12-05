@@ -250,7 +250,7 @@ def receipts_page(request):
                 if value in StockDocument.RECEIPT_TYPES
             ],
             "recent": StockDocument.objects.select_related("site", "created_by")
-            .prefetch_related("lines")
+            .prefetch_related("lines", "amendments")
             .filter(direction=StockDocument.IN)
             .exclude(doc_type__in=StockDocument.CUSTODY_TYPES)[:RECENT_DOCUMENTS],
             "pending": StockDocument.objects.select_related("site", "created_by")

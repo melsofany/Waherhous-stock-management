@@ -1188,27 +1188,48 @@ The page was new; the **script it loaded was not**.
   and on the live host read the login page's `<link rel=stylesheet>`.
 - Full run: **1100 passed, 3 skipped**.
 
-## «عدّلت الإضافة أكثر من مرة ولم أجد ما أضفته»
+## A change to an addition stays on the addition and waits for approval
 
-The operator opened `/documents/<pk>/` after correcting an addition and found
-nothing new. The correction had been booked: **the page never showed it**.
+The first cut booked an edit of an approved addition as a **correction document**
+(`RCV-…`, a `corrects` FK) and showed it on the addition's page. The operator
+refused it: «المفروض يظهر في نفس المستند وياخد اعتماد للتعديل الجديد… كده هيعمل
+لخبطة جامدة للمستخدمين». One sheet of paper, one number.
 
-- **A correction is a document of its own** (`corrects` FK), so `/documents/23/`
-  listed the paper's original lines and stopped there. The added article lived
-  in `RCV-2026-0002`, a document he had no reason to open.
-- **The detail page now answers the question it is opened with**: a
-  «تصحيحات هذه الإضافة» card (document, زيادة/نقص, the articles as chips with
-  `+2`/`−1`, the reason, who, when), a «بعد التصحيحات» column per line showing
-  the net quantity and its delta, and a total tile beside the paper total. A
-  document with no corrections shows none of it.
-- **The correction's own page names the addition** it corrects, so the trail
-  runs both ways.
-- **The redirect lands on the card** (`/documents/<pk>/#documentCorrections`):
-  the card is below the items table, and a banner alone left the operator
-  scrolling for a line that is now right there.
-- **The paper is not rewritten**: the original line keeps its quantity (the
-  record the item's movement is read from) and the corrected figure sits beside
-  it.
-- Tests: `tests/test_addition_corrections.py` (30) — the added line, the reason,
-  the delta column, no card without corrections, the back-link, the anchor, the
-  tile. Full run: **1106 passed, 3 skipped**.
+- **`stock_manager/amendments.py` is the rule set.** `AdditionAmendment` +
+  `AdditionAmendmentLine` (migration `0026`, adopted with `ensure_models`) hold
+  what the manager asks for; `request_change` writes it and moves nothing;
+  `approve_change` moves the **difference**; `reject_change` moves nothing. The
+  document never leaves `approved`, keeps its number and its lines until the
+  approval.
+- **The requested quantity is absolute, not a delta** — what the line should
+  read — so approval can check it against the shelf and against the paper. A
+  line set to 0 is removed on approval and its stock returned.
+- **The form shows what the stock holds, corrections included**
+  (`effective_quantities`): an addition that already carries a correction of +2
+  reads 6, and asking for 6 is refused as «nothing changed». Typing against the
+  paper's 4 would add the two again — the double count the operator asked about.
+- **A correction booked before this existed is folded in at approval**
+  (`_fold_corrections`): its lines are applied to the addition's lines and the
+  correction document is deleted, with an audit sentence. Its movement is
+  already in the stock, so folding moves nothing — it only makes the lines and
+  the movements behind them say the same thing again.
+- **The ledger stays equal to the balance** after every approval: the movement
+  is the difference between the old and the new line, and the line is what the
+  ledger reads. `test_the_ledger_keeps_saying_what_the_stock_says` compares the
+  two deltas, and `test_the_fold_keeps_the_ledger_equal_to_the_stock` does the
+  same across a fold.
+- **One pending change per document**: a second save replaces the first, so a
+  manager still editing does not leave two changes on one paper.
+- **The pending change is visible where the manager looks**: a card on
+  `/documents/<pk>/` (code, description, what the addition says, what is asked,
+  the difference, the reason, who asked) with «اعتماد التعديل وتصحيح الرصيد» /
+  «رفض التعديل» for a manager, and a «تعديل في انتظار الاعتماد» pill on the
+  additions list. The edit page posts to `/documents/<pk>/amend/`; the decision
+  posts to `/documents/<pk>/amend/decide/`.
+- **`documents.correct_addition` and its view are gone**: the old path created
+  the second number the operator refused. Old correction documents in the live
+  database still render (the «تصحيحات مسجّلة قبل تعديل الإضافة» card).
+- Tests: `tests/test_addition_amendments.py` (30) — nothing moves on request, no
+  second document, replacement, the reason, refusal, the shelf ceiling,
+  removal returns the stock, the fold, the ledger guard, both pages, the list
+  pill, manager-only, the audit trail. Full run: **1106 passed, 3 skipped**.

@@ -500,6 +500,14 @@ class StockDocument(models.Model):
         return self.status == self.PENDING
 
     @property
+    def pending_change(self):
+        """The change waiting for approval, if any (one extra query, prefetched in lists)."""
+        for amendment in self.amendments.all():
+            if amendment.status == "pending":
+                return amendment
+        return None
+
+    @property
     def total_quantity(self):
         return sum(line.quantity for line in self.lines.all())
 
@@ -678,6 +686,9 @@ class AuditEvent(models.Model):
     DOCUMENT_REJECTED = "document_rejected"
     DOCUMENT_PERMIT = "document_permit"
     DOCUMENT_ORACLE_POSTED = "document_oracle_posted"
+    AMENDMENT_REQUESTED = "amendment_requested"
+    AMENDMENT_APPROVED = "amendment_approved"
+    AMENDMENT_REJECTED = "amendment_rejected"
     SHEET_CREATED = "sheet_created"
     SHEET_CHANGED = "sheet_changed"
     VOUCHER_RECORDED = "voucher_recorded"
@@ -717,6 +728,9 @@ class AuditEvent(models.Model):
         (DOCUMENT_REJECTED, _lazy("Document rejected")),
         (DOCUMENT_PERMIT, _lazy("Company voucher recorded")),
         (DOCUMENT_ORACLE_POSTED, _lazy("Issue permit posted to Oracle")),
+        (AMENDMENT_REQUESTED, _lazy("Change to an addition requested")),
+        (AMENDMENT_APPROVED, _lazy("Change to an addition approved")),
+        (AMENDMENT_REJECTED, _lazy("Change to an addition refused")),
         (SHEET_CREATED, _lazy("Spending sheet created")),
         (SHEET_CHANGED, _lazy("Spending sheet changed")),
         (VOUCHER_RECORDED, _lazy("Issue voucher number recorded")),
@@ -767,6 +781,9 @@ class AuditEvent(models.Model):
         DOCUMENT_APPROVED: "documents",
         DOCUMENT_REJECTED: "documents",
         DOCUMENT_ORACLE_POSTED: "documents",
+        AMENDMENT_REQUESTED: "documents",
+        AMENDMENT_APPROVED: "documents",
+        AMENDMENT_REJECTED: "documents",
         DOCUMENT_PERMIT: "documents",
         SHEET_CREATED: "documents",
         SHEET_CHANGED: "documents",
@@ -1254,3 +1271,94 @@ class CustodyReturn(models.Model):
 
     def __str__(self):
         return f"{self.handover_id} x{self.quantity}"
+
+
+class AdditionAmendment(models.Model):
+    """A change asked for on an approved addition, waiting for approval.
+
+    The addition keeps its number and its paper: the change is a set of lines
+    attached to it, shown on the same page, and nothing moves until a manager
+    approves it. Approval applies the *difference* between what the document
+    says now and what the amendment asks for, so the stock is never moved twice
+    and no second document number is created for one sheet of paper.
+    """
+
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    STATUS_CHOICES = (
+        (PENDING, "Waiting for approval"),
+        (APPROVED, "Approved"),
+        (REJECTED, "Refused"),
+    )
+
+    document = models.ForeignKey(
+        StockDocument, on_delete=models.CASCADE, related_name="amendments"
+    )
+    reason = models.CharField(max_length=500)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=PENDING)
+    requested_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="requested_amendments",
+    )
+    requested_at = models.DateTimeField(auto_now_add=True)
+    decided_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="decided_amendments",
+    )
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.CharField(max_length=200, blank=True, default="")
+
+    class Meta:
+        ordering = ("-requested_at", "-id")
+        verbose_name = "Change to an addition"
+        verbose_name_plural = "Changes to additions"
+
+    def __str__(self):
+        return f"{self.document.number} · {self.get_status_display()}"
+
+
+class AdditionAmendmentLine(models.Model):
+    """One article in an amendment: a new quantity, or a line the addition missed.
+
+    ``line`` is the addition's own line being changed (its ``quantity`` is what
+    the paper says now); ``quantity`` is what the amendment asks for, and 0 means
+    the line should not be there. A line with ``line`` empty is an article the
+    addition never had.
+    """
+
+    amendment = models.ForeignKey(
+        AdditionAmendment, on_delete=models.CASCADE, related_name="lines"
+    )
+    line = models.ForeignKey(
+        StockDocumentLine,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="amendment_lines",
+    )
+    sku = models.CharField(max_length=100)
+    quantity = models.IntegerField(validators=[MinValueValidator(0)])
+    description = models.CharField(max_length=250, blank=True, default="")
+    arabic_name = models.CharField(max_length=250, blank=True, default="")
+    unit = models.CharField(max_length=20, blank=True, default="")
+
+    class Meta:
+        ordering = ("id",)
+        verbose_name = "Line of a change"
+        verbose_name_plural = "Lines of a change"
+
+    def __str__(self):
+        return f"{self.sku} ×{self.quantity}"
+
+    @property
+    def difference(self) -> int:
+        """What the change adds to (or takes from) the quantity on the paper."""
+        booked = self.line.quantity if self.line_id else 0
+        return self.quantity - booked

@@ -128,6 +128,83 @@
 </div>
 {% endif %}
 
+{% if pending_change %}
+<div class="sap-card" id="additionAmendment">
+    <div class="sap-card__header">
+        <h2 class="sap-card__title">{% trans "Change waiting for approval" %}</h2>
+        <div class="sap-card__header-actions">
+            <span class="sap-pill sap-pill--warning">{{ pending_change.requested_at|date:"Y-m-d H:i" }}</span>
+        </div>
+    </div>
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Code" %}</th>
+                        <th scope="col">{% trans "Description" %}</th>
+                        <th scope="col">{% trans "On the addition" %}</th>
+                        <th scope="col">{% trans "Requested" %}</th>
+                        <th scope="col">{% trans "Difference" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in pending_change.lines.all %}
+                    <tr>
+                        <td dir="ltr">{{ row.sku }}</td>
+                        <td>{{ row.description|with_arabic:row.arabic_name }}</td>
+                        <td dir="ltr">{% if row.line %}{{ row.line.quantity }}{% else %}—{% endif %}</td>
+                        <td dir="ltr">
+                            {% if row.quantity %}
+                            <strong>{{ row.quantity }}</strong>
+                            {% else %}
+                            <span class="sap-pill sap-pill--critical">{% trans "Removed" %}</span>
+                            {% endif %}
+                        </td>
+                        <td dir="ltr">
+                            {% if row.line %}
+                                {% if row.quantity %}+{% endif %}{{ row.difference }}
+                            {% else %}
+                            <span class="sap-pill sap-pill--positive">{% trans "New line" %}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="sap-card__body">
+        <p class="sap-muted">
+            {% trans "Requested by" %} {{ pending_change.requested_by.username|default:"—" }} —
+            {% trans "Reason" %}: {{ pending_change.reason }}
+        </p>
+        {% if is_manager %}
+        <form method="post" action="/documents/{{ document.id }}/amend/decide/" class="sap-form">
+            {% csrf_token %}
+            <input type="hidden" name="amendment" value="{{ pending_change.id }}">
+            <div class="sap-field">
+                <label for="changeNote">{% trans "Note (optional)" %}</label>
+                <input id="changeNote" name="note" type="text" maxlength="200">
+            </div>
+            <div class="sap-inline-actions">
+                <button class="sap-btn sap-btn--positive" type="submit" name="action" value="approve">
+                    <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
+                    {% trans "Approve the change and correct the stock" %}
+                </button>
+                <button class="sap-btn sap-btn--negative" type="submit" name="action" value="reject">
+                    <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-x-circle"></use></svg>
+                    {% trans "Refuse the change" %}
+                </button>
+            </div>
+        </form>
+        {% else %}
+        <p class="sap-muted">{% trans "Only a warehouse manager can approve a change." %}</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
 <div class="sap-card">
     <div class="sap-card__header">
         <h2 class="sap-card__title">{% trans "Items" %}</h2>

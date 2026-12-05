@@ -1391,6 +1391,38 @@ ARABIC.update({
 })
 
 
+ARABIC.update(
+    {
+        # --- a change to an approved addition, on the same document ----------
+        "Change waiting for approval": "تعديل في انتظار الاعتماد",
+        "Change the lines of this addition": "تعديل بنود هذه الإضافة",
+        "A change to this addition already waits for approval. Saving here replaces it.": "يوجد تعديل على هذه الإضافة في انتظار الاعتماد. الحفظ هنا يستبدله.",
+        "The change stays on this addition, with the same number, and needs approval: nothing moves in the stock until a warehouse manager approves it. Type the right quantity of a line (0 removes it), or add a line the addition was missing.": "التعديل يبقى على نفس الإضافة وبنفس الرقم ويحتاج اعتماد: لا يتحرك المخزون حتى يعتمده أمين المخزن. اكتب الكمية الصحيحة للبند (0 يحذفه)، أو أضف بندًا كان ناقصًا في الإضافة.",
+        "On the addition": "على الإضافة",
+        "On the addition: %(quantity)s %(unit)s": "على الإضافة: %(quantity)s %(unit)s",
+        "Requested": "المطلوب",
+        "Requested by": "طلبه",
+        "New line": "بند جديد",
+        "Removed": "محذوف",
+        "Reason for the change": "سبب التعديل",
+        "The accountant reads this sentence next to the change.": "المحاسب يقرأ هذه الجملة بجانب التعديل.",
+        "Save the change for approval": "حفظ التعديل للاعتماد",
+        "The change is saved on the addition and waits for approval.": "تم حفظ التعديل على الإضافة وهو في انتظار الاعتماد.",
+        "The change is approved and the stock is corrected on this addition.": "تم اعتماد التعديل وصُحّح الرصيد على هذه الإضافة.",
+        "The change was refused; nothing moved.": "تم رفض التعديل، ولم يتحرك شيء.",
+        "Approve the change and correct the stock": "اعتماد التعديل وتصحيح الرصيد",
+        "Refuse the change": "رفض التعديل",
+        "Only a warehouse manager can approve a change.": "اعتماد التعديل من صلاحية أمين المخزن فقط.",
+        "Only the warehouse manager approves a change.": "اعتماد التعديل من صلاحية أمين المخزن فقط.",
+        "There is no change waiting for approval.": "لا يوجد تعديل في انتظار الاعتماد.",
+        "Change to an addition requested": "طلب تعديل على إضافة",
+        "Change to an addition approved": "اعتماد تعديل على إضافة",
+        "Change to an addition refused": "رفض تعديل على إضافة",
+        "Corrections booked before the change was approved on the document": "تصحيحات مسجّلة قبل تعديل الإضافة",
+    }
+)
+
+
 def main():
     msgids = collect_msgids()
     missing = [msgid for msgid in msgids if msgid not in ARABIC]

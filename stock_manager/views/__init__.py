@@ -26,7 +26,7 @@ from .document_api import (
     stock_documents_api,
 )
 from .document_pages import decide_document, document_detail, document_photo, stock_page
-from .addition_changes import addition_correct, addition_edit
+from .addition_changes import addition_amend, addition_edit, amendment_decide
 from .ledger import item_ledger_page
 from .issues import (
     issue_permits_page,
@@ -122,7 +122,8 @@ __all__ = [
     "stock_page",
     "item_ledger_page",
     "addition_edit",
-    "addition_correct",
+    "addition_amend",
+    "amendment_decide",
     "submit_transfer_request",
     "switch_language",
     "transfer_item",

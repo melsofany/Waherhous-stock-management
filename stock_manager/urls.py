@@ -29,7 +29,8 @@ from .views import (
     item_ledger_page,
     receipts_page,
     addition_edit,
-    addition_correct,
+    addition_amend,
+    amendment_decide,
     issues_page,
     decide_document,
     document_detail,
@@ -203,7 +204,12 @@ urlpatterns = [
     # The paper behind a document: header, lines and the photographed voucher.
     path("documents/<int:pk>/", document_detail, name="document_detail"),
     path("documents/<int:pk>/edit/", addition_edit, name="addition_edit"),
-    path("documents/<int:pk>/correct/", addition_correct, name="addition_correct"),
+    path("documents/<int:pk>/amend/", addition_amend, name="addition_amend"),
+    path(
+        "documents/<int:pk>/amend/decide/",
+        amendment_decide,
+        name="amendment_decide",
+    ),
     path(
         "documents/<int:pk>/photo/",
         document_photo,
