@@ -11,19 +11,20 @@ import pytest
 
 pytestmark = pytest.mark.django_db
 
-# Daily work first, administration last.
+# The operator's order: the daily loop first, then the reading tools, then
+# administration last.
 EXPECTED = [
     ("dashboard", "/"),
     ("items", "/stock/"),
-    ("oracle_balance", "/oracle/"),
-    ("item_groups", "/items/groups/"),
     ("additions", "/receipts/"),
     ("issues", "/issues/"),
     ("custody", "/custody/"),
     ("spending", "/spending/"),
+    ("reconciliation", "/reconciliation/"),
+    ("oracle_balance", "/oracle/"),
+    ("item_groups", "/items/groups/"),
     ("issues_report", "/issues/report/"),
     ("labels", "/labels/"),
-    ("reconciliation", "/reconciliation/"),
     ("users", "/users/"),
     ("card_settings", "/labels/card-settings/"),
     ("android", "/android/"),

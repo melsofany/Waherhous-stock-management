@@ -144,6 +144,11 @@ the item tables and the label picker, while `stock.html`, `receipts.html` and
 defect class this repository keeps recording: the same fact stated twice, and
 the copies drifting.
 
+- **The order is the operator's, and it is the daily loop**: لوحة التحكم · الأصناف ·
+  الإضافة · الصرف · العهد · الصرفيات · الحركات الناقصة · رصيد الأوراكل — then the
+  reading tools (أكواد الأصناف الداخلية · تقرير الصرف · طباعة الباركود), then
+  الإدارة. `tests/test_navigation.py::EXPECTED` pins it entry by entry, so a
+  reorder is a deliberate edit there too, never a side effect.
 - **`stock_manager/navigation.py` is the only menu.** `NAV_GROUPS` holds the
   order, the group titles, the icon and the manager-only flag; `URL_SECTIONS`
   maps a URL name to the entry key, so the active entry follows the page being
