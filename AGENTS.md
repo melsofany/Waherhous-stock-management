@@ -208,8 +208,16 @@ than a restyled one.
 
 - **`stock_manager/balances.py` is the sheet.** `balance_rows()` reads active
   items ordered by internal code then Oracle code; `workbook_bytes()` draws the
-  logo in `A1`, the project name in the merged `B1:F1`, the title in `B2`, and
-  the six Arabic headers in row 4.
+  logo in `A1`, the project name in the merged `B1:G1`, the title in `B2`, and
+  the Arabic headers in row 4.
+- **The columns are one tuple** (`COLUMNS`: header, width, kind — `index`,
+  `code`, `text`, `center`, `number`). A new column is one entry, and the
+  merges, widths, filter and print area follow `LAST_COLUMN`; adding one by
+  hand is how `F`/`G` drift apart.
+- **التوصيف العربي has its own column** (E, beside the English description):
+  the sheet is handed to Arabic readers who know the article by its Arabic name.
+  `Item.arabic_name` is exported as text (`escape_formula` included), and an item
+  without one leaves the cell empty rather than repeating the English text.
 - **One row per Oracle code, never a joined cell.** A group with two Oracle codes
   is two rows with the internal code repeated, so the sheet stays filterable by
   Oracle code. `tests/test_balance_export.py` pins the row count, the repeated
