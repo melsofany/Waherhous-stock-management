@@ -37,6 +37,9 @@ msgstr "(فارغ)"
 msgid "A build published as a release on %(repo)s is the whole step: nothing has to be typed here. Use the form only to pin a build that is not there yet, or to keep the phones on an older one."
 msgstr "نشر النسخة كـrelease على %(repo)s هو الخطوة كلها: مفيش حاجة تتكتب هنا. استخدم الفورم بس لتثبيت نسخة لسه مش موجودة، أو لتخلي الموبايلات على نسخة أقدم."
 
+msgid "A change to this addition already waits for approval. Saving here replaces it."
+msgstr "يوجد تعديل على هذه الإضافة في انتظار الاعتماد. الحفظ هنا يستبدله."
+
 msgid "A chosen line already has a voucher number; clear it first."
 msgstr "أحد البنود المحددة له رقم إذن بالفعل؛ امسحه أولًا."
 
@@ -238,6 +241,9 @@ msgstr "اعتماد وخصم من المخزن"
 msgid "Approve and move the stock"
 msgstr "اعتماد وترحيل الرصيد"
 
+msgid "Approve the change and correct the stock"
+msgstr "اعتماد التعديل وتصحيح الرصيد"
+
 msgid "Approve the sites' paper requests, transfer stock to another project, or return it to the supplier."
 msgstr "اعتمد طلبات صرف المواقع، أو حوّل مخزونًا لمشروع آخر، أو أرجعه للمورد."
 
@@ -376,8 +382,23 @@ msgstr "تغيير كلمة المرور"
 msgid "Change the dates or record an issue first."
 msgstr "غيّر التواريخ أو سجّل إذن صرف أولًا."
 
+msgid "Change the lines of this addition"
+msgstr "تعديل بنود هذه الإضافة"
+
 msgid "Change the password"
 msgstr "تغيير كلمة السر"
+
+msgid "Change to an addition approved"
+msgstr "اعتماد تعديل على إضافة"
+
+msgid "Change to an addition refused"
+msgstr "رفض تعديل على إضافة"
+
+msgid "Change to an addition requested"
+msgstr "طلب تعديل على إضافة"
+
+msgid "Change waiting for approval"
+msgstr "تعديل في انتظار الاعتماد"
 
 msgid "Checksum (SHA-256)"
 msgstr "بصمة الملف (SHA-256)"
@@ -534,6 +555,9 @@ msgstr "تصحيح إضافة: نقص في الاستلام"
 
 msgid "Correction of an addition: more received"
 msgstr "تصحيح إضافة: زيادة في الاستلام"
+
+msgid "Corrections booked before the change was approved on the document"
+msgstr "تصحيحات مسجّلة قبل تعديل الإضافة"
 
 msgid "Corrections of this addition"
 msgstr "تصحيحات هذه الإضافة"
@@ -1420,6 +1444,9 @@ msgstr "إضافة جديدة"
 msgid "New issue"
 msgstr "صرف جديد"
 
+msgid "New line"
+msgstr "بند جديد"
+
 msgid "New password"
 msgstr "كلمة المرور الجديدة"
 
@@ -1597,6 +1624,12 @@ msgstr "الرقم أو المرجع أو المورد أو كود الصنف أ
 msgid "OK"
 msgstr "موافق"
 
+msgid "On the addition"
+msgstr "على الإضافة"
+
+msgid "On the addition: %(quantity)s %(unit)s"
+msgstr "على الإضافة: %(quantity)s %(unit)s"
+
 msgid "One code of ours over every Oracle code that names the same item."
 msgstr "كود خاص بنا يجمع كل أكواد أوراكل التي تسمّي الصنف نفسه."
 
@@ -1620,6 +1653,9 @@ msgstr "الإذن الواحد قد يغطي أكثر من موقع، والص�
 
 msgid "Only a site issue permit has three copies."
 msgstr "إذن الصرف الخاص بالموقع فقط هو الذي له ثلاث نسخ."
+
+msgid "Only a warehouse manager can approve a change."
+msgstr "اعتماد التعديل من صلاحية أمين المخزن فقط."
 
 msgid "Only a warehouse manager can approve a request."
 msgstr "اعتماد الطلب لمدير المخزن فقط."
@@ -1671,6 +1707,9 @@ msgstr "إذن الصرف فقط هو ما يُسجل في الأوراكل."
 
 msgid "Only items marked as custody are accepted."
 msgstr "يُقبل فقط الأصناف المعلَّمة كعهدة."
+
+msgid "Only the warehouse manager approves a change."
+msgstr "اعتماد التعديل من صلاحية أمين المخزن فقط."
 
 msgid "Only the warehouse manager can change an addition."
 msgstr "تعديل الإضافة لمدير المخزن فقط."
@@ -1981,6 +2020,9 @@ msgstr "مقروء من إصدارات GitHub"
 msgid "Reason"
 msgstr "السبب"
 
+msgid "Reason for the change"
+msgstr "سبب التعديل"
+
 msgid "Reason for the correction"
 msgstr "سبب التصحيح"
 
@@ -2056,6 +2098,9 @@ msgstr "تحديث"
 msgid "Refuse"
 msgstr "رفض"
 
+msgid "Refuse the change"
+msgstr "رفض التعديل"
+
 msgid "Reject"
 msgstr "رفض"
 
@@ -2079,6 +2124,9 @@ msgstr "حذف السطر"
 
 msgid "Remove the number"
 msgstr "مسح الرقم"
+
+msgid "Removed"
+msgstr "محذوف"
 
 msgid "Reopen"
 msgstr "إعادة فتح"
@@ -2112,6 +2160,9 @@ msgstr "رقم طلب الصرف / المستند"
 
 msgid "Requested"
 msgstr "المطلوب"
+
+msgid "Requested by"
+msgstr "طلبه"
 
 msgid "Requested phone"
 msgstr "الرقم المطلوب"
@@ -2184,6 +2235,9 @@ msgstr "حفظ الإضافة"
 
 msgid "Save the catalogue"
 msgstr "حفظ الدليل"
+
+msgid "Save the change for approval"
+msgstr "حفظ التعديل للاعتماد"
 
 msgid "Save the issue"
 msgstr "حفظ الصرف"
@@ -2557,6 +2611,9 @@ msgstr "أُغلق حساب %(name)s."
 msgid "The account of %(name)s was reopened."
 msgstr "أُعيد فتح حساب %(name)s."
 
+msgid "The accountant reads this sentence next to the change."
+msgstr "المحاسب يقرأ هذه الجملة بجانب التعديل."
+
 msgid "The accountant reads this sentence next to the correction."
 msgstr "المحاسب يقرأ هذه الجملة بجانب التصحيح."
 
@@ -2601,6 +2658,18 @@ msgstr "تم نشر الإصدار."
 
 msgid "The cards open on their own page, ready to print or save as PDF."
 msgstr "الكروت تفتح في صفحة مستقلة، جاهزة للطباعة أو الحفظ كـ PDF."
+
+msgid "The change is approved and the stock is corrected on this addition."
+msgstr "تم اعتماد التعديل وصُحّح الرصيد على هذه الإضافة."
+
+msgid "The change is saved on the addition and waits for approval."
+msgstr "تم حفظ التعديل على الإضافة وهو في انتظار الاعتماد."
+
+msgid "The change stays on this addition, with the same number, and needs approval: nothing moves in the stock until a warehouse manager approves it. Type the right quantity of a line (0 removes it), or add a line the addition was missing."
+msgstr "التعديل يبقى على نفس الإضافة وبنفس الرقم ويحتاج اعتماد: لا يتحرك المخزون حتى يعتمده أمين المخزن. اكتب الكمية الصحيحة للبند (0 يحذفه)، أو أضف بندًا كان ناقصًا في الإضافة."
+
+msgid "The change was refused; nothing moved."
+msgstr "تم رفض التعديل، ولم يتحرك شيء."
 
 msgid "The checksum must be 64 hexadecimal characters."
 msgstr "البصمة يجب أن تكون 64 حرفًا سادس عشريًا."
@@ -2838,6 +2907,9 @@ msgstr "المخزن في وضع الصيانة. حركة المخزون معط�
 
 msgid "The warehouse released these permits; the Oracle clerk still has to post the deduction."
 msgstr "المخزن صرف هذه الإذونات؛ ومسئول الأوراكل لسه عنده ينزّل الخصم من الرصيد."
+
+msgid "There is no change waiting for approval."
+msgstr "لا يوجد تعديل في انتظار الاعتماد."
 
 msgid "These quantities already left the warehouse. Choose what goes on the next draft sheet."
 msgstr "هذه الكميات خرجت من المخزن بالفعل. اختر ما يدخل في الصرفية القادمة."

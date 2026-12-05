@@ -8,6 +8,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import ensure_csrf_cookie
 
 from .. import additions
+from .. import amendments
 from .. import documents as stock_documents
 from ..models import StockDocument
 from ..permissions import is_warehouse_manager
@@ -53,13 +54,22 @@ def addition_edit(request, pk):
         messages.success(request, _("The addition was saved."))
         return HttpResponseRedirect(f"/documents/{pk}/")
 
+    lines = list(document.lines.all())
+    effective = amendments.effective_quantities(document)
     return render(
         request,
         "pages/addition_edit.html",
         {
             "document": document,
             "is_pending": document.status == StockDocument.PENDING,
-            "lines": document.lines.all(),
+            "lines": lines,
+            # What each line reads now (an applied correction included), which is
+            # the figure the change form shows and the manager edits.
+            "change_rows": [
+                {"line": line, "quantity": effective.get(line.sku, line.quantity)}
+                for line in lines
+            ],
+            "pending_change": amendments.pending(document),
             "types": [
                 (value, _(label))
                 for value, label in StockDocument.TYPE_CHOICES
@@ -81,37 +91,70 @@ def additions_search(params):
     return additions.search(params)
 
 
-@ensure_csrf_cookie
 @login_required
-def addition_correct(request, pk):
-    """Book the quantities an approved addition should have had, as a correction."""
+def addition_amend(request, pk):
+    """Ask for a change to an approved addition: same document, needs approval."""
     if request.method != "POST":
         return HttpResponseRedirect(f"/documents/{pk}/edit/")
     if not is_warehouse_manager(request.user):
-        messages.error(request, _("Only the warehouse manager can correct an addition."))
+        messages.error(request, _("Only the warehouse manager can change an addition."))
         return HttpResponseRedirect(f"/documents/{pk}/")
     document = StockDocument.objects.filter(pk=pk, direction=StockDocument.IN).first()
     if document is None:
         messages.error(request, _("Addition not found."))
         return HttpResponseRedirect("/receipts/")
 
-    line_ids = request.POST.getlist("line_id")
-    quantities = request.POST.getlist("new_quantity")
-    changes = dict(zip(line_ids, quantities))
+    changes = dict(zip(request.POST.getlist("line_id"), request.POST.getlist("new_quantity")))
     try:
-        made = stock_documents.correct_addition(
+        amendments.request_change(
             document,
             user=request.user,
             changes=changes,
             reason=request.POST.get("reason", ""),
-            # The blank rows on the same card: a line the addition was missing.
             new_lines=_form_lines(request),
         )
     except stock_documents.DocumentError as exc:
         messages.error(request, str(exc))
         return HttpResponseRedirect(f"/documents/{pk}/edit/")
-    numbers = ", ".join(doc.number for doc in made)
-    messages.success(request, _("Correction booked: %(numbers)s.") % {"numbers": numbers})
-    # Land on the card that lists it: the operator opens the page to find what he
-    # just entered, and the card is below the table.
-    return HttpResponseRedirect(f"/documents/{pk}/#documentCorrections")
+    messages.success(
+        request,
+        _("The change is saved on the addition and waits for approval."),
+    )
+    return HttpResponseRedirect(f"/documents/{pk}/#additionAmendment")
+
+
+@login_required
+def amendment_decide(request, pk):
+    """Approve or refuse the change waiting on an addition."""
+    if request.method != "POST":
+        return HttpResponseRedirect(f"/documents/{pk}/")
+    if not is_warehouse_manager(request.user):
+        messages.error(request, _("Only the warehouse manager approves a change."))
+        return HttpResponseRedirect(f"/documents/{pk}/")
+    document = StockDocument.objects.filter(pk=pk).first()
+    if document is None:
+        messages.error(request, _("Document not found."))
+        return HttpResponseRedirect("/receipts/")
+    amendment = document.amendments.filter(
+        pk=request.POST.get("amendment") or 0, status=amendments.PENDING
+    ).first()
+    if amendment is None:
+        messages.error(request, _("There is no change waiting for approval."))
+        return HttpResponseRedirect(f"/documents/{pk}/")
+    try:
+        if request.POST.get("action") == "reject":
+            amendments.reject_change(
+                amendment, user=request.user, note=request.POST.get("note", "")
+            )
+            messages.success(request, _("The change was refused; nothing moved."))
+        else:
+            amendments.approve_change(
+                amendment, user=request.user, note=request.POST.get("note", "")
+            )
+            messages.success(
+                request,
+                _("The change is approved and the stock is corrected on this addition."),
+            )
+    except stock_documents.DocumentError as exc:
+        messages.error(request, str(exc))
+    return HttpResponseRedirect(f"/documents/{pk}/#additionAmendment")

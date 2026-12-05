@@ -1,5 +1,6 @@
 {% extends "base_app.html" %}
 {% load i18n %}
+{% load l10n %}
 {% load bilingual %}
 {% load static %}
 
@@ -182,7 +183,16 @@
 </form>
 
 {% if not is_pending %}
-<form method="post" action="/documents/{{ document.id }}/correct/" class="sap-card" id="additionCorrectForm"
+{% if pending_change %}
+<div class="sap-card" id="pendingChangeNote">
+    <div class="sap-card__body">
+        <p class="sap-msgstrip sap-msgstrip--warning">
+            {% trans "A change to this addition already waits for approval. Saving here replaces it." %}
+        </p>
+    </div>
+</div>
+{% endif %}
+<form method="post" action="/documents/{{ document.id }}/amend/" class="sap-card" id="additionAmendForm"
     data-document-form
     data-msg-custody="{% trans 'This is a custody item: hand it over on the Custody page, not as an issue.' %}"
     data-msg-closed="{% trans 'This item is closed.' %}"
@@ -192,24 +202,24 @@
     data-msg-restore="{% trans 'Restore' %}">
     {% csrf_token %}
     <header class="sap-card__header">
-        <h2 class="sap-card__title">{% trans "Add or remove lines" %}</h2>
+        <h2 class="sap-card__title">{% trans "Change the lines of this addition" %}</h2>
     </header>
     <div class="sap-card__body">
-        <p class="sap-muted">{% trans "The addition is approved and its stock has moved, so this page does not rewrite it: the change is booked as a correction document that points at this addition. Type a line's right quantity (0 removes it), or add a line that was missing." %}</p>
+        <p class="sap-muted">{% trans "The change stays on this addition, with the same number, and needs approval: nothing moves in the stock until a warehouse manager approves it. Type the right quantity of a line (0 removes it), or add a line the addition was missing." %}</p>
         <p class="sap-muted" id="correctNoCodeHint">{% trans "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page." %}</p>
-        <div class="sap-lines" id="additionCorrectLines" data-document-lines>
-            {% for line in lines %}
-            <div class="sap-line sap-line--booked" data-booked="{{ line.quantity }}">
+        <div class="sap-lines" id="additionAmendLines" data-document-lines>
+            {% for row in change_rows %}
+            <div class="sap-line sap-line--booked" data-booked="{{ row.quantity }}">
                 <span class="sap-line__label">
-                    <span dir="ltr">{{ line.sku }}</span>
-                    <span class="sap-muted">{{ line.description|with_arabic:line.arabic }}</span>
+                    <span dir="ltr">{{ row.line.sku }}</span>
+                    <span class="sap-muted">{{ row.line.description|with_arabic:row.line.arabic }}</span>
                 </span>
                 <span class="sap-line__booked">
-                    {% blocktrans with quantity=line.quantity unit=line.unit %}Booked: {{ quantity }} {{ unit }}{% endblocktrans %}
+                    {% blocktrans with quantity=row.quantity unit=row.line.unit %}On the addition: {{ quantity }} {{ unit }}{% endblocktrans %}
                 </span>
-                <input type="hidden" name="line_id" value="{{ line.pk }}">
+                <input type="hidden" name="line_id" value="{{ row.line.pk }}">
                 <input class="sap-input sap-input--qty" type="number" name="new_quantity" min="0" step="1"
-                    value="{{ line.quantity }}" dir="ltr"
+                    value="{{ row.quantity|unlocalize }}" dir="ltr"
                     aria-label="{% trans 'Right quantity' %}" title="{% trans 'Right quantity' %}">
                 <button type="button" class="sap-btn sap-btn--ghost remove-booked">
                     {% trans "Remove" %}
@@ -237,7 +247,7 @@
             </div>
             {% endfor %}
         </div>
-        <template id="additionCorrectTemplate" data-line-template>
+        <template id="additionAmendTemplate" data-line-template>
             <div class="sap-line">
                 <input class="sap-input" type="text" name="sku" dir="ltr"
                     placeholder="{% trans 'Item code' %}" aria-label="{% trans 'Item code' %}">
@@ -266,20 +276,20 @@
             </button>
         </div>
         <label class="sap-field">
-            <span class="sap-label">{% trans "Reason for the correction" %}</span>
+            <span class="sap-label">{% trans "Reason for the change" %}</span>
             <input class="sap-input" type="text" name="reason" required>
-            <span class="sap-field__hint">{% trans "The accountant reads this sentence next to the correction." %}</span>
+            <span class="sap-field__hint">{% trans "The accountant reads this sentence next to the change." %}</span>
         </label>
     </div>
     <div class="sap-card__body sap-form-actions">
-        <button class="sap-btn sap-btn--emphasized" type="submit">{% trans "Book the change" %}</button>
+        <button class="sap-btn sap-btn--emphasized" type="submit">{% trans "Save the change for approval" %}</button>
     </div>
 </form>
 
 {% if corrections %}
 <section class="sap-card" id="additionCorrections">
     <header class="sap-card__header">
-        <h2 class="sap-card__title">{% trans "Corrections of this addition" %}</h2>
+        <h2 class="sap-card__title">{% trans "Corrections booked before the change was approved on the document" %}</h2>
     </header>
     <div class="sap-card__body">
         <ul>

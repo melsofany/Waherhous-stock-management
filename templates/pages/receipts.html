@@ -57,6 +57,9 @@
                             {% else %}
                             <span class="sap-pill sap-pill--critical">{% trans "Rejected" %}</span>
                             {% endif %}
+                            {% if document.pending_change %}
+                            <span class="sap-pill sap-pill--warning">{% trans "Change waiting for approval" %}</span>
+                            {% endif %}
                         </td>
                         <td>{{ document.created_by.username|default:"—" }}</td>
                         <td dir="ltr">{{ document.created_at|date:"Y-m-d H:i" }}</td>

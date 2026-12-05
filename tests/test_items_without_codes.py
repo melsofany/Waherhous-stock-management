@@ -2,6 +2,7 @@
 
 import pytest
 
+from stock_manager import amendments
 from stock_manager import documents as service
 from stock_manager.models import Item, StockDocument
 
@@ -122,12 +123,12 @@ class TestThePendingEditAndTheCorrection:
         make_item(sku="SKU-1", quantity=5, unit="قطعة")
         doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
 
-        made = service.correct_addition(
+        change = amendments.request_change(
             doc, user=manager, changes={}, reason="line forgotten", new_lines=[named_line(quantity=2)]
         )
+        amendments.approve_change(change, user=manager)
 
-        assert made[0].doc_type == StockDocument.CORRECTION_IN
-        assert made[0].lines.get().sku == "TMP-00001"
+        assert doc.lines.get(sku="TMP-00001").quantity == 2
         assert Item.objects.get(pk="TMP-00001").quantity == 2
 
     def test_the_page_takes_a_named_line_without_a_code(self, client, manager):

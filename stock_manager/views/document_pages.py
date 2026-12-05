@@ -19,6 +19,7 @@ from django.views.decorators.http import require_POST
 
 from .. import documents as stock_documents
 from ..models import (
+    AdditionAmendment,
     Item,
     ItemGroup,
     ShopItem,
@@ -197,6 +198,12 @@ def document_detail(request, pk):
         .prefetch_related("lines__item")
         .order_by("created_at", "id")
     )
+    pending_change = (
+        document.amendments.filter(status=AdditionAmendment.PENDING)
+        .select_related("requested_by")
+        .prefetch_related("lines__line")
+        .first()
+    )
     # What each line reads as after its corrections. The page used to show the
     # paper only, so a line added by a correction existed in another document and
     # the operator could not find what he had just entered.
@@ -216,6 +223,7 @@ def document_detail(request, pk):
             "document": document,
             "lines": lines,
             "corrections": corrections,
+            "pending_change": pending_change,
             "corrected_total": corrected_total,
             "has_photo": bool(document.photo),
             "is_manager": is_warehouse_manager(request.user),
