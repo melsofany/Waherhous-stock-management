@@ -29,6 +29,7 @@ from ..models import (
     Item,
     StockDocument,
 )
+from ..people import person_name
 from ..permissions import SITE_GROUP, is_warehouse_manager
 from .document_pages import (
     RECENT_DOCUMENTS,
@@ -105,7 +106,7 @@ def issue_to_site(request):
         {
             "detail": _("Stock issued to the site."),
             "sku": item.sku,
-            "site": site.username,
+            "site": person_name(site),
             "warehouse_quantity": item.quantity,
         }
     )

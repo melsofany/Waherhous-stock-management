@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load people %}
 {% load i18n %}
 {% load bilingual %}
 
@@ -85,7 +86,7 @@
             </div>
             <div class="sap-field">
                 <span class="sap-label">{% trans "Uploaded by" %}</span>
-                <span>{{ snapshot.uploaded_by.username|default:"—" }}</span>
+                <span>{{ snapshot.uploaded_by|person }}</span>
             </div>
             <div class="sap-field">
                 <span class="sap-label">{% trans "Source file" %}</span>
@@ -258,7 +259,7 @@
                     <tr>
                         <td dir="ltr">{{ item.balance_date|date:"Y-m-d" }}</td>
                         <td dir="ltr">{{ item.uploaded_at|date:"Y-m-d H:i" }}</td>
-                        <td>{{ item.uploaded_by.username|default:"—" }}</td>
+                        <td>{{ item.uploaded_by|person }}</td>
                         <td dir="ltr">{{ item.source_name|default:"—" }}</td>
                         <td dir="ltr">{{ item.row_count }}</td>
                     </tr>

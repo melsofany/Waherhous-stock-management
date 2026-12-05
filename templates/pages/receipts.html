@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load people %}
 {% load i18n static %}
 
 {% block title %}{% trans "Additions" %}{% endblock %}
@@ -45,7 +46,7 @@
                     <tr>
                         <td><a href="/documents/{{ document.id }}/">{{ document.number }}</a></td>
                         <td>{{ document.type_label }}</td>
-                        <td>{% if document.site %}{{ document.site.username }}{% else %}{{ document.counterparty }}{% endif %}</td>
+                        <td>{% if document.site %}{{ document.site|person }}{% else %}{{ document.counterparty }}{% endif %}</td>
                         <td>{{ document.reference|default:"—" }}</td>
                         <td>{{ document.lines.all|length }}</td>
                         <td>{{ document.total_quantity }}</td>
@@ -61,7 +62,7 @@
                             <span class="sap-pill sap-pill--warning">{% trans "Change waiting for approval" %}</span>
                             {% endif %}
                         </td>
-                        <td>{{ document.created_by.username|default:"—" }}</td>
+                        <td>{{ document.created_by|person }}</td>
                         <td dir="ltr">{{ document.created_at|date:"Y-m-d H:i" }}</td>
                     </tr>
                     {% empty %}

@@ -10,6 +10,7 @@ from rest_framework.response import (
     Response,
 )  # For returning HTTP responses in REST framework
 
+from ..people import person_name
 from .. import documents as stock_documents
 from ..models import (
     StockDocument,
@@ -125,12 +126,12 @@ def _serialize_document(document):
         "direction": document.direction,
         "doc_type": document.doc_type,
         "status": document.status,
-        "site": document.site.username if document.site_id else "",
+        "site": person_name(document.site) if document.site_id else "",
         "counterparty": document.counterparty,
         "reference": document.reference,
         "external_ref": document.external_ref,
         "notes": document.notes,
-        "created_by": document.created_by.username if document.created_by else "",
+        "created_by": person_name(document.created_by) if document.created_by else "",
         "created_at": document.created_at,
         "applied_at": document.applied_at,
         "total_quantity": document.total_quantity,

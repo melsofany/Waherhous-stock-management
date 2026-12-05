@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load people %}
 {% load i18n %}
 {% load bilingual %}
 
@@ -126,7 +127,7 @@
                     <tr>
                         <td dir="ltr"><a href="/spending/{{ sheet.pk }}/">{{ sheet.number }}</a></td>
                         <td dir="ltr">{{ sheet.created_at|date:"Y-m-d H:i" }}</td>
-                        <td>{{ sheet.created_by.username|default:"—" }}</td>
+                        <td>{{ sheet.created_by|person }}</td>
                         <td>{{ sheet.line_count }}</td>
                         <td>{{ sheet.numbered_count }}</td>
                         <td>
@@ -233,7 +234,7 @@
                     <tr>
                         <td dir="ltr">{{ entry.voucher.number }}</td>
                         <td>{{ entry.places|join:"، "|default:"—" }}</td>
-                        <td>{{ entry.voucher.oracle_posted_by.username|default:"—" }}</td>
+                        <td>{{ entry.voucher.oracle_posted_by|person }}</td>
                         <td dir="ltr">{{ entry.voucher.oracle_posted_at|date:"Y-m-d H:i" }}</td>
                         <td>{{ entry.voucher.oracle_note|default:"—" }}</td>
                     </tr>

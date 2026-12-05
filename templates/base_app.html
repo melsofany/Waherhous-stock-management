@@ -1,4 +1,4 @@
-{% load static i18n %}{% get_current_language as CURRENT_LANGUAGE %}<!DOCTYPE html>
+{% load static i18n people %}{% get_current_language as CURRENT_LANGUAGE %}<!DOCTYPE html>
 <html lang="{{ CURRENT_LANGUAGE }}" dir="{% if CURRENT_LANGUAGE == 'ar' %}rtl{% else %}ltr{% endif %}">
 
 <head>
@@ -32,9 +32,9 @@
         <div class="sap-shellbar__right">
             {% include "partials/language_switch.html" %}
             <div class="sap-user" title="{% trans 'Signed in as' %}">
-                <span class="sap-user__avatar">{{ request.user.username|slice:":1"|upper }}</span>
+                <span class="sap-user__avatar">{{ request.user|initial }}</span>
                 <span class="sap-user__meta">
-                    <span class="sap-user__name">{{ request.user.username }}</span>
+                    <span class="sap-user__name">{{ request.user|person }}</span>
                     <span class="sap-user__role">
                         {% if is_manager %}{% trans "Warehouse manager" %}{% else %}{% trans "Site user" %}{% endif %}
                     </span>

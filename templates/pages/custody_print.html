@@ -1,4 +1,5 @@
 {% load i18n %}<!doctype html>
+{% load people %}
 <html lang="{{ LANGUAGE_CODE|default:'ar' }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
     <meta charset="utf-8">
@@ -40,7 +41,7 @@
     <div class="facts">
         <div><span>{% trans "Holder" %}:</span> {{ row.holder_name }}</div>
         <div><span>{% trans "National ID" %}:</span> <span class="ltr">{{ row.national_id|default:"—" }}</span></div>
-        <div><span>{% trans "Site" %}:</span> {{ row.site.username|default:"—" }}</div>
+        <div><span>{% trans "Site" %}:</span> {{ row.site|person }}</div>
         <div><span>{% trans "Handover date" %}:</span> <span class="ltr">{{ row.handed_at|date:"Y-m-d" }}</span></div>
         <div><span>{% trans "Paper number" %}:</span> <span class="ltr">{{ row.document.external_ref|default:"—" }}</span></div>
     </div>

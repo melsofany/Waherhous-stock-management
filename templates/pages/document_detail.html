@@ -1,4 +1,5 @@
 {% extends "base_app.html" %}
+{% load people %}
 {% load i18n %}
 {% load bilingual %}
 
@@ -77,14 +78,14 @@
             {% endif %}
 
             <dt>{% trans "Submitted by" %}</dt>
-            <dd>{{ document.created_by.username|default:"—" }}</dd>
+            <dd>{{ document.created_by|person }}</dd>
 
             <dt>{% trans "Submitted at" %}</dt>
             <dd dir="ltr">{{ document.created_at|date:"Y-m-d H:i" }}</dd>
 
             {% if document.decided_by %}
             <dt>{% trans "Decided by" %}</dt>
-            <dd>{{ document.decided_by.username }} · <span dir="ltr">{{ document.decided_at|date:"Y-m-d H:i" }}</span></dd>
+            <dd>{{ document.decided_by|person }} · <span dir="ltr">{{ document.decided_at|date:"Y-m-d H:i" }}</span></dd>
             {% endif %}
 
             {% if document.notes %}
@@ -99,7 +100,7 @@
 
             {% if document.oracle_posted_at %}
             <dt>{% trans "Posted to Oracle by" %}</dt>
-            <dd>{{ document.oracle_posted_by.username|default:"—" }} · <span dir="ltr">{{ document.oracle_posted_at|date:"Y-m-d H:i" }}</span>{% if document.oracle_note %} · {{ document.oracle_note }}{% endif %}</dd>
+            <dd>{{ document.oracle_posted_by|person }} · <span dir="ltr">{{ document.oracle_posted_at|date:"Y-m-d H:i" }}</span>{% if document.oracle_note %} · {{ document.oracle_note }}{% endif %}</dd>
             {% endif %}
         </dl>
     </div>
@@ -145,7 +146,7 @@
                     {{ page.name }}
                 </a>
                 <span class="sap-muted" dir="ltr">{{ page.size|filesizeformat }} · {{ page.uploaded_at|date:"Y-m-d H:i" }}</span>
-                <span class="sap-muted">{{ page.uploaded_by.username|default:"—" }}</span>
+                <span class="sap-muted">{{ page.uploaded_by|person }}</span>
                 {% if can_remove_attachment %}
                 <form method="post" action="/documents/{{ document.id }}/attachments/{{ page.id }}/delete/" class="sap-inline-form">
                     {% csrf_token %}
@@ -232,7 +233,7 @@
     </div>
     <div class="sap-card__body">
         <p class="sap-muted">
-            {% trans "Requested by" %} {{ pending_change.requested_by.username|default:"—" }} —
+            {% trans "Requested by" %} {{ pending_change.requested_by|person }} —
             {% trans "Reason" %}: {{ pending_change.reason }}
         </p>
         {% if is_manager %}
@@ -379,7 +380,7 @@
                             </ul>
                         </td>
                         <td>{{ correction.notes|default:"—" }}</td>
-                        <td>{{ correction.created_by.username|default:"—" }}</td>
+                        <td>{{ correction.created_by|person }}</td>
                         <td dir="ltr">{{ correction.created_at|date:"Y-m-d H:i" }}</td>
                     </tr>
                     {% endfor %}

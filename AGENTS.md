@@ -611,6 +611,43 @@ the phone, and no way to type a server address into the app.
   icon inside the built APK was measured, not assumed: the packaged launcher PNG
   is 9.7% brand blue where the previous build was 0%.
 
+## The person, not the login
+
+The operator's rule: a screen that names somebody shows the person's own name —
+«Ahmed Youssef» — and `LIFEENDY` is the key he signs in with, not a name to read
+in a table. Every table that printed `user.username` printed the key.
+
+- **`stock_manager/people.py` is the one rule**: `person_name(user)` (the name,
+  else the user name, else «—»), `person_label(user)` («Ahmed Youssef (LIFEENDY)»
+  where the account itself is the subject) and `person_initial(user)` for the
+  avatar letter. `stock_manager/templatetags/people.py` exposes them as
+  `{{ user|person }}`, `{{ user|account }}`, `{{ user|initial }}`; a template that
+  needs one adds `{% load people %}` (a partial included by another template
+  needs its own load).
+- **`User.__str__` is the person too** (`models.py`), so Django admin and every
+  `{{ obj }}` follow the same rule with no template at all.
+- **`site_accounts()` carries `name`**: it returns dicts (the `list_sites` API
+  payload), not users, so `{{ site|person }}` on a dict read «—» until the dict
+  gained its name — the browser caught it, the unit test did not. `person_name`
+  also accepts a dict, so a row and a user are the same filter argument.
+- **The name lives on the account**: `/users/` already had First/Last name for a
+  web account, and the app-account form's «الاسم» is split into first/last
+  (`mobile.create_app_user`). Nothing new stores a name; what changed is that the
+  screens read it.
+- **The audit log stores the person's name** in `actor_name` (a snapshot: deleting
+  the account must not erase who did it), and the search still reaches the login
+  through the `actor` FK.
+- **The accounts page is the exception**: `/users/` keeps a «User name» column
+  beside «Name», because that page is about accounts and a support call starts
+  with the login. The phone-change table shows `|account` (both).
+- **The name collided once**: `bilingual.display_name(english, arabic)` is the
+  item's name, so the person helper is called `person_name` and lives in
+  `people.py`. Importing `display_name` into `models.py` shadowed the item one and
+  `str(user)` recursed — the first run of the suite failed 231 tests on it.
+- Tests: `tests/test_people_names.py` (15) — the helper and the dict, the document
+  page, the shell bar, the additions table, the site list, the users page, the
+  audit snapshot and the issue report.
+
 ## Two doors, and a refusal that says which one
 
 A sign-in can be refused for three different reasons that used to produce one
@@ -1399,4 +1436,4 @@ after the sixtieth vanished without a word.
   و4000 كارت»), so "why did only some print" has an answer on the page.
 - Tests: `tests/test_manual_item_cards.py` (+4) — 400 rows all print, 405 rows
   print 400 and report 5, the 4000-card cap is enforced and named, the form states
-  the limits. Full suite: **1151 passed, 3 skipped**.
+  the limits. Full suite: **1166 passed, 3 skipped**.
