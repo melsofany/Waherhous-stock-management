@@ -1399,6 +1399,11 @@ ARABIC.update(
         "A change to this addition already waits for approval. Saving here replaces it.": "يوجد تعديل على هذه الإضافة في انتظار الاعتماد. الحفظ هنا يستبدله.",
         "The change stays on this addition, with the same number, and needs approval: nothing moves in the stock until a warehouse manager approves it. Type the right quantity of a line (0 removes it), or add a line the addition was missing.": "التعديل يبقى على نفس الإضافة وبنفس الرقم ويحتاج اعتماد: لا يتحرك المخزون حتى يعتمده أمين المخزن. اكتب الكمية الصحيحة للبند (0 يحذفه)، أو أضف بندًا كان ناقصًا في الإضافة.",
         "On the addition": "على الإضافة",
+        # --- what left the warehouse to a site -------------------------------
+        "Issued to sites": "مصروفات المواقع",
+        "Site issue lines": "سطور مصروفات المواقع",
+        "What left the warehouse for each site, less what that site returned: what the site holds now.": "اللي خرج من المخزن لكل موقع ناقص اللي رجع منه — يعني اللي الموقع شايله في إيده دلوقتي.",
+        "No goods have been issued to a site yet.": "مافيش بضاعة اتصرفت لموقع لحد الآن.",
         "On the addition: %(quantity)s %(unit)s": "على الإضافة: %(quantity)s %(unit)s",
         "Requested": "المطلوب",
         "Requested by": "طلبه",

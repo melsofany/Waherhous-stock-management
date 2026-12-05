@@ -1180,6 +1180,9 @@ msgstr "الكمية المصروفة"
 msgid "Issued to"
 msgstr "اتصرفت في"
 
+msgid "Issued to sites"
+msgstr "مصروفات المواقع"
+
 msgid "Issues"
 msgstr "الصرف"
 
@@ -1485,6 +1488,9 @@ msgstr "لم يتم استلام أي توريدات بعد."
 
 msgid "No events match this filter."
 msgstr "لا توجد أحداث تطابق هذا التصفي."
+
+msgid "No goods have been issued to a site yet."
+msgstr "مافيش بضاعة اتصرفت لموقع لحد الآن."
 
 msgid "No internal codes yet."
 msgstr "لا توجد أكواد داخلية بعد."
@@ -2416,6 +2422,9 @@ msgstr "الموقع / المورد"
 msgid "Site copy"
 msgstr "نسخة الموقع"
 
+msgid "Site issue lines"
+msgstr "سطور مصروفات المواقع"
+
 msgid "Site not found."
 msgstr "الموقع غير موجود."
 
@@ -3240,6 +3249,9 @@ msgstr "ويب وتطبيق"
 
 msgid "Web only"
 msgstr "ويب فقط"
+
+msgid "What left the warehouse for each site, less what that site returned: what the site holds now."
+msgstr "اللي خرج من المخزن لكل موقع ناقص اللي رجع منه — يعني اللي الموقع شايله في إيده دلوقتي."
 
 msgid "What the holders still have. A return puts the quantity back on the shelf."
 msgstr "ما زال مع المستلمين. الإرجاع يعيد الكمية إلى المخزن."

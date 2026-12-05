@@ -1241,3 +1241,24 @@ refused it: «المفروض يظهر في نفس المستند وياخد اع
   second document, replacement, the reason, refusal, the shelf ceiling,
   removal returns the stock, the fold, the ledger guard, both pages, the list
   pill, manager-only, the audit trail. Full run: **1106 passed, 3 skipped**.
+
+## «مصروفات المواقع», not «مخزون المواقع»
+
+The card at the bottom of `/stock/` was called «مخزون المواقع» (site stock) and the
+operator corrected the name: «يبقى كده مش مخزون يبقى اسمه مصروفات الموقع». What the
+number is: what the warehouse **issued** to a site, less what that site **returned**.
+
+- **`ShopItem.quantity` is that net figure** and it moves only through approved
+  documents — `site_issue` adds, `site_return` subtracts (`_move_site_stock` in
+  `documents.py`). Nothing on the page edits it, and a row disappears at zero.
+- **The card carries the arithmetic in its subtitle** («اللي خرج من المخزن لكل موقع
+  ناقص اللي رجع منه»): a site that received 240 and returned 40 reads 200, and
+  without that sentence 200 could be read as "spent", which is the opposite of
+  what the warehouse needs to know.
+- **The label is «مصروفات المواقع» / "Issued to sites"**, and the KPI tile
+  «سطور مصروفات المواقع» / "Site issue lines" on both `/stock/` and the dashboard.
+  The words «مخزون المواقع» / "Site stock" must not come back on that card.
+- `tests/test_balance_export.py::TestTheSiteTableIsNamedForWhatItHolds` pins the
+  English title, the subtitle and the Arabic wording.
+- **The API keys are untouched** (`site_stock`/`ShopItem`): only the visible labels
+  changed, so the installed Android builds keep working.

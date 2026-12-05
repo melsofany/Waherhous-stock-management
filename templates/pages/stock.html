@@ -33,7 +33,7 @@
         <span class="sap-tile__value" id="kpiQuantity">{{ total_quantity }}</span>
     </div>
     <div class="sap-tile sap-tile--neutral">
-        <span class="sap-tile__label">{% trans "Site stock lines" %}</span>
+        <span class="sap-tile__label">{% trans "Site issue lines" %}</span>
         <span class="sap-tile__value">{{ site_rows|length }}</span>
     </div>
 </div>
@@ -42,7 +42,12 @@
 
 <div class="sap-card">
     <div class="sap-card__header">
-        <h2 class="sap-card__title">{% trans "Site stock" %}</h2>
+        <div class="sap-card__heading">
+            <h2 class="sap-card__title">{% trans "Issued to sites" %}</h2>
+            <p class="sap-card__subtitle">
+                {% trans "What left the warehouse for each site, less what that site returned: what the site holds now." %}
+            </p>
+        </div>
     </div>
     <div class="sap-card__body sap-card__body--flush">
         <div class="sap-tablewrap">
@@ -70,7 +75,7 @@
                     {% empty %}
                     <tr>
                         <td colspan="6" class="sap-empty">
-                            <span class="sap-empty__title">{% trans "No stock has been issued to a site yet." %}</span>
+                            <span class="sap-empty__title">{% trans "No goods have been issued to a site yet." %}</span>
                         </td>
                     </tr>
                     {% endfor %}
