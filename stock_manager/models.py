@@ -456,8 +456,19 @@ class StockDocument(models.Model):
     location = models.CharField(max_length=200, blank=True, default="")
     # The engineer who signed the request (اسم المهندس).
     engineer_name = models.CharField(max_length=120, blank=True, default="")
-    # Who carried the signed request to the warehouse (المندوب).
+    # Who carried the signed request to the warehouse (المندوب). For an
+    # addition it is the person who received the goods (اسم المستلم).
     representative = models.CharField(max_length=120, blank=True, default="")
+    # The paper an addition arrives on: the date of the permit named in
+    # ``reference`` (a transfer permit, a purchase order) and the date of the
+    # addition permit whose number is ``external_ref``. Both are nullable: the
+    # permit number is written by hand after the goods are on the shelf, and a
+    # database that refuses the entry until the clerk finds the paper would push
+    # the work back onto a note on the desk.
+    reference_date = models.DateField(null=True, blank=True)
+    permit_date = models.DateField(null=True, blank=True)
+    # Who handed the goods over on the other side (أمين المخزن القائم بالتحويل).
+    handed_by = models.CharField(max_length=120, blank=True, default="")
 
     # The photographed voucher lives IN the database on purpose. Render's disk
     # is wiped by every deploy, so a file under MEDIA_ROOT is a broken image
@@ -517,6 +528,52 @@ class StockDocument(models.Model):
         return sorted(
             {line.voucher.number for line in self.lines.all() if line.voucher_id}
         )
+
+
+class DocumentAttachment(models.Model):
+    """A photographed or scanned page attached to a document, kept IN the database.
+
+    Render wipes the disk on every deploy, so a file under ``MEDIA_ROOT`` is a
+    broken link within a week — the same reason the voucher photo is a
+    ``BinaryField``. The bytes are small (a phone photo or a scanned permit), and
+    a document may carry several pages: a transfer permit and the addition
+    permit are two sheets of the same movement.
+    """
+
+    #: One page. A phone photo compressed by the app is well under this.
+    MAX_BYTES = 8 * 1024 * 1024
+    #: A movement has a handful of pages, not an archive.
+    MAX_PER_DOCUMENT = 10
+    ALLOWED = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp",
+        "application/pdf": ".pdf",
+    }
+
+    document = models.ForeignKey(
+        StockDocument, on_delete=models.CASCADE, related_name="attachments"
+    )
+    name = models.CharField(max_length=160)
+    content_type = models.CharField(max_length=80)
+    size = models.PositiveIntegerField()
+    file = models.BinaryField(editable=False)
+    uploaded_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="uploaded_attachments",
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("uploaded_at", "id")
+        verbose_name = "Document attachment"
+        verbose_name_plural = "Document attachments"
+
+    def __str__(self):
+        return f"{self.document_id}: {self.name}"
 
 
 class DocumentPermit(models.Model):
@@ -716,6 +773,8 @@ class AuditEvent(models.Model):
     PHONE_REQUESTED = "phone_requested"
     PHONE_REQUEST_DECIDED = "phone_request_decided"
     MOBILE_DEVICE_CLEARED = "mobile_device_cleared"
+    ATTACHMENT_ADDED = "attachment_added"
+    ATTACHMENT_REMOVED = "attachment_removed"
 
     ACTION_CHOICES = (
         (LOGIN, _lazy("Signed in")),
@@ -758,6 +817,8 @@ class AuditEvent(models.Model):
         (PHONE_REQUESTED, _lazy("Phone change requested")),
         (PHONE_REQUEST_DECIDED, _lazy("Phone change decided")),
         (MOBILE_DEVICE_CLEARED, _lazy("Phone unbound from the app")),
+        (ATTACHMENT_ADDED, _lazy("Document attached")),
+        (ATTACHMENT_REMOVED, _lazy("Document attachment removed")),
     )
 
     # Grouping for the log's filter: which part of the app an action belongs to.

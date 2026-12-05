@@ -5,7 +5,8 @@
     data-msg-custody="{% trans 'This is a custody item: hand it over on the Custody page, not as an issue.' %}"
     data-msg-closed="{% trans 'This item is closed.' %}"
     data-msg-unknown="{% trans 'This code is not in the catalogue.' %}"
-    data-msg-stock="{% trans 'In warehouse:' %}">
+    data-msg-stock="{% trans 'In warehouse:' %}"
+    data-msg-later="{% trans 'Can be filled after saving.' %}">
     {% csrf_token %}
     <div class="sap-card__header">
         <h2 class="sap-card__title">{{ form_title }}</h2>
@@ -14,7 +15,8 @@
         </div>
     </div>
     <div class="sap-card__body">
-        <div class="sap-form-grid">
+        {% if paper_fields %}{{ paper_fields|json_script:"paperFieldsSpec" }}{% endif %}
+        <div class="sap-form-grid" data-paper-grid>
             <label class="sap-field">
                 <span class="sap-label">{% trans "Document type" %}</span>
                 <select class="sap-input" name="doc_type" id="docType" required>
@@ -23,57 +25,77 @@
                     {% endfor %}
                 </select>
             </label>
-            <label class="sap-field" id="siteField">
-                <span class="sap-label">{% trans "Site" %}</span>
+            <label class="sap-field" id="siteField" data-field="site">
+                <span class="sap-label" data-label>{% trans "Site" %}</span>
                 <select class="sap-input" name="site" id="siteSelect">
                     <option value="">{% trans "Choose the site" %}</option>
                     {% for site in sites %}
                     <option value="{{ site.id }}">{{ site.username }}</option>
                     {% endfor %}
                 </select>
+                <span class="sap-field__hint" data-hint></span>
             </label>
-            <label class="sap-field">
-                <span class="sap-label">{% trans "Supplier / other project" %}</span>
+            <label class="sap-field" data-field="counterparty">
+                <span class="sap-label" data-label>{% trans "Supplier / other project" %}</span>
                 <input class="sap-input" type="text" name="counterparty" id="counterparty"
                     placeholder="{% trans 'Supplier or project name' %}">
+                <span class="sap-field__hint" data-hint></span>
             </label>
-            <label class="sap-field">
-                <span class="sap-label">{% trans "Purchase order / reference" %}</span>
+            <label class="sap-field" data-field="reference">
+                <span class="sap-label" data-label>{% trans "Purchase order / reference" %}</span>
                 <input class="sap-input" type="text" name="reference" placeholder="PO-2026-000123">
+                <span class="sap-field__hint" data-hint></span>
             </label>
-            <label class="sap-field">
-                <span class="sap-label">{% if number_label %}{{ number_label }}{% else %}{% trans "Company voucher number" %}{% endif %}</span>
+            <label class="sap-field d-none" data-field="reference_date">
+                <span class="sap-label" data-label>{% trans "Permit date" %}</span>
+                <input class="sap-input" type="date" name="reference_date">
+                <span class="sap-field__hint" data-hint></span>
+            </label>
+            <label class="sap-field d-none" data-field="handed_by">
+                <span class="sap-label" data-label>{% trans "Handed over by" %}</span>
+                <input class="sap-input" type="text" name="handed_by" maxlength="120">
+                <span class="sap-field__hint" data-hint></span>
+            </label>
+            <label class="sap-field" data-field="external_ref">
+                <span class="sap-label" data-label>{% if number_label %}{{ number_label }}{% else %}{% trans "Company voucher number" %}{% endif %}</span>
                 <input class="sap-input" type="text" name="external_ref" id="externalRef"
                     placeholder="{% trans 'Leave empty if the app is the only record' %}">
-                <span class="sap-field__hint">
+                <span class="sap-field__hint" data-hint>
                     {% if number_hint %}{{ number_hint }}{% else %}{% trans "A voucher number is booked once: the same number cannot move stock twice." %}{% endif %}
                 </span>
             </label>
-            <label class="sap-field">
-                <span class="sap-label">{% trans "Document date" %}</span>
+            <label class="sap-field d-none" data-field="permit_date">
+                <span class="sap-label" data-label>{% trans "Permit date" %}</span>
+                <input class="sap-input" type="date" name="permit_date">
+                <span class="sap-field__hint" data-hint></span>
+            </label>
+            <label class="sap-field" data-field="document_date">
+                <span class="sap-label" data-label>{% trans "Document date" %}</span>
                 <input class="sap-input" type="date" name="document_date">
-                <span class="sap-field__hint">
+                <span class="sap-field__hint" data-hint>
                     {% trans "The date written on the paper, not today's date." %}
                 </span>
             </label>
-            <label class="sap-field">
-                <span class="sap-label">{% trans "Used at / installed at" %}</span>
+            <label class="sap-field" data-field="location">
+                <span class="sap-label" data-label>{% trans "Used at / installed at" %}</span>
                 <input class="sap-input" type="text" name="location" maxlength="200"
                     placeholder="{% trans 'Where the goods go' %}">
+                <span class="sap-field__hint" data-hint></span>
             </label>
-            <label class="sap-field">
-                <span class="sap-label">{% trans "Signed by (engineer)" %}</span>
+            <label class="sap-field" data-field="engineer_name">
+                <span class="sap-label" data-label>{% trans "Signed by (engineer)" %}</span>
                 <input class="sap-input" type="text" name="engineer_name" maxlength="120">
+                <span class="sap-field__hint" data-hint></span>
             </label>
-            {% if show_representative %}
-            <label class="sap-field">
-                <span class="sap-label">{% trans "Representative" %}</span>
+            <label class="sap-field{% if not show_representative %} d-none{% endif %}" data-field="representative">
+                <span class="sap-label" data-label>{% trans "Representative" %}</span>
                 <input class="sap-input" type="text" name="representative" maxlength="120">
+                <span class="sap-field__hint" data-hint></span>
             </label>
-            {% endif %}
-            <label class="sap-field">
-                <span class="sap-label">{% trans "Notes" %}</span>
+            <label class="sap-field" data-field="notes">
+                <span class="sap-label" data-label>{% trans "Notes" %}</span>
                 <input class="sap-input" type="text" name="notes">
+                <span class="sap-field__hint" data-hint></span>
             </label>
         </div>
 

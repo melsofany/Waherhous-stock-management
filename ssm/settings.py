@@ -74,6 +74,13 @@ INSTALLED_APPS = [
     "axes",
     "email_service.apps.EmailServiceConfig",
 ]
+# The item card sheet posts seven fields per typed row, and the operator prints a
+# project's items in one go: 400 rows is 2,800 parameters, over Django's default
+# of 1,000, so the request was refused before the page could read it
+# (TooManyFieldsSent). The limit stays bounded — a form is not an attack surface
+# here, but an unbounded POST is.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 12000
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     # Serves /static/ straight from the WSGI app (no separate static host).

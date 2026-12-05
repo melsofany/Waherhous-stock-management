@@ -188,7 +188,15 @@ def print_item_cards(request):
     )
 
 
-MANUAL_CARD_ROWS = 60
+#: How many typed rows one submission prints. A project's items are printed in
+#: one go, so the sheet takes 400 rows — and says so when the submission carries
+#: more, instead of quietly dropping the rest, which is what the old limit of 60
+#: did (the operator typed 80 and got 60 cards).
+MANUAL_CARD_ROWS = 400
+#: A row may ask for up to ``MAX_COPIES`` copies of the same card, so 400 rows
+#: could mean 160,000 pages. Past this many cards the sheet refuses and names the
+#: number, rather than handing a browser a page that never finishes printing.
+MANUAL_CARD_LIMIT = 4000
 
 
 @login_required
@@ -204,7 +212,13 @@ def manual_item_cards(request):
         return render(
             request,
             "pages/manual_item_cards.html",
-            {"form": _manual_form_defaults(), "errors": [], "max_copies": MAX_COPIES},
+            {
+                "form": _manual_form_defaults(),
+                "errors": [],
+                "max_copies": MAX_COPIES,
+                "max_rows": MANUAL_CARD_ROWS,
+                "max_cards": MANUAL_CARD_LIMIT,
+            },
         )
 
     data = request.POST
@@ -229,9 +243,18 @@ def manual_item_cards(request):
             "copies",
         )
     }
-    row_count = min(len(columns["description"]), MANUAL_CARD_ROWS)
+    # The longest column is the number of rows typed: a row that names only an
+    # internal code is still a row, and counting the descriptions alone would
+    # drop it.
+    posted_rows = max((len(values) for values in columns.values()), default=0)
+    row_count = min(posted_rows, MANUAL_CARD_ROWS)
 
     cards, errors = [], []
+    if posted_rows > MANUAL_CARD_ROWS:
+        errors.append(
+            _("%(extra)s rows were not printed: one sheet takes at most %(limit)s rows.")
+            % {"extra": posted_rows - MANUAL_CARD_ROWS, "limit": MANUAL_CARD_ROWS}
+        )
     for index in range(row_count):
         def field(name, limit):
             values = columns[name]
@@ -268,6 +291,15 @@ def manual_item_cards(request):
             for code in field("oracle_codes", 1000).replace("\n", ",").split(",")
             if code.strip()
         ]
+        if len(cards) + copies > MANUAL_CARD_LIMIT:
+            errors.append(
+                _("The sheet prints at most %(limit)s cards at once: %(code)s and the rows after it were not printed.")
+                % {
+                    "limit": MANUAL_CARD_LIMIT,
+                    "code": internal_code or description,
+                }
+            )
+            break
         card = {
             "item": SimpleNamespace(
                 sub_inventory=field("sub_inventory", 120),
@@ -296,6 +328,8 @@ def manual_item_cards(request):
                 },
                 "errors": errors,
                 "max_copies": MAX_COPIES,
+                "max_rows": MANUAL_CARD_ROWS,
+                "max_cards": MANUAL_CARD_LIMIT,
             },
         )
 

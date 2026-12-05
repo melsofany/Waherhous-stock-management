@@ -11,6 +11,7 @@ x`` keeps working. Nothing here holds logic.
 - ``spending``       spending sheets, issue vouchers and the Oracle hand-off
 - ``document_pages`` the stock document pages and the helpers they share
 - ``document_api``   the stock documents API
+- ``attachments``    the pages attached to a document (permits, scans)
 - ``reconcile``      missing paperwork: the reconciliation page and its export
 - ``oracle``         the daily Oracle sheet and the balance comparison
 - ``labels``         barcodes, the label picker and the item cards
@@ -26,6 +27,7 @@ from .document_api import (
     stock_documents_api,
 )
 from .document_pages import decide_document, document_detail, document_photo, stock_page
+from .attachments import attach_pages, attachment_file, remove_page
 from .addition_changes import addition_amend, addition_edit, amendment_decide
 from .ledger import item_ledger_page
 from .issues import (
