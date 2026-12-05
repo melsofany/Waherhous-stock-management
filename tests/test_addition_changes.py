@@ -125,6 +125,49 @@ class TestEditApproved:
         assert event.entity_id == str(doc.pk)
         assert "reference" in event.description
 
+    def test_the_document_number_can_be_typed_on_an_approved_addition(
+        self, manager, stock_item
+    ):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+        assert doc.external_ref is None
+
+        service.edit_addition(doc, user=manager, header={"external_ref": " 6042 "})
+
+        doc.refresh_from_db()
+        assert doc.external_ref == "6042"
+        assert Item.objects.get(pk="SKU-1").quantity == 9  # the stock is untouched
+        event = AuditEvent.objects.get(action=AuditEvent.DOCUMENT_EDITED)
+        assert "external_ref" in event.description
+
+    def test_a_document_number_already_on_another_document_is_refused(
+        self, manager, stock_item
+    ):
+        first = addition(manager, [{"sku": "SKU-1", "quantity": 1}], external_ref="6042")
+        second = addition(manager, [{"sku": "SKU-1", "quantity": 1}])
+
+        with pytest.raises(service.DocumentError, match=first.number):
+            service.edit_addition(second, user=manager, header={"external_ref": "6042"})
+
+        second.refresh_from_db()
+        assert second.external_ref is None
+
+    def test_the_same_document_keeps_its_own_number(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 1}], external_ref="6042")
+
+        service.edit_addition(doc, user=manager, header={"external_ref": "6042"})
+
+        doc.refresh_from_db()
+        assert doc.external_ref == "6042"
+        assert not AuditEvent.objects.filter(action=AuditEvent.DOCUMENT_EDITED).exists()
+
+    def test_a_document_number_can_be_cleared(self, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 1}], external_ref="6042")
+
+        service.edit_addition(doc, user=manager, header={"external_ref": ""})
+
+        doc.refresh_from_db()
+        assert doc.external_ref is None
+
     def test_nothing_changed_is_not_recorded(self, manager, stock_item):
         doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
 
@@ -229,6 +272,33 @@ class TestPages:
         doc.refresh_from_db()
         assert doc.reference == "PO-NEW"
         assert doc.document_date == date(2026, 11, 2)
+
+    def test_the_edit_page_carries_the_document_number(self, client, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}], external_ref="6042")
+        client.force_login(manager)
+
+        body = client.get(f"/documents/{doc.pk}/edit/").content.decode()
+
+        assert 'name="external_ref"' in body
+        assert 'value="6042"' in body
+
+    def test_the_page_saves_a_typed_document_number(self, client, manager, stock_item):
+        doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])
+        client.force_login(manager)
+
+        response = client.post(
+            f"/documents/{doc.pk}/edit/",
+            {
+                "counterparty": "Elsewedy",
+                "reference": "PO-100",
+                "external_ref": "D/N 6042",
+                "notes": "",
+            },
+        )
+
+        assert response.status_code == 302
+        doc.refresh_from_db()
+        assert doc.external_ref == "D/N 6042"
 
     def test_the_additions_page_finds_an_addition_by_number(self, client, manager, stock_item):
         doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}], reference="PO-FIND")

@@ -124,6 +124,11 @@ ARABIC = {
     "The voucher": "بيانات المستند",
     "Used at / installed at": "مكان الاستخدام / التركيب",
     "Voucher number": "رقم المستند",
+    "Document number": "رقم المستند",
+    "The number printed on the paper. Another document cannot use it.":
+        "الرقم المطبوع على الورق. لا يمكن أن يستخدمه مستند آخر.",
+    "Document number %(ref)s is already on %(number)s.":
+        "رقم المستند %(ref)s مسجَّل بالفعل على %(number)s.",
     "Where the goods go": "أين ستُستخدم البضاعة",
     "Publish a build by hand": "نشر نسخة يدويًا",
     "A build published as a release on %(repo)s is the whole step: nothing has to be typed here. Use the form only to pin a build that is not there yet, or to keep the phones on an older one.":

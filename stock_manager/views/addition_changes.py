@@ -13,7 +13,15 @@ from ..models import StockDocument
 from ..permissions import is_warehouse_manager
 from .document_pages import _form_lines, form_date
 
-HEADER_FIELDS = ("counterparty", "reference", "notes", "location", "engineer_name", "representative")
+HEADER_FIELDS = (
+    "counterparty",
+    "reference",
+    "external_ref",
+    "notes",
+    "location",
+    "engineer_name",
+    "representative",
+)
 
 
 @ensure_csrf_cookie

@@ -400,6 +400,7 @@ def _write_lines(document, parsed, arabic_names) -> None:
 EDITABLE_ADDITION_FIELDS = (
     "counterparty",
     "reference",
+    "external_ref",
     "notes",
     "location",
     "engineer_name",
@@ -464,6 +465,17 @@ def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
                     value = value[:200]
                 elif field in ("engineer_name", "representative"):
                     value = value[:120]
+            if field == "external_ref":
+                # The paper number is unique across documents: an empty one is
+                # stored as NULL, and a taken one names the document holding it.
+                value = (value or "")[:80] or None
+                if value and value != current.external_ref:
+                    other = _existing_by_reference(value)
+                    if other is not None and other.pk != current.pk:
+                        raise DocumentError(
+                            _("Document number %(ref)s is already on %(number)s.")
+                            % {"ref": value, "number": other.number}
+                        )
             if getattr(current, field) != value:
                 setattr(current, field, value)
                 changed.append(field)

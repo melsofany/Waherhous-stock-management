@@ -37,6 +37,12 @@
                 <input class="sap-input" type="text" name="reference" value="{{ document.reference }}" dir="ltr">
             </label>
             <label class="sap-field">
+                <span class="sap-label">{% trans "Document number" %}</span>
+                <input class="sap-input" type="text" name="external_ref" dir="ltr" maxlength="80"
+                    value="{{ document.external_ref|default:'' }}">
+                <span class="sap-field__hint">{% trans "The number printed on the paper. Another document cannot use it." %}</span>
+            </label>
+            <label class="sap-field">
                 <span class="sap-label">{% trans "Document date" %}</span>
                 <input class="sap-input" type="date" name="document_date" value="{{ document.document_date|date:'Y-m-d'|default:'' }}">
             </label>
