@@ -136,6 +136,9 @@ msgstr "إضافة بنود أو حذف بنود"
 msgid "Add to the existing voucher"
 msgstr "إضافة إلى الإذن المسجّل من قبل"
 
+msgid "Added or removed"
+msgstr "المضاف والمحذوف"
+
 msgid "Addition not approved"
 msgstr "إضافة غير معتمدة"
 
@@ -162,6 +165,9 @@ msgstr "الإدارة"
 
 msgid "Advanced options"
 msgstr "خيارات متقدمة"
+
+msgid "After the corrections"
+msgstr "بعد التصحيحات"
 
 msgid "All areas"
 msgstr "كل المجالات"
@@ -530,6 +536,9 @@ msgid "Correction of an addition: more received"
 msgstr "تصحيح إضافة: زيادة في الاستلام"
 
 msgid "Corrections of this addition"
+msgstr "تصحيحات هذه الإضافة"
+
+msgid "Corrections to this addition"
 msgstr "تصحيحات هذه الإضافة"
 
 msgid "Could not add the transfer."
@@ -1279,6 +1288,9 @@ msgstr "لو سيبتها فاضية، بتتاخد من رقم الهاتف."
 msgid "Left to right"
 msgstr "من اليسار لليمين"
 
+msgid "Less received"
+msgstr "نقص وارد"
+
 msgid "License GPLv3"
 msgstr "رخصة GPLv3"
 
@@ -1377,6 +1389,9 @@ msgstr "القائمة"
 
 msgid "Missing paperwork"
 msgstr "الحركات الناقصة"
+
+msgid "More received"
+msgstr "زيادة وارد"
 
 msgid "Move stock from the warehouse to a construction site"
 msgstr "نقل المخزون من المخزن إلى موقع الإنشاءات"
@@ -2841,6 +2856,9 @@ msgstr "هذه الإضافة مرحّلة لأوراكل بالفعل ولا ي
 
 msgid "This code is not in the catalogue."
 msgstr "هذا الكود غير مسجَّل في الدليل."
+
+msgid "This document is a correction of"
+msgstr "هذا المستند تصحيح للإضافة"
 
 msgid "This is a custody item: hand it over on the Custody page, not as an issue."
 msgstr "هذا صنف عهدة: يُسلَّم من صفحة العهد، وليس كصرف."

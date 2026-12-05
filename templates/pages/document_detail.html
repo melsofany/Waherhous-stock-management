@@ -31,6 +31,12 @@
         <span class="sap-tile__label">{% trans "Quantity" %}</span>
         <span class="sap-tile__value">{{ document.total_quantity }}</span>
     </div>
+    {% if corrections %}
+    <div class="sap-tile">
+        <span class="sap-tile__label">{% trans "After the corrections" %}</span>
+        <span class="sap-tile__value">{{ corrected_total }}</span>
+    </div>
+    {% endif %}
     <div class="sap-tile">
         <span class="sap-tile__label">{% trans "Status" %}</span>
         <span class="sap-tile__value sap-tile__value--text">
@@ -137,6 +143,9 @@
                         <th scope="col">{% trans "Quantity" %}</th>
                         <th scope="col">{% trans "Unit" %}</th>
                         <th scope="col">{% trans "In stock now" %}</th>
+                        {% if corrections %}
+                        <th scope="col">{% trans "After the corrections" %}</th>
+                        {% endif %}
                         {% if document.doc_type == "site_issue" and document.status == "approved" %}
                         <th scope="col">{% trans "Issue voucher" %}</th>
                         {% endif %}
@@ -153,6 +162,16 @@
                         <td>
                             {% if line.item %}{{ line.item.quantity }}{% else %}<span class="sap-muted">—</span>{% endif %}
                         </td>
+                        {% if corrections %}
+                        <td>
+                            <strong>{{ line.corrected_quantity }}</strong>
+                            {% if line.correction_delta %}
+                            <span class="sap-pill {% if line.correction_delta > 0 %}sap-pill--positive{% else %}sap-pill--critical{% endif %}" dir="ltr">
+                                {% if line.correction_delta > 0 %}+{% endif %}{{ line.correction_delta }}
+                            </span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
                         {% if document.doc_type == "site_issue" and document.status == "approved" %}
                         <td>
                             {% if line.voucher %}
@@ -181,6 +200,73 @@
         </div>
     </div>
 </div>
+
+{% if corrections %}
+<div class="sap-card" id="documentCorrections">
+    <div class="sap-card__header">
+        <h2 class="sap-card__title">{% trans "Corrections to this addition" %}</h2>
+        <div class="sap-card__header-actions">
+            <span class="sap-pill sap-pill--info">{{ corrections|length }}</span>
+        </div>
+    </div>
+    <div class="sap-card__body sap-card__body--flush">
+        <div class="sap-tablewrap">
+            <table class="sap-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Document" %}</th>
+                        <th scope="col">{% trans "Kind" %}</th>
+                        <th scope="col">{% trans "Added or removed" %}</th>
+                        <th scope="col">{% trans "Reason" %}</th>
+                        <th scope="col">{% trans "By" %}</th>
+                        <th scope="col">{% trans "Date" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for correction in corrections %}
+                    <tr>
+                        <td dir="ltr"><a class="sap-link-quiet" href="/documents/{{ correction.id }}/">{{ correction.number }}</a></td>
+                        <td>
+                            {% if correction.doc_type == "correction_in" %}
+                            <span class="sap-pill sap-pill--positive">{% trans "More received" %}</span>
+                            {% else %}
+                            <span class="sap-pill sap-pill--critical">{% trans "Less received" %}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <ul class="sap-chiplist">
+                                {% for line in correction.lines.all %}
+                                <li class="sap-chip">
+                                    <span dir="ltr">{{ line.sku }}</span>
+                                    <span class="sap-chip__qty" dir="ltr">
+                                        {% if correction.doc_type == "correction_in" %}+{% else %}−{% endif %}{{ line.quantity }}{% if line.unit %} {{ line.unit }}{% endif %}
+                                    </span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </td>
+                        <td>{{ correction.notes|default:"—" }}</td>
+                        <td>{{ correction.created_by.username|default:"—" }}</td>
+                        <td dir="ltr">{{ correction.created_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if document.corrects_id %}
+<div class="sap-card">
+    <div class="sap-card__body">
+        <p class="sap-muted">
+            {% trans "This document is a correction of" %}
+            <a class="sap-link-quiet" href="/documents/{{ document.corrects_id }}/" dir="ltr">{{ document.corrects.number }}</a>
+        </p>
+    </div>
+</div>
+{% endif %}
 
 {% if document.status == "pending" %}
 <div class="sap-card">

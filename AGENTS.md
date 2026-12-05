@@ -1187,3 +1187,28 @@ The page was new; the **script it loaded was not**.
   Check `staticfiles_storage.url("js/document-form.js")` with `DJANGO_DEBUG=False`,
   and on the live host read the login page's `<link rel=stylesheet>`.
 - Full run: **1100 passed, 3 skipped**.
+
+## «عدّلت الإضافة أكثر من مرة ولم أجد ما أضفته»
+
+The operator opened `/documents/<pk>/` after correcting an addition and found
+nothing new. The correction had been booked: **the page never showed it**.
+
+- **A correction is a document of its own** (`corrects` FK), so `/documents/23/`
+  listed the paper's original lines and stopped there. The added article lived
+  in `RCV-2026-0002`, a document he had no reason to open.
+- **The detail page now answers the question it is opened with**: a
+  «تصحيحات هذه الإضافة» card (document, زيادة/نقص, the articles as chips with
+  `+2`/`−1`, the reason, who, when), a «بعد التصحيحات» column per line showing
+  the net quantity and its delta, and a total tile beside the paper total. A
+  document with no corrections shows none of it.
+- **The correction's own page names the addition** it corrects, so the trail
+  runs both ways.
+- **The redirect lands on the card** (`/documents/<pk>/#documentCorrections`):
+  the card is below the items table, and a banner alone left the operator
+  scrolling for a line that is now right there.
+- **The paper is not rewritten**: the original line keeps its quantity (the
+  record the item's movement is read from) and the corrected figure sits beside
+  it.
+- Tests: `tests/test_addition_corrections.py` (30) — the added line, the reason,
+  the delta column, no card without corrections, the back-link, the anchor, the
+  tile. Full run: **1106 passed, 3 skipped**.

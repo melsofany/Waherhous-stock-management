@@ -112,4 +112,6 @@ def addition_correct(request, pk):
         return HttpResponseRedirect(f"/documents/{pk}/edit/")
     numbers = ", ".join(doc.number for doc in made)
     messages.success(request, _("Correction booked: %(numbers)s.") % {"numbers": numbers})
-    return HttpResponseRedirect(f"/documents/{pk}/")
+    # Land on the card that lists it: the operator opens the page to find what he
+    # just entered, and the card is below the table.
+    return HttpResponseRedirect(f"/documents/{pk}/#documentCorrections")
