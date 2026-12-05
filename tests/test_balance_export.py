@@ -182,3 +182,33 @@ class TestBalanceSheet:
         response = client.get("/api/export_balances/")
 
         assert response.status_code == 403
+
+
+class TestTheSiteTableIsNamedForWhatItHolds:
+    """The card used to say «مخزون المواقع»: it holds what was issued, not stock."""
+
+    def test_the_card_is_issued_to_sites(self, client, manager, app_config, make_item, shop_user):
+        from stock_manager.models import ShopItem
+
+        item = make_item(sku="ORA-1", description="Widget", arabic_name="قطعة", quantity=10)
+        ShopItem.objects.create(shop_user=shop_user, item=item, quantity=2)
+        client.force_login(manager)
+
+        html = client.get("/stock/").content.decode()
+
+        assert "Issued to sites" in html
+        assert "What left the warehouse for each site" in html
+        assert "Site stock" not in html
+
+    def test_the_arabic_page_says_مصروفات_المواقع(self, client, manager, app_config, make_item, shop_user, settings):
+        from stock_manager.models import ShopItem
+
+        item = make_item(sku="ORA-1")
+        ShopItem.objects.create(shop_user=shop_user, item=item, quantity=1)
+        client.force_login(manager)
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ar"
+
+        html = client.get("/stock/").content.decode()
+
+        assert "مصروفات المواقع" in html
+        assert "سطور مصروفات المواقع" in html
