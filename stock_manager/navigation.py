@@ -33,7 +33,9 @@ class NavGroup:
     items: Tuple[NavItem, ...]
 
 
-#: Daily work first, administration last: the order a warehouse person reads.
+#: The operator's order: the daily loop first (dashboard, items, additions,
+#: issues, custody, spending, missing paperwork, Oracle balance), then the
+#: reading tools, then administration last.
 NAV_GROUPS: Tuple[NavGroup, ...] = (
     NavGroup(
         "operations",
@@ -41,15 +43,15 @@ NAV_GROUPS: Tuple[NavGroup, ...] = (
         (
             NavItem("dashboard", "index", "/", "i-overview", _("Dashboard")),
             NavItem("items", "stock_page", "/stock/", "i-warehouse", _("Items")),
-            NavItem("oracle_balance", "oracle_balance_page", "/oracle/", "i-data", _("Oracle balance")),
-            NavItem("item_groups", "item_groups_page", "/items/groups/", "i-package", _("Internal item codes"), manager_only=True),
             NavItem("additions", "receipts_page", "/receipts/", "i-download", _("Additions")),
             NavItem("issues", "issues_page", "/issues/", "i-upload", _("Issues")),
             NavItem("custody", "custody_page", "/custody/", "i-package", _("Custody")),
             NavItem("spending", "spending_page", "/spending/", "i-check", _("Spending sheets"), manager_only=True),
+            NavItem("reconciliation", "reconciliation_page", "/reconciliation/", "i-alert", _("Missing paperwork")),
+            NavItem("oracle_balance", "oracle_balance_page", "/oracle/", "i-data", _("Oracle balance")),
+            NavItem("item_groups", "item_groups_page", "/items/groups/", "i-package", _("Internal item codes"), manager_only=True),
             NavItem("issues_report", "issues_report", "/issues/report/", "i-data", _("Issues report")),
             NavItem("labels", "print_labels", "/labels/", "i-package", _("Barcode printing")),
-            NavItem("reconciliation", "reconciliation_page", "/reconciliation/", "i-alert", _("Missing paperwork")),
         ),
     ),
     NavGroup(
