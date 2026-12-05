@@ -442,6 +442,9 @@ msgstr "اختر ملفًا"
 msgid "Choose a permit of this document for %(sku)s."
 msgstr "اختر إذنًا من أذون هذا المستند للبند %(sku)s."
 
+msgid "Choose a site to take the quantity off its issued total."
+msgstr "لو اخترت موقعًا مسجّلًا، الكمية تخصم من مصروفاته."
+
 msgid "Choose an Oracle code."
 msgstr "اختر كود أوراكل."
 
@@ -933,6 +936,9 @@ msgstr "أدخل مبلغ الإذن كرقم."
 
 msgid "Enter the permit number, or clear the row."
 msgstr "أدخل رقم الإذن أو افرغ السطر."
+
+msgid "Enter the place of installation in the project, or choose a registered site."
+msgstr "اكتب مكان التركيب في المشروع، أو اختر الموقع المسجّل."
 
 msgid "Enter the purchase order number."
 msgstr "أدخل رقم أمر الشراء."
@@ -2029,6 +2035,9 @@ msgstr "اطبع المسودة وانقلها في الدفتر، ثم علّم
 msgid "Print the three copies"
 msgstr "طباعة النسخ الثلاث"
 
+msgid "Project / block / floor"
+msgstr "المشروع / البلوك / الدور"
+
 msgid "Project and card direction"
 msgstr "المشروع واتجاه الكارت"
 
@@ -2188,6 +2197,9 @@ msgstr "رفض"
 msgid "Refuse the change"
 msgstr "رفض التعديل"
 
+msgid "Registered site (optional)"
+msgstr "الموقع المسجّل في القائمة (اختياري)"
+
 msgid "Reject"
 msgstr "رفض"
 
@@ -2292,6 +2304,9 @@ msgstr "رقم إذن الارتجاع"
 
 msgid "Returned"
 msgstr "المُرتجع"
+
+msgid "Returned from — place of installation in the project"
+msgstr "الموقع المرتجع منه — مكان التركيب في المشروع"
 
 msgid "Review"
 msgstr "مراجعة"
@@ -2928,6 +2943,9 @@ msgstr "تقارن الهواتف هذا الرقم برقمها: يجب أن ي
 
 msgid "The photographed document"
 msgstr "صورة المستند"
+
+msgid "The place written on the return permit."
+msgstr "المكان المكتوب على إذن الارتجاع."
 
 msgid "The project the goods came from"
 msgstr "اسم المشروع اللي جت منه البضاعة"

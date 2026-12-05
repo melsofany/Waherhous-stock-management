@@ -270,16 +270,10 @@
         }
 
         if (docType) {
-            // The specification decides the site field too, so the two rules
-            // never disagree: the spec wins when the type has one.
-            docType.addEventListener("change", function () {
-                if (applyPaper() && siteField) {
-                    siteField.classList.toggle("d-none", docType.value !== "site_return");
-                }
-            });
-            if (applyPaper() && siteField) {
-                siteField.classList.toggle("d-none", docType.value !== "site_return");
-            }
+            // The specification decides the site field too (a return offers a
+            // registered site as optional): one rule, not two.
+            docType.addEventListener("change", applyPaper);
+            applyPaper();
         }
     }
 })();

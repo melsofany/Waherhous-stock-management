@@ -1287,8 +1287,9 @@ where the transfer number belonged.
     إذن الإضافة · الملاحظات,
   - `po_receipt` — اسم المورد · رقم أمر الشراء (PO) · تاريخ الاستلام · اسم
     المستلم · رقم إذن الإضافة · تاريخ إذن الإضافة · الملاحظات,
-  - `site_return` — الموقع المرتجع منه · المهندس القائم بالارتجاع · تاريخ الارتجاع ·
-    رقم إذن الارتجاع · تاريخ إذن الارتجاع · الملاحظات.
+  - `site_return` — الموقع المرتجع منه (مكان التركيب في المشروع، نص حر) · الموقع
+    المسجّل في القائمة (اختياري) · المهندس القائم بالارتجاع · تاريخ الارتجاع · رقم
+    إذن الارتجاع · تاريخ إذن الارتجاع · الملاحظات.
   The addition permit and its date are `later=True`: the clerk often does not have
   the paper when the goods are on the shelf, and the operator asked for them to be
   fillable after saving.
@@ -1310,6 +1311,20 @@ where the transfer number belonged.
 - **The fields the form renders once** are wrapped in `[data-field=…]` inside
   `[data-paper-grid]`; `reference_date`, `handed_by` and `permit_date` are
   `d-none` by default, because an issue form has no transfer permit.
+- **«الموقع المرتجع منه» is a place, not a user account.** The operator corrected
+  it: the goods come back from a block or a floor in a project, written on the
+  return permit, and picking a `shop_users` account to file a return is not the
+  job. The required field is now the free-text `location` («الموقع المرتجع منه —
+  مكان التركيب في المشروع»); the registered site is offered beside it as
+  **optional**, because choosing one is what takes the quantity off that site's
+  «مصروفات المواقع». `documents.create_document` already accepted a site **or** a
+  written location; its refusal now names both («اكتب مكان التركيب في المشروع، أو
+  اختر الموقع المسجّل»).
+- **The site rule left the page script.** `document-form.js` carried a hard-coded
+  `docType.value !== "site_return"` beside the specification — a second
+  definition of which type shows the site. The specification lists `site` where
+  it applies, so the special case is gone and `/receipts/` passes `site_types=""`;
+  the issues page keeps `site_types` because it has no specification.
 - **The validation is on the web form, not inside `create_document`.** The phone's
   payload is simpler and installed builds must keep working; a phone document is
   approved by a manager who can fill the paper from `/documents/<pk>/edit/`.
@@ -1372,4 +1387,4 @@ after the sixtieth vanished without a word.
   و4000 كارت»), so "why did only some print" has an answer on the page.
 - Tests: `tests/test_manual_item_cards.py` (+4) — 400 rows all print, 405 rows
   print 400 and report 5, the 4000-card cap is enforced and named, the form states
-  the limits. Full suite: **1144 passed, 3 skipped**.
+  the limits. Full suite: **1146 passed, 3 skipped**.

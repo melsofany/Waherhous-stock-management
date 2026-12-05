@@ -1443,6 +1443,14 @@ ARABIC.update(
         "Only the warehouse manager can remove a page.": "أمين المخزن بس هو اللي يحذف صفحة.",
         "Document attached": "مستند مرفق",
         "Document attachment removed": "مرفق محذوف",
+        # --- the site return names its place ---------------------------------
+        "Returned from — place of installation in the project": "الموقع المرتجع منه — مكان التركيب في المشروع",
+        "Project / block / floor": "المشروع / البلوك / الدور",
+        "The place written on the return permit.": "المكان المكتوب على إذن الارتجاع.",
+        "Registered site (optional)": "الموقع المسجّل في القائمة (اختياري)",
+        "Choose a site to take the quantity off its issued total.": "لو اخترت موقعًا مسجّلًا، الكمية تخصم من مصروفاته.",
+        "Enter the place of installation in the project, or choose a registered site.": "اكتب مكان التركيب في المشروع، أو اختر الموقع المسجّل.",
+        "Engineer who returned it": "المهندس القائم بالارتجاع",
         # --- the item card sheet ---------------------------------------------
         "One sheet takes up to %(rows)s rows and %(cards)s cards.": "الورقة الواحدة بتاخد لحد %(rows)s سطر و%(cards)s كارت.",
         "%(extra)s rows were not printed: one sheet takes at most %(limit)s rows.": "%(extra)s سطر ما اطبعوش: الورقة الواحدة بتاخد %(limit)s سطر كحد أقصى.",

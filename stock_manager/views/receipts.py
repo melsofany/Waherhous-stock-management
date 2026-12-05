@@ -279,7 +279,9 @@ def receipts_page(request):
             "form_title": _("New addition"),
             "form_hint": _("Stock goes IN"),
             "submit_label": _("Save the addition"),
-            "site_types": StockDocument.SITE_RETURN,
+            # The paper specification decides which fields a type shows, the site
+            # select included: a return names its place in words.
+            "site_types": "",
             "paper_fields": document_fields.template_spec(),
             "action_url": "/receipts/",
         },
