@@ -8,12 +8,14 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.widget.doAfterTextChanged
 import com.cortoba.warehouse.databinding.ActivityNewDocumentBinding
 import com.cortoba.warehouse.databinding.RowDraftLineBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -293,7 +295,11 @@ class NewDocumentActivity : AppCompatActivity() {
                         return@onSuccess
                     }
                     renderLines()
-                    toast("${item.description} · ${item.unit}")
+                    toast(
+                        listOf(item.description, item.arabicName, item.unit)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · ")
+                    )
                 }.onFailure { error ->
                     if (error is ApiException && error.status == 401) {
                         session.clear()
@@ -319,6 +325,8 @@ class NewDocumentActivity : AppCompatActivity() {
         draft.lines.forEach { line ->
             val row = RowDraftLineBinding.inflate(layoutInflater, binding.lines, false)
             row.lineTitle.text = line.description.ifBlank { line.code }
+            row.lineArabic.text = line.arabicName
+            row.lineArabic.visibility = if (line.arabicName.isBlank()) View.GONE else View.VISIBLE
             row.lineMeta.text = buildString {
                 append(line.code)
                 if (line.unit.isNotBlank()) append(" · ").append(line.unit)
@@ -327,13 +335,30 @@ class NewDocumentActivity : AppCompatActivity() {
                     append(getString(R.string.available_stock, line.available!!, line.unit))
                 }
             }
-            row.lineMeta.setTextColor(
-                androidx.core.content.ContextCompat.getColor(
-                    this,
-                    if (line.exceedsShelf) R.color.danger else R.color.text_muted,
-                )
-            )
-            row.lineQty.text = line.quantity.toString()
+            styleLine(row, line)
+            row.lineQty.setText(line.quantity.toString())
+
+            // Typing follows the field, not a rebuild: re-inflating the row on
+            // every keystroke would take the cursor away mid-number.
+            row.lineQty.doAfterTextChanged { text ->
+                QuantityText.parse(text?.toString())?.let { typed ->
+                    draft.setQuantity(line.code, typed)
+                    styleLine(row, line)
+                    renderTotals()
+                }
+            }
+            row.lineQty.setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == EditorInfo.IME_ACTION_DONE) {
+                    commitQuantity(row, line)
+                    true
+                } else {
+                    false
+                }
+            }
+            row.lineQty.setOnFocusChangeListener { _, focused ->
+                if (!focused) commitQuantity(row, line)
+            }
+
             row.linePlus.setOnClickListener {
                 if (line.exceedsShelf || line.quantity >= (line.available ?: Int.MAX_VALUE)) {
                     toast(
@@ -362,6 +387,46 @@ class NewDocumentActivity : AppCompatActivity() {
             }
             binding.lines.addView(row.root)
         }
+        renderTotals()
+    }
+
+    /**
+     * What was typed, once the field is left: a blank field goes back to the
+     * quantity the draft already holds (leaving it empty is not deleting the
+     * line), and a number over the shelf is kept but said out loud — the review
+     * button refuses it with the same sentence.
+     */
+    private fun commitQuantity(row: RowDraftLineBinding, line: DraftLine) {
+        val typed = QuantityText.parse(row.lineQty.text?.toString())
+        if (typed == null) {
+            row.lineQty.setText(line.quantity.toString())
+            row.lineQty.setSelection(row.lineQty.length())
+        } else {
+            draft.setQuantity(line.code, typed)
+            if (row.lineQty.text?.toString() != typed.toString()) {
+                row.lineQty.setText(typed.toString())
+                row.lineQty.setSelection(row.lineQty.length())
+            }
+            if (line.exceedsShelf) {
+                toast(getString(R.string.not_enough_stock, line.available ?: 0, line.unit))
+            }
+        }
+        styleLine(row, line)
+        renderTotals()
+    }
+
+    private fun styleLine(row: RowDraftLineBinding, line: DraftLine) {
+        val colour = if (line.exceedsShelf) R.color.danger else R.color.text
+        row.lineQty.setTextColor(ContextCompat.getColor(this, colour))
+        row.lineMeta.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (line.exceedsShelf) R.color.danger else R.color.text_muted,
+            )
+        )
+    }
+
+    private fun renderTotals() {
         val hasLines = draft.lines.isNotEmpty()
         binding.total.visibility = if (hasLines) View.VISIBLE else View.GONE
         binding.total.text = getString(R.string.total_items, draft.itemCount, draft.totalQuantity)

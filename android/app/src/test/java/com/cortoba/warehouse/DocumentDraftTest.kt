@@ -147,12 +147,79 @@ class DocumentDraftTest {
     @Test
     fun `a scanned item is read from the server's answer`() {
         val json = JSONObject(
-            """{"code":"CBL-3X25","description":"Cable 3x2.5","unit":"متر","quantity":100,"price":"12.50"}"""
+            """{"code":"CBL-3X25","description":"Cable 3x2.5","arabic_name":"كابل ٣×٢٫٥","unit":"متر","quantity":100,"price":"12.50"}"""
         )
         val parsed = parseItem(json)
         assertEquals("CBL-3X25", parsed.code)
         assertEquals("متر", parsed.unit)
         assertEquals(100, parsed.quantity)
+        assertEquals("كابل ٣×٢٫٥", parsed.arabicName)
+    }
+
+    @Test
+    fun `the line carries the arabic name the catalogue gave it`() {
+        val draft = DocumentDraft(DocumentDirection.OUT)
+        draft.add(
+            ItemInfo(
+                code = "CBL-3X25",
+                description = "Cable 3x2.5",
+                unit = "متر",
+                quantity = 100,
+                price = "12.50",
+                arabicName = "كابل ٣×٢٫٥",
+            )
+        )
+
+        assertEquals("كابل ٣×٢٫٥", draft.lines.single().arabicName)
+    }
+
+    @Test
+    fun `an item with no arabic name is not an error`() {
+        val json = JSONObject("""{"code":"X","description":"X","unit":"","quantity":1}""")
+
+        assertEquals("", parseItem(json).arabicName)
+    }
+
+    // -------------------------------------------------------- typed quantity
+
+    @Test
+    fun `a typed quantity is read as written`() {
+        assertEquals(240, QuantityText.parse("240"))
+        assertEquals(240, QuantityText.parse(" 240 "))
+        assertEquals(1, QuantityText.parse("1"))
+    }
+
+    @Test
+    fun `an arabic keyboard's digits are the same number`() {
+        // The phone hands back ٤٢ / ۴۲ when the system language is Arabic.
+        // `toIntOrNull` reads any Unicode decimal digit, so the operator's own
+        // keyboard works without a translation table of ours.
+        assertEquals(42, QuantityText.parse("٤٢"))
+        assertEquals(42, QuantityText.parse("۴۲"))
+        assertEquals(1250, QuantityText.parse("١٢٥٠"))
+    }
+
+    @Test
+    fun `a blank field is not a quantity of zero`() {
+        // Typing over a number passes through an empty field; treating that as
+        // zero would wipe the quantity the operator is still typing.
+        assertNull(QuantityText.parse(""))
+        assertNull(QuantityText.parse("   "))
+        assertNull(QuantityText.parse(null))
+        assertNull(QuantityText.parse("0"))
+        assertNull(QuantityText.parse("-5"))
+        assertNull(QuantityText.parse("12a"))
+    }
+
+    @Test
+    fun `a typed quantity above the shelf is flagged, not trimmed`() {
+        val draft = DocumentDraft(DocumentDirection.OUT)
+        draft.add(ItemInfo("CBL", "Cable", "متر", 100, "0"))
+
+        QuantityText.parse("150")?.let { draft.setQuantity("CBL", it) }
+
+        assertTrue(draft.lines.single().exceedsShelf)
+        assertEquals(150, draft.lines.single().quantity)
     }
 
     @Test

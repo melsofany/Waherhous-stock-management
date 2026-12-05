@@ -64,16 +64,26 @@ class ReviewActivity : AppCompatActivity() {
                 orientation = LinearLayout.HORIZONTAL
                 setPadding(0, dp(6), 0, dp(6))
             }
-            val name = TextView(this).apply {
+            val names = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            names.addView(TextView(this).apply {
                 text = line.description.ifBlank { line.code }
                 textSize = 15f
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            if (line.arabicName.isNotBlank()) {
+                names.addView(TextView(this).apply {
+                    text = line.arabicName
+                    textSize = 14f
+                    setTextColor(androidx.core.content.ContextCompat.getColor(this@ReviewActivity, R.color.text_muted))
+                })
             }
             val amount = TextView(this).apply {
                 text = if (line.unit.isBlank()) "${line.quantity}" else "${line.quantity} ${line.unit}"
                 textSize = 15f
             }
-            row.addView(name)
+            row.addView(names)
             row.addView(amount)
             binding.lines.addView(row)
         }

@@ -1018,3 +1018,59 @@ reference, and the manager can type it on an addition that is already approved.
   with the stock untouched, the duplicate refused naming the other document,
   the same number kept without an audit row, cleared to NULL, the field on the
   page, and the page saving it. Full run: **1016 passed, 41 skipped**.
+
+## The phone types the quantity and reads the Arabic name
+
+Two operator asks on the entry screen: a pallet of 240 is typed, not tapped 240
+times, and the article is read in Arabic.
+
+- **The quantity is an `EditText` between the − and + buttons**
+  (`row_draft_line.xml`), `inputType="number"`, six digits. The buttons stay:
+  one tap for a single piece is still the common case.
+- **Typing follows the field, never a rebuild.** `renderLines()` re-inflates the
+  row, so a keystroke that called it would take the cursor away mid-number: the
+  watcher updates the draft, the total and the row colour in place. The +/−
+  buttons still rebuild, because a tap has no cursor to lose.
+- **A blank field is not zero** (`QuantityText.parse`): typing over a number
+  passes through an empty field, and reading that as 0 would wipe the quantity
+  being typed. Blank/unreadable leaves the draft alone and `commitQuantity`
+  puts the number back when the field is left.
+- **Arabic-Indic digits need no translation table.** `toIntOrNull` goes through
+  `Character.digit`, which reads any Unicode decimal digit, so `٤٢` is 42. A
+  folding table was written first and removed after measuring: the Kotlin test
+  passed with it deleted. The test stays — it pins the operator's keyboard, not
+  the table.
+- **A typed number above the shelf is kept and reported**, not trimmed: the row
+  turns red, leaving the field says «المتاح في المخزن …» and the review button
+  refuses with the same sentence. Trimming would send a document that lies.
+- **The Arabic name is the catalogue's** (`ItemInfo.arabicName` ←
+  `arabic_name` in the lookup payload), shown under the English name on the
+  entry row, in the scan toast, and on the review screen. An item with no
+  Arabic name hides the line rather than showing an empty bold one.
+- Tests: `DocumentDraftTest` (+7, `gradle :app:testDebugUnitTest` — 50 pass),
+  `tests/test_android_sources.py` (+7 text guards), and
+  `tests/test_mobile_documents.py` (+1: the lookup answers with `arabic_name`).
+  Full Python run: **1034 passed, 41 skipped**.
+- **Build 7 (1.5.0) is published**: `v7` / `warehouse-7.apk`, sha256
+  `ad42b0c81e517572d71db5469d637e38a466a4d7542095f9c762bbd6da0a315c`,
+  6,177,551 bytes. The packaged layout was checked with `aapt2 dump xmltree`
+  (EditText with `inputType=number` between the two buttons), not assumed, and
+  `/api/mobile/version/?code=6` on the live host answers `build 7`.
+
+### Building the app in this sandbox (no JDK, no SDK by default)
+
+The container has no Java at all, so the APK is built from user-space downloads:
+
+```bash
+curl -sL -o jdk.tar.gz "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse"
+curl -sL -o cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+chmod -R +x sdk/cmdline-tools/latest/bin        # the zip's modes are lost
+sdkmanager --sdk_root=$SDK --licenses          # yes | sdkmanager
+sdkmanager --sdk_root=$SDK "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+curl -sL -o gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+```
+
+Then `android/local.properties` holds `sdk.dir=…` (gitignored) and
+`scripts/publish_app.py` is pointed at them with `JAVA_HOME`, `ANDROID_HOME`,
+`GRADLE_BIN`, `GRADLE_USER_HOME`. `unzip` is missing — `python -c "import
+zipfile…"` unpacks both archives.
