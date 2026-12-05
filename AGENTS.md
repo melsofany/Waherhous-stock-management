@@ -996,3 +996,25 @@ The operator types the code once; the line completes itself.
   code → Oracle code, a scanner's extra spaces, an unknown code, the sign-in
   requirement, and both pages loading the module with the hint.
   Full run: **1010 passed, 41 skipped**.
+
+## The document number is typed on the addition's edit page
+
+The operator photographs the paper, and the number on it arrives late or wrong.
+`/documents/<pk>/edit/` now carries **رقم المستند** (`external_ref`) beside the
+reference, and the manager can type it on an addition that is already approved.
+
+- **It is paper, not stock.** `external_ref` joined
+  `documents.EDITABLE_ADDITION_FIELDS`, so the same path that changes the
+  supplier and the date changes the number, and `_apply` is never called —
+  approving is what moved the stock.
+- **Unique across documents, and the message names the holder.** A taken number
+  is refused before the save with «رقم المستند X مسجَّل بالفعل على RCV-…»; the
+  unique index stays the referee, the check is the sentence.
+- **Empty clears it** (`None`, not `""`), so a number typed on the wrong
+  document can be moved: clear it here, then type it on the right one. The value
+  is capped at the column's 80 characters.
+- The audit line carries `external_ref` like every other edited field.
+- Tests: `tests/test_addition_changes.py` (+6) — typed on an approved addition
+  with the stock untouched, the duplicate refused naming the other document,
+  the same number kept without an audit row, cleared to NULL, the field on the
+  page, and the page saving it. Full run: **1016 passed, 41 skipped**.

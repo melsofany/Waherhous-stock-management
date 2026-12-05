@@ -715,6 +715,12 @@ msgstr "رقم المستند"
 msgid "Document not found."
 msgstr "الإذن غير موجود."
 
+msgid "Document number"
+msgstr "رقم المستند"
+
+msgid "Document number %(ref)s is already on %(number)s."
+msgstr "رقم المستند %(ref)s مسجَّل بالفعل على %(number)s."
+
 msgid "Document number, item code, wording"
 msgstr "رقم المستند أو كود الصنف أو نص"
 
@@ -2637,6 +2643,9 @@ msgstr "الرقم القومي يجب أن يكون 14 رقمًا، وليس %(
 
 msgid "The number printed in the voucher book"
 msgstr "الرقم المطبوع في دفتر إذن الصرف"
+
+msgid "The number printed on the paper. Another document cannot use it."
+msgstr "الرقم المطبوع على الورق. لا يمكن أن يستخدمه مستند آخر."
 
 msgid "The number printed on the request"
 msgstr "الرقم المطبوع على الطلب"
