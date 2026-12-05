@@ -65,24 +65,15 @@
             <dt>{% if document.doc_type == "site_issue" %}{% trans "Request number" %}{% else %}{% trans "Voucher number" %}{% endif %}</dt>
             <dd dir="ltr">{{ document.external_ref|default:"—" }}</dd>
 
-            {% if document.location %}
-            <dt>{% trans "Used at / installed at" %}</dt>
-            <dd>{{ document.location }}</dd>
-            {% endif %}
-
-            {% if document.engineer_name %}
-            <dt>{% trans "Signed by (engineer)" %}</dt>
-            <dd>{{ document.engineer_name }}</dd>
-            {% endif %}
-
+            {# The paper, labelled the way its type names it: see document_fields.paper_rows #}
             {% for row in paper_rows %}
             <dt>{{ row.label }}</dt>
             <dd{% if row.ltr %} dir="ltr"{% endif %}>{{ row.value }}</dd>
             {% endfor %}
 
-            {% if document.site or document.counterparty %}
-            <dt>{% trans "Site" %}</dt>
-            <dd>{% if document.site %}{{ document.site.username }}{% else %}{{ document.counterparty }}{% endif %}</dd>
+            {% if not document.site and document.counterparty %}
+            <dt>{% trans "Supplier / other project" %}</dt>
+            <dd>{{ document.counterparty }}</dd>
             {% endif %}
 
             <dt>{% trans "Submitted by" %}</dt>

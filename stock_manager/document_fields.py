@@ -66,7 +66,23 @@ PO_RECEIPT_FIELDS = (
 )
 
 SITE_RETURN_FIELDS = (
-    PaperField("site", _("Site the goods came back from"), required=True, kind="select"),
+    # The operator reads «الموقع المرتجع منه» as the place of installation in the
+    # project, not as a user account: the goods come back from a block or a floor,
+    # and the permit names it in words. A registered site is offered beside it and
+    # is optional — choosing one is what moves that site's issued quantity down.
+    PaperField(
+        "location",
+        _("Returned from — place of installation in the project"),
+        required=True,
+        placeholder=_("Project / block / floor"),
+        hint=_("The place written on the return permit."),
+    ),
+    PaperField(
+        "site",
+        _("Registered site (optional)"),
+        kind="select",
+        hint=_("Choose a site to take the quantity off its issued total."),
+    ),
     PaperField("engineer_name", _("Engineer who returned it"), required=True),
     PaperField("document_date", _("Return date"), required=True, kind="date"),
     PaperField("external_ref", _("Return permit number"), hint=_PERMIT_HINT, later=True),
@@ -139,50 +155,31 @@ def paper_rows(document):
 
     A transfer's ``reference`` is «رقم إذن التحويل», a delivery's is «رقم أمر
     الشراء»: the document page says which paper it is looking at instead of
-    showing one generic word for three different sheets.
+    showing one generic word for three different sheets. ``name`` is the form
+    field the row came from, so the page can leave out its generic twin.
     """
     labels = {field.name: str(field.label) for field in (fields_for(document.doc_type) or ())}
+
+    def label(name, fallback):
+        return labels.get(name, str(fallback))
+
     rows = []
-    if document.reference:
-        rows.append(
-            {
-                "label": labels.get("reference", str(_("Reference"))),
-                "value": document.reference,
-                "ltr": True,
-            }
-        )
+
+    def add(name, fallback, value, ltr=False):
+        if value:
+            rows.append({"name": name, "label": label(name, fallback), "value": value, "ltr": ltr})
+
+    if document.site_id:
+        add("site", _("Site"), document.site.get_username())
+    add("location", _("Used at / installed at"), document.location)
+    add("reference", _("Reference"), document.reference, ltr=True)
     if document.reference_date:
-        rows.append(
-            {
-                "label": labels.get("reference_date", str(_("Permit date"))),
-                "value": document.reference_date.isoformat(),
-                "ltr": True,
-            }
-        )
-    if document.handed_by:
-        rows.append(
-            {
-                "label": labels.get("handed_by", str(_("Handed over by"))),
-                "value": document.handed_by,
-                "ltr": False,
-            }
-        )
+        add("reference_date", _("Permit date"), document.reference_date.isoformat(), ltr=True)
+    add("handed_by", _("Handed over by"), document.handed_by)
+    add("engineer_name", _("Signed by (engineer)"), document.engineer_name)
     if document.permit_date:
-        rows.append(
-            {
-                "label": labels.get("permit_date", str(_("Permit date"))),
-                "value": document.permit_date.isoformat(),
-                "ltr": True,
-            }
-        )
-    if document.representative:
-        rows.append(
-            {
-                "label": labels.get("representative", str(_("Representative"))),
-                "value": document.representative,
-                "ltr": False,
-            }
-        )
+        add("permit_date", _("Permit date"), document.permit_date.isoformat(), ltr=True)
+    add("representative", _("Representative"), document.representative)
     return rows
 
 

@@ -3,7 +3,7 @@
 The operator's rule: choosing the state of an addition changes the questions the
 form asks. A transfer from another project carries a transfer permit and the name
 of the keeper who handed the goods over; a supplier delivery carries a purchase
-order and the date it was received; a site return carries the site, the engineer
+order and the date it was received; a site return carries the place it came back
 and its own permit. The permit number and its date may be filled after saving —
 the clerk often does not have the paper when the goods are on the shelf.
 """
@@ -79,14 +79,16 @@ class TestTheSpecification:
             "Receiver name",
         ]
 
-    def test_a_site_return_asks_for_the_site_and_the_engineer(
+    def test_a_site_return_asks_for_the_place_and_the_engineer(
         self, client, manager, app_config
     ):
+        """«الموقع المرتجع منه» is the place of installation, not a user account."""
         client.force_login(manager)
 
         fields = spec(client.get(RECEIPT).content.decode())["site_return"]
 
         assert [f["name"] for f in fields] == [
+            "location",
             "site",
             "engineer_name",
             "document_date",
@@ -94,6 +96,13 @@ class TestTheSpecification:
             "permit_date",
             "notes",
         ]
+        place = fields[0]
+        assert place["required"] is True
+        assert place["kind"] == "text"
+        assert place["label"] == "Returned from — place of installation in the project"
+        # A registered site is offered, never demanded: the goods come back from
+        # a block or a floor, and a permit typed by hand names it in words.
+        assert fields[1]["required"] is False
 
     def test_the_permit_number_and_its_date_may_be_filled_later(self):
         for doc_type in document_fields.FIELDS_BY_TYPE:
@@ -270,20 +279,18 @@ class TestThePaperIsStored:
         assert document.external_ref == "ADD-556"
         assert document.permit_date.isoformat() == "2026-11-05"
 
-    def test_a_site_return_keeps_its_site_and_its_engineer(
-        self, client, manager, shop_user, app_config, make_item
+    def test_a_site_return_keeps_its_place_and_its_engineer(
+        self, client, manager, app_config, make_item
     ):
-        from stock_manager.models import ShopItem
-
+        """No user account is needed: the place is typed, and the stock comes back."""
         item = make_item(sku="SKU-1", quantity=5)
-        ShopItem.objects.create(shop_user=shop_user, item=item, quantity=3)
         client.force_login(manager)
 
         client.post(
             RECEIPT,
             {
                 "doc_type": StockDocument.SITE_RETURN,
-                "site": str(shop_user.pk),
+                "location": "مشروع العلمين / بلوك 3 / الدور الثاني",
                 "engineer_name": "م. سامي",
                 "document_date": "2026-11-20",
                 "external_ref": "RET-12",
@@ -294,13 +301,68 @@ class TestThePaperIsStored:
         )
 
         document = StockDocument.objects.get(doc_type=StockDocument.SITE_RETURN)
-        assert document.site_id == shop_user.pk
+        assert document.location == "مشروع العلمين / بلوك 3 / الدور الثاني"
+        assert document.site_id is None
         assert document.engineer_name == "م. سامي"
         assert document.document_date.isoformat() == "2026-11-20"
         assert document.external_ref == "RET-12"
         assert document.permit_date.isoformat() == "2026-11-21"
         item.refresh_from_db()
         assert item.quantity == 7
+
+    def test_a_registered_site_still_takes_the_quantity_off_its_total(
+        self, client, manager, shop_user, app_config, make_item
+    ):
+        """The optional site is what moves «مصروفات المواقع», and it still does."""
+        from stock_manager.models import ShopItem
+
+        item = make_item(sku="SKU-1", quantity=5)
+        site_item = ShopItem.objects.create(shop_user=shop_user, item=item, quantity=3)
+        client.force_login(manager)
+
+        client.post(
+            RECEIPT,
+            {
+                "doc_type": StockDocument.SITE_RETURN,
+                "location": "بلوك 3",
+                "site": str(shop_user.pk),
+                "engineer_name": "م. سامي",
+                "document_date": "2026-11-20",
+                "sku": ["SKU-1"],
+                "quantity": ["2"],
+            },
+        )
+
+        document = StockDocument.objects.get(doc_type=StockDocument.SITE_RETURN)
+        assert document.site_id == shop_user.pk
+        site_item.refresh_from_db()
+        assert site_item.quantity == 1
+        item.refresh_from_db()
+        assert item.quantity == 7
+
+    def test_the_document_page_shows_the_place_with_the_returns_words(
+        self, client, manager, app_config, make_item
+    ):
+        make_item(sku="SKU-1", quantity=5)
+        client.force_login(manager)
+        client.post(
+            RECEIPT,
+            {
+                "doc_type": StockDocument.SITE_RETURN,
+                "location": "بلوك 3",
+                "engineer_name": "م. سامي",
+                "document_date": "2026-11-20",
+                "sku": ["SKU-1"],
+                "quantity": ["1"],
+            },
+        )
+        document = StockDocument.objects.get(doc_type=StockDocument.SITE_RETURN)
+
+        html = client.get(f"/documents/{document.pk}/").content.decode()
+
+        assert "Returned from — place of installation in the project" in html
+        assert "بلوك 3" in html
+        assert "Engineer who returned it" in html
 
     def test_the_document_page_shows_the_paper(
         self, client, manager, app_config, make_item

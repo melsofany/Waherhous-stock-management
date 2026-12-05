@@ -345,7 +345,9 @@ def create_document(
     # A site account OR a written location: the voucher names the place, and
     # requiring a registered account would refuse a real permit typed by hand.
     if doc_type in SITE_TYPES and site is None and not location:
-        raise DocumentError("Choose the site for this document.")
+        raise DocumentError(
+            "Enter the place of installation in the project, or choose a registered site."
+        )
     if doc_type in COUNTERPARTY_REQUIRED and not counterparty:
         raise DocumentError("Enter the supplier or project name.")
 
@@ -575,7 +577,9 @@ def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
 def _check_header(doc_type, site, counterparty, location) -> None:
     """The same checks the document was entered with."""
     if doc_type in SITE_TYPES and site is None and not location:
-        raise DocumentError("Choose the site for this document.")
+        raise DocumentError(
+            "Enter the place of installation in the project, or choose a registered site."
+        )
     if doc_type in COUNTERPARTY_REQUIRED and not counterparty:
         raise DocumentError("Enter the supplier or project name.")
 
