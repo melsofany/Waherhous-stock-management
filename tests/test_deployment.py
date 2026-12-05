@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 
 import pytest
+from django.utils.module_loading import import_string
+from whitenoise.storage import CompressedManifestStaticFilesStorage
 
 import ssm.settings as base_settings
 
@@ -46,10 +48,11 @@ class TestSettingsWiring:
             )
             + 1
         )
-        assert (
-            base_settings.STORAGES["staticfiles"]["BACKEND"]
-            == "whitenoise.storage.CompressedStaticFilesStorage"
-        )
+        # WhiteNoise's compressed storage, with the content hash in the name:
+        # WHITENOISE_MAX_AGE is thirty days, which is only safe when a changed
+        # file has a new URL (tests/test_static_cache.py pins the pair).
+        backend = import_string(base_settings.STORAGES["staticfiles"]["BACKEND"])
+        assert issubclass(backend, CompressedManifestStaticFilesStorage)
 
     def test_render_hostname_is_allowed(self, monkeypatch):
         monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "example.com")

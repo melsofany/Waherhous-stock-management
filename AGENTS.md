@@ -1147,3 +1147,43 @@ off the books. An addition now takes a line with a name and no code.
   still required, the quantity-only row refused, the issue refused, the pending
   edit, the correction card, the page post, the hint, and the rename that takes
   the code over. Full run: **1097 passed, 3 skipped**.
+
+## الأزرار الجديدة لا تعمل: الملف الثابت كان قديمًا في المتصفح
+
+The operator reported that «إضافة بند» on the edit-addition page did nothing:
+only the three blank rows that the page ships with, and no way to add another.
+The page was new; the **script it loaded was not**.
+
+- **`WHITENOISE_MAX_AGE` is thirty days**, and the storage was
+  `CompressedStaticFilesStorage` — the file name never changes, so a browser
+  that loaded `/static/js/document-form.js` once kept it for a month. The old
+  script began with `document.getElementById("documentForm"); if (!form) return;`,
+  and the edit page has no `#documentForm`, so it returned at the first line and
+  nothing on the page was wired. Locally it never showed: every Playwright run
+  starts with an empty cache.
+- **The fix is the name, not the cache header**:
+  `stock_manager/static_files.py` → `WarehouseStaticFilesStorage`, a
+  `CompressedManifestStaticFilesStorage` whose name carries the content hash
+  (`document-form.6d1234b5da5c.js`). A changed file is a new URL, so a
+  thirty-day cache is correct. `tests/test_static_cache.py` pins the pair
+  (hashed backend + a long max-age) and that `manifest_strict` is off.
+- **`manifest_strict = False` alone is not enough**: without a manifest Django
+  hashes the file by reading it from disk, and with nothing collected that
+  raises `ValueError: The file 'img/favicon.png' could not be found` on every
+  page. `stored_name()` now falls back to the plain name, which is the name the
+  finders serve.
+- **`static/` (STATIC_ROOT) left git.** It was collected output committed by
+  accident, and with hashed names it would churn on every asset change. The
+  build runs `collectstatic`, so nothing needs it in the repository. The e2e
+  harness now reads jQuery from `django/contrib/admin/static/…` instead of the
+  collected copy.
+- **The suite must not depend on a collectstatic run**: a developer who ran it
+  has a manifest in `static/`, the pages then ask for hashed names, and the test
+  live server serves from the app finders — every stylesheet 404s and the
+  browser tests fail for a reason unrelated to the code. `tests/conftest.py`
+  points `STATIC_ROOT` at an empty temporary directory for the whole session.
+- **Verify it where it broke**: `DEBUG=True` short-circuits `url()` and returns
+  the plain name, so a local screenshot proves nothing about the hashed name.
+  Check `staticfiles_storage.url("js/document-form.js")` with `DJANGO_DEBUG=False`,
+  and on the live host read the login page's `<link rel=stylesheet>`.
+- Full run: **1100 passed, 3 skipped**.

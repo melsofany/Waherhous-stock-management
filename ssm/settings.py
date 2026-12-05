@@ -203,8 +203,10 @@ STATIC_URL = "/static/"
 STATIC_ROOT = os.path.join(BASE_DIR, "static")
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # The name carries the content hash, so a changed file has a new URL and a
+    # browser holding the old one for WHITENOISE_MAX_AGE fetches the new one.
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        "BACKEND": "stock_manager.static_files.WarehouseStaticFilesStorage",
     },
 }
 WHITENOISE_MAX_AGE = 60 * 60 * 24 * 30

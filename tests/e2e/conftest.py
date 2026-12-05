@@ -10,6 +10,8 @@ stub defining the `.d-none` visibility rule the app's logic relies on).
 import os
 from pathlib import Path
 
+import django
+
 import pytest
 from django.conf import settings
 
@@ -18,8 +20,17 @@ from django.conf import settings
 # code is genuinely synchronous, so the guard can be safely bypassed.
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
 
+# Django's own copy: the collected STATIC_ROOT is build output and is not in git.
 JQUERY_PATH = (
-    Path(settings.BASE_DIR) / "static" / "admin" / "js" / "vendor" / "jquery" / "jquery.min.js"
+    Path(django.__file__).parent
+    / "contrib"
+    / "admin"
+    / "static"
+    / "admin"
+    / "js"
+    / "vendor"
+    / "jquery"
+    / "jquery.min.js"
 )
 BOOTSTRAP_STUB = ".d-none { display: none !important; }"
 
