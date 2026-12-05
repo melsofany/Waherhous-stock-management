@@ -26,3 +26,6 @@ android/app/build/
 android/local.properties
 android/.idea/
 *.iml
+
+# collectstatic output (the build regenerates it, and the file names carry a hash)
+static/

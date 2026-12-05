@@ -10,6 +10,7 @@ from io import BytesIO
 import pytest
 from django.contrib.auth.models import Group, User
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from openpyxl import Workbook, load_workbook
 from rest_framework.test import APIClient
 
@@ -43,6 +44,20 @@ def no_live_release_list(monkeypatch):
     )
     yield
     releases.clear_cache()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def static_root_without_a_manifest(tmp_path_factory):
+    """Point STATIC_ROOT at an empty directory for the whole run.
+
+    A developer who ran ``collectstatic`` has a manifest in ``static/``, and the
+    pages then ask for hashed names while the test live server serves from the
+    app finders — every stylesheet and script 404s and the browser tests fail
+    for a reason that has nothing to do with the code. With no manifest the
+    storage falls back to the plain name, which is the name that exists.
+    """
+    with override_settings(STATIC_ROOT=str(tmp_path_factory.mktemp("static"))):
+        yield
 
 
 @pytest.fixture
