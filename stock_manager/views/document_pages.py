@@ -42,17 +42,23 @@ def _form_lines(request):
     descriptions = request.POST.getlist("description")
     units = request.POST.getlist("unit")
     arabic_names = request.POST.getlist("arabic_name")
-    return [
-        {
-            "sku": sku,
-            "quantity": quantity,
-            "description": descriptions[index] if index < len(descriptions) else "",
-            "unit": units[index] if index < len(units) else "",
-            "arabic_name": arabic_names[index] if index < len(arabic_names) else "",
-        }
-        for index, (sku, quantity) in enumerate(zip(skus, quantities))
-        if str(sku).strip()
-    ]
+    rows = []
+    for index, (sku, quantity) in enumerate(zip(skus, quantities)):
+        description = descriptions[index] if index < len(descriptions) else ""
+        # A line named but not coded is an article Oracle has not coded yet: it
+        # is kept, and the service gives it a temporary code.
+        if not str(sku).strip() and not str(description).strip():
+            continue
+        rows.append(
+            {
+                "sku": sku,
+                "quantity": quantity,
+                "description": description,
+                "unit": units[index] if index < len(units) else "",
+                "arabic_name": arabic_names[index] if index < len(arabic_names) else "",
+            }
+        )
+    return rows
 
 
 def document_from_form(request, doc_type, *, pending=None):

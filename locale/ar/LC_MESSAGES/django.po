@@ -184,6 +184,9 @@ msgstr "كل الأنواع"
 msgid "Amount"
 msgstr "المبلغ"
 
+msgid "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page."
+msgstr "صنف ليس له كود أوراكل بعد: اكتب اسمه واترك الكود فارغًا. يأخذ كودًا مؤقتًا (TMP-00001)، وتستبدله بكود أوراكل من صفحة الأصناف."
+
 msgid "An error occurred."
 msgstr "حدث خطأ."
 
@@ -837,6 +840,12 @@ msgstr "أدخل رقم إذن الصرف."
 
 msgid "Enter the issue voucher number from the book."
 msgstr "اكتب رقم إذن الصرف من الدفتر."
+
+msgid "Enter the item code, or its name to give it a temporary one."
+msgstr "اكتب كود الصنف، أو اسمه ليأخذ كودًا مؤقتًا."
+
+msgid "Enter the item code: only an addition can take an article that has no code yet."
+msgstr "اكتب كود الصنف: الإضافة وحدها تقبل صنفًا ليس له كود بعد."
 
 msgid "Enter the name of the person receiving the custody."
 msgstr "اكتب اسم الشخص الذي يستلم العهدة."

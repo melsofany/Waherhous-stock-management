@@ -1374,6 +1374,13 @@ ARABIC.update({
         "المحاسب يقرأ هذه الجملة بجانب التصحيح.",
     "%(codes)s is already a line of this addition: change its quantity instead of adding it again.":
         "%(codes)s بند موجود بالفعل في هذه الإضافة: عدّل كميته بدل إضافته مرة أخرى.",
+    # --- an article Oracle has not coded yet (documents.py) ----------------
+    "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page.":
+        "صنف ليس له كود أوراكل بعد: اكتب اسمه واترك الكود فارغًا. يأخذ كودًا مؤقتًا (TMP-00001)، وتستبدله بكود أوراكل من صفحة الأصناف.",
+    "Enter the item code, or its name to give it a temporary one.":
+        "اكتب كود الصنف، أو اسمه ليأخذ كودًا مؤقتًا.",
+    "Enter the item code: only an addition can take an article that has no code yet.":
+        "اكتب كود الصنف: الإضافة وحدها تقبل صنفًا ليس له كود بعد.",
 })
 
 
