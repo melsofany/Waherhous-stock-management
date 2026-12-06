@@ -439,6 +439,7 @@ def test_the_web_form_records_the_same_paper_fields(client, cable, manager):
             "reference": "",
             "external_ref": "WEB-1",
             "document_date": "2026-11-01",
+            "representative": "المندوب",
             "location": "محطة الرفع",
             "engineer_name": "م. سارة",
             "notes": "",

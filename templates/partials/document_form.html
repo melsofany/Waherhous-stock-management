@@ -55,7 +55,13 @@
             </label>
             <label class="sap-field d-none" data-field="handed_by">
                 <span class="sap-label" data-label>{% trans "Handed over by" %}</span>
-                <input class="sap-input" type="text" name="handed_by" maxlength="120">
+                <input class="sap-input" type="text" name="handed_by" maxlength="120"
+                    list="appUserOptions" autocomplete="off">
+                <span class="sap-field__hint" data-hint></span>
+            </label>
+            <label class="sap-field d-none" data-field="exit_permit_no">
+                <span class="sap-label" data-label>{% trans "Exit permit number" %}</span>
+                <input class="sap-input" type="text" name="exit_permit_no" maxlength="80" dir="ltr">
                 <span class="sap-field__hint" data-hint></span>
             </label>
             <label class="sap-field" data-field="external_ref">
@@ -125,6 +131,11 @@
             </div>
             {% endfor %}
         </div>
+        <datalist id="appUserOptions">
+            {% for person in app_users %}
+            <option value="{{ person }}"></option>
+            {% endfor %}
+        </datalist>
         <datalist id="unitOptions">
             {% for unit in unit_options %}
             <option value="{{ unit }}"></option>

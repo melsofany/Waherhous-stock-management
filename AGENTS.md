@@ -1437,3 +1437,49 @@ after the sixtieth vanished without a word.
 - Tests: `tests/test_manual_item_cards.py` (+4) — 400 rows all print, 405 rows
   print 400 and report 5, the 4000-card cap is enforced and named, the form states
   the limits. Full suite: **1166 passed, 3 skipped**.
+
+## الصرف: three cases, each with its own paper — and one page after the movement
+
+The operator named the three ways goods leave the warehouse and the paper each
+one arrives on. The issue form used to ask one generic set of questions whatever
+the case, so the clerk had to guess where the transfer permit number belonged and
+the gate's number (رقم تصريح إذن الخروج) had nowhere to go at all.
+
+- **`SITE_ISSUE` — صرف لموقع**: the registered site (offered, not demanded: an
+  issue can name its place in words), رقم طلب الصرف, تاريخ الطلب,
+  المستلم/المندوب, القائم بالصرف, مكان الاستخدام أو التركيب, المهندس القائم
+  بالتوقيع, رقم توقيع إذن الخروج, ملاحظات.
+- **`PROJECT_TRANSFER_OUT` — تحويل لمشروع آخر**: المشروع المحوّل له, رقم إذن
+  التحويل, تاريخه, أمين المخزن القائم بالصرف, المستلم/المندوب, رقم تصريح إذن
+  الخروج, ملاحظات.
+- **`SUPPLIER_RETURN` — مرتجع لمورد**: اسم المورد, رقم أمر الشراء (PO), أمين
+  المخزن القائم بالصرف, المستلم/المندوب, رقم تصريح إذن الخروج, ملاحظات.
+- **The spec is the form and the page.** `document_fields.SITE_ISSUE_FIELDS` (and
+  its two siblings) drive `paperFieldsSpec` in `document_form.html`, so the page
+  shows the case's fields in the operator's own order and hides the rest;
+  `paper_rows` labels the saved document the same way **in the same order**.
+  Adding a field to a case is one `PaperField` — never a template edit.
+- **القائم بالصرف is optional and free text, with the app's users offered.**
+  `people.app_user_names()` fills a `<datalist>` (`#appUserOptions`), so a name
+  can be typed by hand or picked from the people who carry a phone. The field is
+  not a foreign key: the keeper may be someone with no account.
+- **`StockDocument.exit_permit_no`** (migration `0028`, adopted with
+  `ensure_models`) holds the gate's number. It is **not** marked `later`: an
+  issue has no edit page, and a hint promising "fill it after saving" would be a
+  promise the product cannot keep. (An addition does have one — that is why its
+  permit number *is* `later`.)
+- **The paper is required before the stock moves**: `validate` runs on the issues
+  page and names the missing fields in Arabic («المستند ناقص البيانات دي: …»).
+  The existing posts in the tests had to grow the paper for that reason.
+- **The document page names the site's person, not the login**
+  (`person_name`), and does not print the generic «المورد / المشروع الآخر» twin
+  beside the type's own label (`paper_names` in the view context).
+- **Both doors carry the same paper**: `POST /api/mobile/documents/` accepts
+  `handed_by` / `exit_permit_no` and returns `representative`, `handedBy`,
+  `exitPermitNo`, so the app can collect them when it is taught to.
+- **Uploading a page after saving** is the same attachments card on the document
+  page: the paper can be scanned once the truck is gone.
+- Tests: `tests/test_issue_paper_fields.py` (17) pins the three field sets and
+  their order, the booking of each case, the Arabic refusal, the page labels, the
+  row order, and the page attached after saving. Full suite: **1183 passed,
+  3 skipped**.

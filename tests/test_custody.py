@@ -248,6 +248,9 @@ class TestTheIssuePath:
             "/issues/",
             {
                 "doc_type": StockDocument.SITE_ISSUE,
+                "external_ref": "REQ-5",
+                "document_date": "2026-11-01",
+                "representative": "المندوب",
                 "sku": [laptop.pk],
                 "quantity": ["1"],
                 "location": "Site A",

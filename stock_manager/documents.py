@@ -322,6 +322,7 @@ def create_document(
     reference_date=None,
     permit_date=None,
     handed_by: str = "",
+    exit_permit_no: str = "",
     photo=None,
     photo_type: str = "",
     photo_name: str = "",
@@ -341,6 +342,7 @@ def create_document(
     engineer_name = (engineer_name or "").strip()[:120]
     representative = (representative or "").strip()[:120]
     handed_by = (handed_by or "").strip()[:120]
+    exit_permit_no = (exit_permit_no or "").strip()[:80]
 
     # A site account OR a written location: the voucher names the place, and
     # requiring a registered account would refuse a real permit typed by hand.
@@ -423,6 +425,7 @@ def create_document(
         document.reference_date = reference_date
         document.permit_date = permit_date
         document.handed_by = handed_by
+        document.exit_permit_no = exit_permit_no
         document.save(
             update_fields=[
                 "photo",
@@ -436,6 +439,7 @@ def create_document(
                 "reference_date",
                 "permit_date",
                 "handed_by",
+                "exit_permit_no",
             ]
         )
         _write_lines(document, parsed, arabic_names)

@@ -72,7 +72,7 @@
             <dd{% if row.ltr %} dir="ltr"{% endif %}>{{ row.value }}</dd>
             {% endfor %}
 
-            {% if not document.site and document.counterparty %}
+            {% if not document.site and document.counterparty and "counterparty" not in paper_names %}
             <dt>{% trans "Supplier / other project" %}</dt>
             <dd>{{ document.counterparty }}</dd>
             {% endif %}

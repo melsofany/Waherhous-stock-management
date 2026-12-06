@@ -97,6 +97,11 @@ def legacy_database(tmp_path):
         connection.execute(
             "ALTER TABLE stock_manager_stockdocument DROP COLUMN decided_at"
         )
+        # A column added after the live database was last built: the deploy has
+        # to adopt it, not fail with "duplicate column" or leave it absent.
+        connection.execute(
+            "ALTER TABLE stock_manager_stockdocument DROP COLUMN exit_permit_no"
+        )
         connection.execute("DELETE FROM django_migrations WHERE app = 'stock_manager'")
     return db_path
 
@@ -109,6 +114,7 @@ def test_a_missing_table_and_column_are_created_instead_of_failing(legacy_databa
     assert result.returncode == 0, result.stderr[-3000:]
     assert "stock_manager_transferitem" in _tables(legacy_database)
     assert "decided_at" in _columns(legacy_database, "stock_manager_stockdocument")
+    assert "exit_permit_no" in _columns(legacy_database, "stock_manager_stockdocument")
 
 
 def test_the_new_tables_arrive_on_the_same_run(legacy_database):

@@ -261,6 +261,8 @@ class TestManualPaper:
                 "doc_type": StockDocument.SITE_ISSUE,
                 "site": str(shop_user.pk),
                 "external_ref": "REQ-2002",
+                "document_date": "2026-11-01",
+                "location": "بلوك 4",
                 "engineer_name": "Eng. Hassan",
                 "representative": "Mandoub Ali",
                 "sku": ["SKU-1"],

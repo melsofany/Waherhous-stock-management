@@ -105,20 +105,25 @@ class TestTheSpecification:
         assert fields[1]["required"] is False
 
     def test_the_permit_number_and_its_date_may_be_filled_later(self):
+        # Only an addition has an edit page: its permit number and date are what
+        # the operator writes once the paper arrives. An issue has none, so it
+        # promises nothing about a later edit.
         for doc_type in document_fields.FIELDS_BY_TYPE:
+            if doc_type not in StockDocument.IN_TYPES:
+                continue
             later = {
                 field.name for field in document_fields.fields_for(doc_type) if field.later
             }
             assert later, doc_type
-            assert "external_ref" in later or "permit_date" in later
+            assert {"external_ref", "permit_date"} & later
 
     def test_the_issues_form_keeps_the_generic_fields(self, client, manager, app_config):
-        """An issue is not an addition: its form must not lose its own fields."""
+        """An issue carries its own paper, and the generic fields stay as the base."""
         client.force_login(manager)
 
         page = client.get("/issues/").content.decode()
 
-        assert "paperFieldsSpec" not in page
+        assert "paperFieldsSpec" in page
         assert "Purchase order / reference" in page
 
 

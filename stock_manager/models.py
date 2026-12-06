@@ -471,8 +471,13 @@ class StockDocument(models.Model):
     # the work back onto a note on the desk.
     reference_date = models.DateField(null=True, blank=True)
     permit_date = models.DateField(null=True, blank=True)
-    # Who handed the goods over on the other side (أمين المخزن القائم بالتحويل).
+    # Who handed the goods over on the other side (أمين المخزن القائم بالتحويل),
+    # or the warehouse keeper who released them (القائم بالصرف) on an issue.
     handed_by = models.CharField(max_length=120, blank=True, default="")
+    # The exit permit the gate keeps (رقم تصريح / توقيع إذن الخروج): the number
+    # the guard writes on the paper when the goods leave the store. It belongs to
+    # an issue, not to an addition, and it is optional: not every gate asks.
+    exit_permit_no = models.CharField(max_length=80, blank=True, default="")
 
     # The photographed voucher lives IN the database on purpose. Render's disk
     # is wiped by every deploy, so a file under MEDIA_ROOT is a broken image

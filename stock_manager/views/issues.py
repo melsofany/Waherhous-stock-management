@@ -22,6 +22,7 @@ from rest_framework.response import (
 
 from .. import documents as stock_documents
 from .. import issue_report
+from .. import document_fields
 from .. import issue_workflow
 from .. import permits as company_permits
 from ..models import (
@@ -29,7 +30,7 @@ from ..models import (
     Item,
     StockDocument,
 )
-from ..people import person_name
+from ..people import app_user_names, person_name
 from ..permissions import SITE_GROUP, is_warehouse_manager
 from .document_pages import (
     RECENT_DOCUMENTS,
@@ -182,8 +183,9 @@ def issues_page(request):
             messages.error(request, _("Choose the type of issue."))
             return HttpResponseRedirect("/issues/")
         try:
+            document_fields.validate(doc_type, request.POST)
             document = document_from_form(request, doc_type)
-        except stock_documents.DocumentError as exc:
+        except (stock_documents.DocumentError, document_fields.PaperError) as exc:
             messages.error(request, str(exc))
             return HttpResponseRedirect("/issues/")
         announce(request, document)
@@ -228,6 +230,8 @@ def issues_page(request):
             "submit_label": _("Save the issue"),
             "site_types": "site_issue,site_return",
             "show_attachments": True,
+            "paper_fields": document_fields.template_spec(),
+            "app_users": app_user_names(),
             "action_url": "/issues/",
         },
     )

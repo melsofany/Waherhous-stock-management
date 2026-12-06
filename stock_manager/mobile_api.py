@@ -245,6 +245,9 @@ def _document_payload(document, with_lines=True):
         else "",
         "location": document.location,
         "engineerName": document.engineer_name,
+        "representative": document.representative,
+        "handedBy": document.handed_by,
+        "exitPermitNo": document.exit_permit_no,
         "voucher": document.external_ref or "",
         "notes": document.notes,
         "hasPhoto": bool(document.photo),
@@ -338,6 +341,8 @@ class DocumentsView(MobileView):
                 document_date=payload["document_date"],
                 engineer_name=payload["engineer_name"],
                 representative=payload["representative"],
+                handed_by=payload["handed_by"],
+                exit_permit_no=payload["exit_permit_no"],
                 photo=payload["photo"],
                 photo_type=payload["photo_type"],
                 photo_name=payload["photo_name"],
@@ -456,6 +461,11 @@ def _document_input(request):
         "location": location,
         "representative": str(data.get("representative") or "").strip(),
         "engineer_name": engineer,
+        # The paper the web form collects, so both doors carry the same fields.
+        "handed_by": str(data.get("handed_by") or data.get("handedBy") or "").strip(),
+        "exit_permit_no": str(
+            data.get("exit_permit_no") or data.get("exitPermitNo") or ""
+        ).strip(),
         "notes": str(data.get("notes") or "").strip(),
         "document_date": _iso_date(
             data.get("documentDate") or data.get("document_date"), "تاريخ المستند"

@@ -1,4 +1,4 @@
-"""The paper each kind of addition arrives on, in one place.
+"""The paper each kind of document arrives on, in one place.
 
 Goods reach the warehouse in three ways, and each way carries different paper:
 
@@ -6,6 +6,17 @@ Goods reach the warehouse in three ways, and each way carries different paper:
   keeper who handed the goods over,
 * a supplier delivery carries a purchase order and the date it was received,
 * a site return carries the site, the engineer who returned it and its own permit.
+
+Stock leaves it in three ways, and the operator's three cases are as distinct:
+
+* a site issue carries the request number and its date, the receiver (المندوب),
+  the keeper who released it (القائم بالصرف — typed, or picked from the app's
+  users), where the goods are used, the engineer who signed, and the exit permit
+  the gate keeps (رقم توقيع إذن الخروج),
+* a transfer to another project carries the project it went to, the transfer
+  permit and its date, the keeper, the receiver and the exit permit,
+* a rejection / return to a supplier carries the supplier, the PO, the keeper,
+  the receiver and the exit permit.
 
 The form used to ask one generic set of questions («Supplier / other project»,
 «Purchase order / reference») whatever the type, so a clerk filing a transfer had
@@ -20,6 +31,7 @@ from dataclasses import dataclass
 from django.utils.translation import gettext_lazy as _
 
 from .models import StockDocument
+from .people import person_name
 
 
 @dataclass(frozen=True)
@@ -90,12 +102,89 @@ SITE_RETURN_FIELDS = (
     PaperField("notes", _("Notes")),
 )
 
-#: Types with their own paper. A type that is not here (an issue, a correction,
-#: a custody move) keeps the form it always had.
+SITE_ISSUE_FIELDS = (
+    # The site is offered, not demanded: an issue can name its place in words
+    # («بلوك 3») when the site has no account, and the server already accepts
+    # either. Choosing one is what moves that site's issued total.
+    PaperField(
+        "site",
+        _("Registered site"),
+        kind="select",
+        hint=_("Choose a site to take the quantity off its issued total."),
+    ),
+    PaperField(
+        "external_ref",
+        _("Issue request number"),
+        required=True,
+        placeholder="REQ-2026-000123",
+        hint=_("The number printed on the request. The same number cannot deduct stock twice."),
+    ),
+    PaperField("document_date", _("Request date"), required=True, kind="date"),
+    PaperField("representative", _("Receiver / representative"), required=True),
+    # The operator asked for this one to be optional twice over: a name typed by
+    # hand, or one of the app's users picked from the list.
+    PaperField(
+        "handed_by",
+        _("Released by"),
+        placeholder=_("Type a name, or pick an app user"),
+        hint=_("Optional: type the name, or choose the person from the app's users."),
+    ),
+    PaperField(
+        "location",
+        _("Place of use / installation"),
+        required=True,
+        placeholder=_("Project / block / floor"),
+    ),
+    PaperField("engineer_name", _("Engineer who signed")),
+    PaperField(
+        "exit_permit_no",
+        _("Exit permit signature number"),
+        hint=_("The gate's number written on the paper."),
+    ),
+    PaperField("notes", _("Notes")),
+)
+
+TRANSFER_OUT_FIELDS = (
+    PaperField(
+        "counterparty",
+        _("Project transferred to"),
+        required=True,
+        placeholder=_("The project the goods went to"),
+    ),
+    PaperField("reference", _("Transfer permit number"), required=True, placeholder="TR-2026-000123"),
+    PaperField("reference_date", _("Transfer permit date"), required=True, kind="date"),
+    PaperField("handed_by", _("Warehouse keeper who released it"), required=True),
+    PaperField("representative", _("Receiver / representative"), required=True),
+    PaperField(
+        "exit_permit_no",
+        _("Exit permit number"),
+        hint=_("The gate's number written on the paper."),
+    ),
+    PaperField("notes", _("Notes")),
+)
+
+SUPPLIER_RETURN_FIELDS = (
+    PaperField("counterparty", _("Supplier name"), required=True),
+    PaperField("reference", _("Purchase order number (PO)"), required=True, placeholder="PO-2026-000123"),
+    PaperField("handed_by", _("Warehouse keeper who released it"), required=True),
+    PaperField("representative", _("Receiver / representative"), required=True),
+    PaperField(
+        "exit_permit_no",
+        _("Exit permit number"),
+        hint=_("The gate's number written on the paper."),
+    ),
+    PaperField("notes", _("Notes")),
+)
+
+#: Types with their own paper. A type that is not here (a correction, a custody
+#: move) keeps the form it always had.
 FIELDS_BY_TYPE = {
     StockDocument.PROJECT_TRANSFER_IN: TRANSFER_IN_FIELDS,
     StockDocument.PO_RECEIPT: PO_RECEIPT_FIELDS,
     StockDocument.SITE_RETURN: SITE_RETURN_FIELDS,
+    StockDocument.SITE_ISSUE: SITE_ISSUE_FIELDS,
+    StockDocument.PROJECT_TRANSFER_OUT: TRANSFER_OUT_FIELDS,
+    StockDocument.SUPPLIER_RETURN: SUPPLIER_RETURN_FIELDS,
 }
 
 
@@ -158,29 +247,43 @@ def paper_rows(document):
     showing one generic word for three different sheets. ``name`` is the form
     field the row came from, so the page can leave out its generic twin.
     """
-    labels = {field.name: str(field.label) for field in (fields_for(document.doc_type) or ())}
+    spec = fields_for(document.doc_type) or ()
+    labels = {field.name: str(field.label) for field in spec}
 
     def label(name, fallback):
         return labels.get(name, str(fallback))
 
-    rows = []
+    rows = {}
 
     def add(name, fallback, value, ltr=False):
         if value:
-            rows.append({"name": name, "label": label(name, fallback), "value": value, "ltr": ltr})
+            rows[name] = {
+                "name": name,
+                "label": label(name, fallback),
+                "value": value,
+                "ltr": ltr,
+            }
 
     if document.site_id:
-        add("site", _("Site"), document.site.get_username())
+        add("site", _("Site"), person_name(document.site))
+    add("counterparty", _("Supplier / other project"), document.counterparty)
     add("location", _("Used at / installed at"), document.location)
     add("reference", _("Reference"), document.reference, ltr=True)
     if document.reference_date:
         add("reference_date", _("Permit date"), document.reference_date.isoformat(), ltr=True)
+    if document.document_date:
+        add("document_date", _("Document date"), document.document_date.isoformat(), ltr=True)
     add("handed_by", _("Handed over by"), document.handed_by)
     add("engineer_name", _("Signed by (engineer)"), document.engineer_name)
     if document.permit_date:
         add("permit_date", _("Permit date"), document.permit_date.isoformat(), ltr=True)
     add("representative", _("Representative"), document.representative)
-    return rows
+    add("exit_permit_no", _("Exit permit number"), document.exit_permit_no, ltr=True)
+
+    # The type's own order, so the page reads like the form that filled it. A
+    # type with no spec (a correction, a custody move) keeps the order above.
+    ordered = [rows.pop(field.name) for field in spec if field.name in rows]
+    return ordered + list(rows.values())
 
 
 def validate(doc_type, data):
@@ -188,5 +291,5 @@ def validate(doc_type, data):
     absent = missing(doc_type, data)
     if absent:
         raise PaperError(
-            _("The addition needs: %(fields)s.") % {"fields": "، ".join(absent)}
+            _("The document needs: %(fields)s.") % {"fields": "، ".join(absent)}
         )

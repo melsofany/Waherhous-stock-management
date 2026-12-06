@@ -340,6 +340,8 @@ class TestThePaperComesWithTheForm:
             {
                 "doc_type": StockDocument.SITE_ISSUE,
                 "site": str(shop_user.pk),
+                "external_ref": "REQ-1",
+                "representative": "المندوب",
                 "location": "بلوك 3",
                 "document_date": "2026-11-04",
                 "sku": ["SKU-1"],
