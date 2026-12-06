@@ -182,6 +182,49 @@ def decide_document(request, pk, action):
 
 
 
+@ensure_csrf_cookie
+@login_required
+def document_paper(request, pk):
+    """Correct the paper on a booked document.
+
+    The gate's number (رقم تصريح إذن الخروج) is written when the truck leaves,
+    which is after the paper is filed, so the office has to be able to write it
+    on the saved document. Only the paper changes: the lines are what the stock
+    already moved, and nothing here touches them.
+    """
+    document = StockDocument.objects.filter(pk=pk).first()
+    if document is None:
+        messages.error(request, _("Document not found."))
+        return HttpResponseRedirect("/issues/")
+    if not is_warehouse_manager(request.user):
+        messages.error(request, _("Only the warehouse manager can change the paper."))
+        return HttpResponseRedirect(f"/documents/{document.pk}/")
+    if request.method != "POST":
+        return HttpResponseRedirect(f"/documents/{document.pk}/")
+
+    names = [row["name"] for row in document_fields.edit_rows(document)]
+    header = {name: request.POST.get(name, "") for name in names if name in request.POST}
+    for date_field in ("document_date", "reference_date", "permit_date"):
+        if date_field in header:
+            header[date_field] = form_date(header[date_field])
+    # The form carries the paper only, so a required field it does not show (the
+    # registered site) is answered by what the document already says.
+    answers = {**document_fields.current_values(document), **{
+        name: (value.isoformat() if hasattr(value, "isoformat") else str(value or ""))
+        for name, value in header.items()
+    }}
+    try:
+        document_fields.validate(document.doc_type, answers)
+        stock_documents.edit_paper(document, user=request.user, header=header)
+    except (stock_documents.DocumentError, document_fields.PaperError) as exc:
+        messages.error(request, str(exc))
+        return HttpResponseRedirect(f"/documents/{document.pk}/#paperCard")
+    messages.success(
+        request, _("The paper on %(number)s was saved.") % {"number": document.number}
+    )
+    return HttpResponseRedirect(f"/documents/{document.pk}/")
+
+
 @login_required
 def document_detail(request, pk):
     """The paper behind a document: what the site wrote, and what it moved.
@@ -227,6 +270,7 @@ def document_detail(request, pk):
         line.corrected_quantity = line.quantity + line.correction_delta
     corrected_total = sum(line.corrected_quantity for line in lines)
     paper_rows = document_fields.paper_rows(document)
+    paper_edit_rows = document_fields.edit_rows(document)
     return render(
         request,
         "pages/document_detail.html",
@@ -241,6 +285,14 @@ def document_detail(request, pk):
             # The rows the type's own paper covers, so the page does not print a
             # generic twin («Supplier / other project») beside its own label.
             "paper_names": [row["name"] for row in paper_rows],
+            "paper_edit_rows": paper_edit_rows,
+            # A manager may correct the paper until the document is posted to
+            # Oracle; a type with no paper of its own has nothing to correct.
+            "can_edit_paper": (
+                is_warehouse_manager(request.user)
+                and document.oracle_posted_at is None
+                and bool(paper_edit_rows)
+            ),
             "attachments": list(document.attachments.select_related("uploaded_by")),
             "can_attach": pages_may_attach(request.user, document),
             "can_remove_attachment": is_warehouse_manager(request.user),

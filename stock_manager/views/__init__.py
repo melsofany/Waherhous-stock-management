@@ -26,7 +26,13 @@ from .document_api import (
     item_lookup_api,
     stock_documents_api,
 )
-from .document_pages import decide_document, document_detail, document_photo, stock_page
+from .document_pages import (
+    decide_document,
+    document_detail,
+    document_paper,
+    document_photo,
+    stock_page,
+)
 from .attachments import attach_pages, attachment_file, remove_page
 from .addition_changes import addition_amend, addition_edit, amendment_decide
 from .ledger import item_ledger_page
@@ -92,6 +98,7 @@ __all__ = [
     "decide_document",
     "decide_stock_document_api",
     "document_detail",
+    "document_paper",
     "document_photo",
     "export_balances_excel",
     "export_data_excel",

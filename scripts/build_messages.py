@@ -1435,6 +1435,13 @@ ARABIC.update(
         "Warehouse keeper who released it": "أمين المخزن القائم بالصرف",
         "Exit permit number": "رقم تصريح إذن الخروج",
         "The gate's number written on the paper.": "رقم تصريح إذن الخروج المكتوب على الورق.",
+        "The gate's number on the paper. It can be filled after saving.": "رقم تصريح إذن الخروج المكتوب على الورق. يمكن إدخاله بعد الحفظ.",
+        # --- correcting the paper on a saved document -------------------------
+        "Correct the paper": "تصحيح الورق",
+        "Fix a number, a name or a date on this document. The quantities and the stock do not change.": "صحّح رقمًا أو اسمًا أو تاريخًا على المستند. الكميات والمخزون ما بيتغيروش.",
+        "Save the paper": "حفظ الورق",
+        "Only the warehouse manager can change the paper.": "أمين المخزن بس هو اللي يعدّل الورق.",
+        "The paper on %(number)s was saved.": "تم حفظ ورق المستند %(number)s.",
         "Permit date": "تاريخ الإذن",
         "Handed over by": "القائم بالتسليم",
         "The date on the transfer permit or the purchase order.": "تاريخ إذن التحويل أو أمر الشراء.",

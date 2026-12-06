@@ -586,6 +586,9 @@ msgstr "عدد النسخ لكل صنف"
 msgid "Copy these lines into the company voucher book, then record each voucher number in the app."
 msgstr "انقل هذه البنود في دفتر إذن الصرف المعتمد من الشركة، ثم سجّل رقم كل إذن في البرنامج."
 
+msgid "Correct the paper"
+msgstr "تصحيح الورق"
+
 msgid "Correct the quantities"
 msgstr "تصحيح الكميات"
 
@@ -1026,6 +1029,9 @@ msgstr "البحث عن إضافة"
 
 msgid "First name"
 msgstr "الاسم الأول"
+
+msgid "Fix a number, a name or a date on this document. The quantities and the stock do not change."
+msgstr "صحّح رقمًا أو اسمًا أو تاريخًا على المستند. الكميات والمخزون ما بيتغيروش."
 
 msgid "For a site issue, type the number printed on the request. The same number cannot deduct stock twice."
 msgstr "عند الصرف لموقع اكتب الرقم المطبوع على طلب الصرف. لا يمكن لنفس الرقم أن يخصم من المخزون مرتين."
@@ -1807,6 +1813,9 @@ msgstr "اعتماد التعديل من صلاحية أمين المخزن فق
 msgid "Only the warehouse manager can change an addition."
 msgstr "تعديل الإضافة لمدير المخزن فقط."
 
+msgid "Only the warehouse manager can change the paper."
+msgstr "أمين المخزن بس هو اللي يعدّل الورق."
+
 msgid "Only the warehouse manager can correct an addition."
 msgstr "تصحيح الإضافة لمدير المخزن فقط."
 
@@ -2398,6 +2407,9 @@ msgstr "حفظ الصرف"
 msgid "Save the item card data"
 msgstr "حفظ بيانات كارت الصنف"
 
+msgid "Save the paper"
+msgstr "حفظ الورق"
+
 msgid "Save the permits"
 msgstr "حفظ الأذون"
 
@@ -2875,6 +2887,9 @@ msgstr "الملف أكبر من 10 ميجابايت."
 msgid "The file must match the exported layout."
 msgstr "يجب أن يطابق الملف تنسيق التصدير."
 
+msgid "The gate's number on the paper. It can be filled after saving."
+msgstr "رقم تصريح إذن الخروج المكتوب على الورق. يمكن إدخاله بعد الحفظ."
+
 msgid "The gate's number written on the paper."
 msgstr "رقم تصريح إذن الخروج المكتوب على الورق."
 
@@ -2949,6 +2964,9 @@ msgstr "الرقم المكتوب في دفتر إذن الصرف"
 
 msgid "The old .xls format is not supported. Save the sheet as .xlsx or .csv."
 msgstr "صيغة .xls القديمة غير مدعومة. احفظ الشيت بصيغة .xlsx أو .csv."
+
+msgid "The paper on %(number)s was saved."
+msgstr "تم حفظ ورق المستند %(number)s."
 
 msgid "The papers attached"
 msgstr "المستندات المرفقة"
