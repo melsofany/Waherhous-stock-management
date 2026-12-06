@@ -417,6 +417,10 @@ class TestDocumentPages:
             {
                 "doc_type": StockDocument.SITE_ISSUE,
                 "site": str(shop_user.id),
+                "external_ref": "REQ-9",
+                "document_date": "2026-11-02",
+                "representative": "المندوب",
+                "location": "بلوك 2",
                 "sku": ["SKU-1"],
                 "quantity": ["3"],
             },
@@ -547,6 +551,10 @@ class TestUnitOfMeasure:
             {
                 "doc_type": StockDocument.SITE_ISSUE,
                 "site": shop_user.id,
+                "external_ref": "REQ-7",
+                "document_date": "2026-11-03",
+                "representative": "المندوب",
+                "location": "بلوك 1",
                 "sku": "SKU-1",
                 "quantity": "2",
                 "unit": "كرتونة",

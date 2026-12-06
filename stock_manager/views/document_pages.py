@@ -96,6 +96,8 @@ def document_from_form(request, doc_type, *, pending=None):
         reference_date=form_date(request.POST.get("reference_date")),
         permit_date=form_date(request.POST.get("permit_date")),
         handed_by=request.POST.get("handed_by", ""),
+        # The gate's own number on an issue (رقم تصريح إذن الخروج).
+        exit_permit_no=request.POST.get("exit_permit_no", ""),
     )
 
 
@@ -224,6 +226,7 @@ def document_detail(request, pk):
         line.correction_delta = delta.get(line.sku, 0)
         line.corrected_quantity = line.quantity + line.correction_delta
     corrected_total = sum(line.corrected_quantity for line in lines)
+    paper_rows = document_fields.paper_rows(document)
     return render(
         request,
         "pages/document_detail.html",
@@ -234,7 +237,10 @@ def document_detail(request, pk):
             "pending_change": pending_change,
             "corrected_total": corrected_total,
             "has_photo": bool(document.photo),
-            "paper_rows": document_fields.paper_rows(document),
+            "paper_rows": paper_rows,
+            # The rows the type's own paper covers, so the page does not print a
+            # generic twin («Supplier / other project») beside its own label.
+            "paper_names": [row["name"] for row in paper_rows],
             "attachments": list(document.attachments.select_related("uploaded_by")),
             "can_attach": pages_may_attach(request.user, document),
             "can_remove_attachment": is_warehouse_manager(request.user),

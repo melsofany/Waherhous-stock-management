@@ -886,6 +886,9 @@ msgstr "المهندس"
 msgid "Engineer who returned it"
 msgstr "المهندس القائم بالارتجاع"
 
+msgid "Engineer who signed"
+msgstr "المهندس القائم بالتوقيع"
+
 msgid "English name"
 msgstr "الاسم الإنجليزي"
 
@@ -987,6 +990,12 @@ msgstr "تبادل بيانات المخزن والمواقع في ملف Excel"
 
 msgid "Existing internal code (optional)"
 msgstr "كود داخلي موجود (اختياري)"
+
+msgid "Exit permit number"
+msgstr "رقم تصريح إذن الخروج"
+
+msgid "Exit permit signature number"
+msgstr "رقم توقيع إذن الخروج"
 
 msgid "Export"
 msgstr "تصدير"
@@ -1188,6 +1197,9 @@ msgstr "تسجيل إذن الصرف في الأوراكل"
 
 msgid "Issue permits not posted to Oracle"
 msgstr "إذون صرف لم تُسجل في الأوراكل"
+
+msgid "Issue request number"
+msgstr "رقم طلب الصرف"
 
 msgid "Issue stock to a site and it appears here."
 msgstr "اصرف مخزونًا لموقع وسيظهر هنا."
@@ -1840,6 +1852,9 @@ msgstr "العمليات"
 msgid "Optional"
 msgstr "اختياري"
 
+msgid "Optional: type the name, or choose the person from the app's users."
+msgstr "اختياري: اكتب الاسم، أو اختر الشخص من مستخدمي تطبيق الأندرويد."
+
 msgid "Oracle"
 msgstr "الأوراكل"
 
@@ -1987,6 +2002,9 @@ msgstr "صورة أو سكان الإذن (اختياري)"
 msgid "Photographed document"
 msgstr "المستند المصوَّر"
 
+msgid "Place of use / installation"
+msgstr "مكان الاستخدام أو التركيب"
+
 msgid "Please confirm"
 msgstr "برجاء التأكيد"
 
@@ -2058,6 +2076,9 @@ msgstr "اسم المشروع"
 
 msgid "Project transferred from"
 msgstr "المشروع المحوّل منه"
+
+msgid "Project transferred to"
+msgstr "المشروع المحوّل له"
 
 msgid "Publish"
 msgstr "نشر"
@@ -2149,6 +2170,9 @@ msgstr "استلمه"
 msgid "Receiver"
 msgstr "المستلم"
 
+msgid "Receiver / representative"
+msgstr "المستلم / المندوب"
+
 msgid "Receiver name"
 msgstr "اسم المستلم"
 
@@ -2206,6 +2230,9 @@ msgstr "رفض"
 msgid "Refuse the change"
 msgstr "رفض التعديل"
 
+msgid "Registered site"
+msgstr "الموقع المسجّل"
+
 msgid "Registered site (optional)"
 msgstr "الموقع المسجّل في القائمة (اختياري)"
 
@@ -2220,6 +2247,9 @@ msgstr "مرفوض / مرتجع للمورد"
 
 msgid "Release notes"
 msgstr "ملاحظات الإصدار"
+
+msgid "Released by"
+msgstr "القائم بالصرف"
 
 msgid "Remaining attempts: 0."
 msgstr "المحاولات المتبقية: 0."
@@ -2259,6 +2289,9 @@ msgstr "الطلب %(code)s: لا يمكن صرف %(issued)s والموقع طل
 
 msgid "Request %(number)s was approved and deducted from the warehouse."
 msgstr "تم اعتماد الطلب %(number)s وخصمه من المخزن."
+
+msgid "Request date"
+msgstr "تاريخ الطلب"
 
 msgid "Request items from the warehouse to build your site stock."
 msgstr "اطلب أصنافًا من المخزن لبناء مخزون موقعك."
@@ -2746,9 +2779,6 @@ msgstr "المحاسب يقرأ هذه الجملة بجانب التصحيح."
 msgid "The addition is approved and its stock has moved, so this page does not rewrite it: the change is booked as a correction document that points at this addition. Type a line's right quantity (0 removes it), or add a line that was missing."
 msgstr "الإضافة معتمدة والمخزون تحرّك، فهذه الصفحة لا تعيد كتابتها: التغيير يُسجَّل مستند تصحيح يشير إلى هذه الإضافة. اكتب الكمية الصحيحة للبند (0 يحذفه)، أو أضف بندًا كان ناقصًا."
 
-msgid "The addition needs: %(fields)s."
-msgstr "الإضافة ناقصة البيانات دي: %(fields)s"
-
 msgid "The addition was saved."
 msgstr "تم حفظ الإضافة."
 
@@ -2833,6 +2863,9 @@ msgstr "التاريخ المكتوب على الورقة، وليس تاريخ 
 msgid "The device was cleared from %(name)s. They can sign in on a new phone now."
 msgstr "تم مسح الجهاز من حساب %(name)s. يقدر يدخل من هاتف جديد الآن."
 
+msgid "The document needs: %(fields)s."
+msgstr "المستند ناقص البيانات دي: %(fields)s"
+
 msgid "The download address must start with https:// or with /."
 msgstr "يجب أن يبدأ عنوان التنزيل بـ https:// أو بـ /."
 
@@ -2841,6 +2874,9 @@ msgstr "الملف أكبر من 10 ميجابايت."
 
 msgid "The file must match the exported layout."
 msgstr "يجب أن يطابق الملف تنسيق التصدير."
+
+msgid "The gate's number written on the paper."
+msgstr "رقم تصريح إذن الخروج المكتوب على الورق."
 
 msgid "The holder's national ID: 14 digits."
 msgstr "الرقم القومي للمستلم: 14 رقمًا."
@@ -2902,6 +2938,9 @@ msgstr "الرقم المطبوع على الورق. لا يمكن أن يستخ
 msgid "The number printed on the request"
 msgstr "الرقم المطبوع على الطلب"
 
+msgid "The number printed on the request. The same number cannot deduct stock twice."
+msgstr "الرقم المكتوب على الطلب. نفس الرقم ما يخصمش المخزون مرتين."
+
 msgid "The number written on the paper. It can be filled after saving."
 msgstr "الرقم المكتوب على الورق. يمكن إدخاله بعد الحفظ."
 
@@ -2958,6 +2997,9 @@ msgstr "المكان المكتوب على إذن الارتجاع."
 
 msgid "The project the goods came from"
 msgstr "اسم المشروع اللي جت منه البضاعة"
+
+msgid "The project the goods went to"
+msgstr "اسم المشروع اللي راحت له البضاعة"
 
 msgid "The quantity must be a whole number."
 msgstr "الكمية يجب أن تكون عددًا صحيحًا."
@@ -3181,6 +3223,9 @@ msgstr "النقل متاح"
 msgid "Type"
 msgstr "النوع"
 
+msgid "Type a name, or pick an app user"
+msgstr "اكتب اسمًا، أو اختر من مستخدمي التطبيق"
+
 msgid "Type an item code."
 msgstr "اكتب كود الصنف."
 
@@ -3369,6 +3414,9 @@ msgstr "أمين المخزن"
 
 msgid "Warehouse keeper who handed it over"
 msgstr "أمين المخزن القائم بالتحويل"
+
+msgid "Warehouse keeper who released it"
+msgstr "أمين المخزن القائم بالصرف"
 
 msgid "Warehouse maintenance is in progress."
 msgstr "صيانة المخزن جارية."

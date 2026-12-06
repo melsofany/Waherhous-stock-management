@@ -52,6 +52,12 @@ class TestUnitOnTheIssueForm:
 
         page.select_option("#docType", "site_issue")
         page.select_option("#siteSelect", label="shop1")
+        # An issue carries its paper: the request number, its date, the receiver
+        # and the place of use are what the form refuses to book without.
+        page.fill('input[name="external_ref"]', "REQ-1002")
+        page.fill('input[name="document_date"]', "2026-11-01")
+        page.fill('input[name="representative"]', "المندوب")
+        page.fill('input[name="location"]', "بلوك 3")
         page.fill('input[name="sku"]', "NSCOM-1002")
         page.fill('input[name="unit"]', "متر")
         page.fill('input[name="quantity"]', "5")

@@ -29,7 +29,7 @@ from ..models import (
     Item,
     StockDocument,
 )
-from ..people import person_name
+from ..people import app_user_names, person_name
 from ..permissions import is_warehouse_manager
 from ..units import UnitError, to_stock
 from .addition_changes import additions_search
@@ -292,6 +292,7 @@ def receipts_page(request):
             # select included: a return names its place in words.
             "site_types": "",
             "show_attachments": True,
+            "app_users": app_user_names(),
             "paper_fields": document_fields.template_spec(),
             "action_url": "/receipts/",
         },

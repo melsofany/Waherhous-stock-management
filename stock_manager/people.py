@@ -45,3 +45,20 @@ def person_initial(user):
     """The avatar letter: the person's, not the login's."""
     name = person_name(user)
     return name[:1].upper() if name and name != "—" else "?"
+
+
+def app_user_names():
+    """The names of the people who can sign in from the phone.
+
+    «القائم بالصرف» is typed by hand or picked from this list: the app's users are
+    the warehouse staff the operator knows by name, and the field stays free text
+    because the person who released the goods is not always one of them.
+    """
+    from django.contrib.auth.models import User
+
+    users = (
+        User.objects.filter(mobile_profile__isnull=False, is_active=True)
+        .only("username", "first_name", "last_name")
+        .order_by("first_name", "last_name", "username")
+    )
+    return sorted({person_name(user) for user in users}, key=str.lower)
