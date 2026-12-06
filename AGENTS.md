@@ -1479,7 +1479,44 @@ the gate's number (رقم تصريح إذن الخروج) had nowhere to go at a
   `exitPermitNo`, so the app can collect them when it is taught to.
 - **Uploading a page after saving** is the same attachments card on the document
   page: the paper can be scanned once the truck is gone.
-- Tests: `tests/test_issue_paper_fields.py` (17) pins the three field sets and
+- Tests: `tests/test_issue_paper_fields.py` (27) pins the three field sets and
   their order, the booking of each case, the Arabic refusal, the page labels, the
-  row order, and the page attached after saving. Full suite: **1183 passed,
+  row order, the page attached after saving, and the paper correction below.
+
+## تصحيح الورق: the gate's number is written after the truck leaves
+
+The operator's second ask on the same screen: «رقم تصريح إذن الخروج» is written at
+the gate, which is after the paper is filed — and an issue had no edit page, so a
+number that arrived late had nowhere to go.
+
+- **`documents.edit_paper()`** is the only writer of a booked document's paper.
+  It shares `_apply_paper()` with `edit_addition()` (one normalization, one
+  `external_ref` uniqueness check), and **never touches the lines or the stock**:
+  a corrected number must never become a corrected quantity.
+- **`POST /documents/<pk>/paper/`**, manager only, refuses a document already
+  posted to Oracle. The card on the document page (`#paperCard`, a `<details>`)
+  is shown only where the form can work: a manager, not posted, and a type that
+  has a spec of its own.
+- **`document_fields.edit_rows()`** is the card: the type's own fields, in the
+  type's own order, with what the document already says. `CORRECTABLE` excludes
+  **the site** — moving an issue to another site moves that site's issued total,
+  which is not a correction.
+- **A required field cannot be blanked** from the card: the POST is validated
+  against the saved values merged with what was submitted, so «رقم طلب الصرف»
+  cannot be emptied by saving the card. The whole POST is refused, never half
+  applied.
+- **`exit_permit_no` is `later=True` again** (it was not, while nothing could
+  write it): the hint «يمكن إدخاله بعد الحفظ» is a promise the page now keeps.
+  That is the rule to keep — a hint may not promise a screen that does not exist.
+- **A multi-line `{# … #}` is printed, not ignored.** The card's note was written
+  that way and appeared on the page in Arabic; it is `{% comment %}` now, and
+  `test_the_page_prints_no_template_comment` fails if a `{#` reaches the HTML.
+- Verified in the browser, Arabic RTL: «تصحيح الورق» opens with the saved values,
+  the gate number is typed and saved («تم حفظ ورق المستند ISS-2026-0001.»), the
+  row changes, the lines and the item's balance do not.
+- Tests: 9 in `TestCorrectingThePaper` (the late gate number, the audit entry,
+  the form's values, the shop user refused and shown no form, a required field
+  not blanked, another document's number refused, Oracle-posted closed, no card
+  for a type without paper, no printed comment). Two of them fail when the
+  manager check or the validation is removed. Full suite: **1193 passed,
   3 skipped**.

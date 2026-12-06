@@ -139,7 +139,8 @@ SITE_ISSUE_FIELDS = (
     PaperField(
         "exit_permit_no",
         _("Exit permit signature number"),
-        hint=_("The gate's number written on the paper."),
+        hint=_("The gate's number on the paper. It can be filled after saving."),
+        later=True,
     ),
     PaperField("notes", _("Notes")),
 )
@@ -158,7 +159,8 @@ TRANSFER_OUT_FIELDS = (
     PaperField(
         "exit_permit_no",
         _("Exit permit number"),
-        hint=_("The gate's number written on the paper."),
+        hint=_("The gate's number on the paper. It can be filled after saving."),
+        later=True,
     ),
     PaperField("notes", _("Notes")),
 )
@@ -171,7 +173,8 @@ SUPPLIER_RETURN_FIELDS = (
     PaperField(
         "exit_permit_no",
         _("Exit permit number"),
-        hint=_("The gate's number written on the paper."),
+        hint=_("The gate's number on the paper. It can be filled after saving."),
+        later=True,
     ),
     PaperField("notes", _("Notes")),
 )
@@ -284,6 +287,56 @@ def paper_rows(document):
     # type with no spec (a correction, a custody move) keeps the order above.
     ordered = [rows.pop(field.name) for field in spec if field.name in rows]
     return ordered + list(rows.values())
+
+
+#: The paper fields the document page lets the office correct. The site is not
+#: one of them: moving an issue to another site moves that site's issued total,
+#: which is a different question from correcting a number.
+CORRECTABLE = (
+    "external_ref",
+    "counterparty",
+    "reference",
+    "reference_date",
+    "document_date",
+    "permit_date",
+    "handed_by",
+    "representative",
+    "engineer_name",
+    "location",
+    "exit_permit_no",
+    "notes",
+)
+
+
+def current_values(document):
+    """What the saved document already answers, as the form would post it."""
+    values = {}
+    for field in fields_for(document.doc_type) or ():
+        if field.name == "site":
+            values["site"] = str(document.site_id or "")
+            continue
+        value = getattr(document, field.name, "")
+        values[field.name] = (
+            value.isoformat() if hasattr(value, "isoformat") else str(value or "")
+        )
+    return values
+
+
+def edit_rows(document):
+    """The paper as the document page shows it for correction, in its order."""
+    values = current_values(document)
+    return [
+        {
+            "name": field.name,
+            "label": str(field.label),
+            "kind": field.kind,
+            "required": field.required,
+            "hint": str(field.hint),
+            "value": values.get(field.name, ""),
+        }
+        for field in fields_for(document.doc_type) or ()
+        if field.name in CORRECTABLE
+    ]
 
 
 def validate(doc_type, data):

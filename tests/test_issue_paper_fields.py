@@ -84,9 +84,8 @@ class TestTheThreeCases:
         assert field.required is False
         assert "app" in str(field.hint)
 
-    def test_the_gate_number_is_optional_and_promises_no_later_edit(self):
-        # An issue has no edit page, so nothing may say "fill it after saving":
-        # a hint the product cannot honour is worse than no hint.
+    def test_the_gate_number_may_be_written_after_saving(self):
+        # The document page carries the paper edit, so the promise is kept.
         for doc_type in StockDocument.ISSUE_TYPES:
             field = next(
                 field
@@ -94,7 +93,7 @@ class TestTheThreeCases:
                 if field.name == "exit_permit_no"
             )
             assert field.required is False
-            assert field.later is False
+            assert field.later is True
 
 
 class TestTheForm:
@@ -393,3 +392,174 @@ class TestThePaperAfterSaving:
         )
 
         assert DocumentAttachment.objects.filter(document=document).count() == 1
+
+
+class TestCorrectingThePaper:
+    """The gate's number is written when the truck leaves, after the filing."""
+
+    def _booked_issue(self, client, manager, shop_user, make_item, **paper):
+        make_item(sku="SKU-1", quantity=20)
+        client.force_login(manager)
+        client.post(
+            ISSUE,
+            {
+                "doc_type": StockDocument.SITE_ISSUE,
+                "site": str(shop_user.pk),
+                "sku": ["SKU-1"],
+                "quantity": ["3"],
+                **SITE_PAPER,
+                **paper,
+            },
+        )
+        return StockDocument.objects.get()
+
+    def test_the_gate_number_is_written_after_saving(
+        self, client, manager, shop_user, make_item, settings
+    ):
+        document = self._booked_issue(client, manager, shop_user, make_item)
+        assert document.exit_permit_no == ""
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ar"
+
+        client.post(
+            f"/documents/{document.pk}/paper/",
+            {**SITE_PAPER, "exit_permit_no": "GATE-9000", "handed_by": "Hassan Fathy"},
+        )
+
+        document.refresh_from_db()
+        assert document.exit_permit_no == "GATE-9000"
+        assert document.handed_by == "Hassan Fathy"
+        # The paper changed; nothing else did.
+        assert document.lines.count() == 1
+        assert document.total_quantity == 3
+        item = document.lines.get().item
+        assert item.quantity == 17
+
+    def test_the_change_is_on_the_audit_trail(
+        self, client, manager, shop_user, make_item
+    ):
+        from stock_manager.models import AuditEvent
+
+        document = self._booked_issue(client, manager, shop_user, make_item)
+
+        client.post(f"/documents/{document.pk}/paper/", {**SITE_PAPER, "exit_permit_no": "G-1"})
+
+        event = AuditEvent.objects.filter(action=AuditEvent.DOCUMENT_EDITED).first()
+        assert event is not None
+        assert document.number in event.description
+        assert "exit_permit_no" in event.description
+
+    def test_the_form_opens_with_what_the_document_says(
+        self, client, manager, shop_user, make_item
+    ):
+        document = self._booked_issue(
+            client, manager, shop_user, make_item, exit_permit_no="GATE-1"
+        )
+
+        page = client.get(f"/documents/{document.pk}/").content.decode()
+
+        assert f'action="/documents/{document.pk}/paper/"' in page
+        assert 'value="GATE-1"' in page
+        assert 'value="REQ-2026-0101"' in page
+        assert 'value="2026-11-20"' in page
+
+    def test_a_site_user_cannot_change_the_paper(
+        self, client, manager, shop_user, make_item
+    ):
+        document = self._booked_issue(client, manager, shop_user, make_item)
+        client.force_login(shop_user)
+
+        client.post(f"/documents/{document.pk}/paper/", {**SITE_PAPER, "exit_permit_no": "X"})
+
+        document.refresh_from_db()
+        assert document.exit_permit_no == ""
+
+    def test_the_site_user_does_not_see_the_form(
+        self, client, manager, shop_user, make_item
+    ):
+        document = self._booked_issue(client, manager, shop_user, make_item)
+        client.force_login(shop_user)
+
+        page = client.get(f"/documents/{document.pk}/").content.decode()
+
+        assert f'action="/documents/{document.pk}/paper/"' not in page
+
+    def test_a_required_field_cannot_be_blanked(
+        self, client, manager, shop_user, make_item, settings
+    ):
+        document = self._booked_issue(client, manager, shop_user, make_item)
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ar"
+
+        response = client.post(
+            f"/documents/{document.pk}/paper/",
+            {**SITE_PAPER, "external_ref": "", "exit_permit_no": "GATE-2"},
+            follow=True,
+        )
+
+        document.refresh_from_db()
+        assert document.external_ref == "REQ-2026-0101"
+        assert document.exit_permit_no == ""
+        assert "رقم طلب الصرف" in response.content.decode()
+
+    def test_the_number_of_another_document_is_refused(
+        self, client, manager, shop_user, make_item, settings
+    ):
+        document = self._booked_issue(client, manager, shop_user, make_item)
+        other = StockDocument.objects.create(
+            doc_type=StockDocument.SITE_ISSUE,
+            direction=StockDocument.OUT,
+            external_ref="REQ-OTHER",
+            created_by=manager,
+        )
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ar"
+
+        response = client.post(
+            f"/documents/{document.pk}/paper/",
+            {**SITE_PAPER, "external_ref": "REQ-OTHER"},
+            follow=True,
+        )
+
+        document.refresh_from_db()
+        assert document.external_ref == "REQ-2026-0101"
+        assert other.number in response.content.decode()
+
+    def test_a_document_posted_to_oracle_is_closed_to_correction(
+        self, client, manager, shop_user, make_item
+    ):
+        from django.utils import timezone
+
+        document = self._booked_issue(client, manager, shop_user, make_item)
+        StockDocument.objects.filter(pk=document.pk).update(oracle_posted_at=timezone.now())
+
+        page = client.get(f"/documents/{document.pk}/").content.decode()
+        assert f'action="/documents/{document.pk}/paper/"' not in page
+
+        client.post(f"/documents/{document.pk}/paper/", {**SITE_PAPER, "exit_permit_no": "X"})
+        document.refresh_from_db()
+        assert document.exit_permit_no == ""
+
+    def test_the_page_prints_no_template_comment(
+        self, client, manager, shop_user, make_item
+    ):
+        # A multi-line `{# … #}` is not a comment in Django: it is printed. The
+        # page must not show the note that explains the card.
+        document = self._booked_issue(client, manager, shop_user, make_item)
+
+        page = client.get(f"/documents/{document.pk}/").content.decode()
+
+        assert "{#" not in page
+        assert "correctable" not in page
+
+    def test_a_type_without_its_own_paper_has_no_form(
+        self, client, manager, make_item
+    ):
+        make_item(sku="SKU-1", quantity=10)
+        document = StockDocument.objects.create(
+            doc_type=StockDocument.CORRECTION_OUT,
+            direction=StockDocument.OUT,
+            created_by=manager,
+        )
+        client.force_login(manager)
+
+        page = client.get(f"/documents/{document.pk}/").content.decode()
+
+        assert f'action="/documents/{document.pk}/paper/"' not in page

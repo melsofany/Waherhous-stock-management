@@ -34,6 +34,7 @@ from .views import (
     issues_page,
     decide_document,
     document_detail,
+    document_paper,
     document_photo,
     attach_pages,
     attachment_file,
@@ -207,6 +208,8 @@ urlpatterns = [
     # The paper behind a document: header, lines and the photographed voucher.
     path("documents/<int:pk>/", document_detail, name="document_detail"),
     path("documents/<int:pk>/edit/", addition_edit, name="addition_edit"),
+    # The paper on a saved document: the gate's number is written after it left.
+    path("documents/<int:pk>/paper/", document_paper, name="document_paper"),
     path("documents/<int:pk>/amend/", addition_amend, name="addition_amend"),
     path(
         "documents/<int:pk>/amend/decide/",

@@ -541,30 +541,86 @@ def edit_addition(document, *, user, header: dict, lines=None) -> StockDocument:
                 "An approved addition cannot change its lines; its stock has already moved."
             )
 
-        for field in EDITABLE_ADDITION_FIELDS:
-            if field not in header:
-                continue
-            value = header[field]
-            if isinstance(value, str):
-                value = value.strip()
-                if field == "location":
-                    value = value[:200]
-                elif field in ("engineer_name", "representative", "handed_by"):
-                    value = value[:120]
-            if field == "external_ref":
-                # The paper number is unique across documents: an empty one is
-                # stored as NULL, and a taken one names the document holding it.
-                value = (value or "")[:80] or None
-                if value and value != current.external_ref:
-                    other = _existing_by_reference(value)
-                    if other is not None and other.pk != current.pk:
-                        raise DocumentError(
-                            _("Document number %(ref)s is already on %(number)s.")
-                            % {"ref": value, "number": other.number}
-                        )
-            if getattr(current, field) != value:
-                setattr(current, field, value)
-                changed.append(field)
+        changed.extend(_apply_paper(current, header, EDITABLE_ADDITION_FIELDS))
+        if changed:
+            current.save()
+            record(
+                user=user,
+                action=AuditEvent.DOCUMENT_EDITED,
+                entity="stock_document",
+                entity_id=current.pk,
+                description=f"{current.number}: " + ", ".join(changed),
+            )
+    current.refresh_from_db()
+    return current
+
+
+#: The paper a booked document can correct after saving. None of it moves
+#: stock: the lines and the type are what the movement is, the paper is what the
+#: office keeps, and the gate's number (رقم تصريح إذن الخروج) is often written
+#: once the truck is at the gate.
+EDITABLE_PAPER_FIELDS = (
+    "external_ref",
+    "counterparty",
+    "reference",
+    "reference_date",
+    "document_date",
+    "permit_date",
+    "handed_by",
+    "representative",
+    "engineer_name",
+    "location",
+    "exit_permit_no",
+    "notes",
+)
+
+
+def _apply_paper(current, header: dict, fields) -> list:
+    """Write the paper fields the submission carried, and say which changed."""
+    changed = []
+    for field in fields:
+        if field not in header:
+            continue
+        value = header[field]
+        if isinstance(value, str):
+            value = value.strip()
+            if field == "location":
+                value = value[:200]
+            elif field in ("engineer_name", "representative", "handed_by"):
+                value = value[:120]
+            elif field == "exit_permit_no":
+                value = value[:80]
+        if field == "external_ref":
+            # The paper number is unique across documents: an empty one is
+            # stored as NULL, and a taken one names the document holding it.
+            value = (value or "")[:80] or None
+            if value and value != current.external_ref:
+                other = _existing_by_reference(value)
+                if other is not None and other.pk != current.pk:
+                    raise DocumentError(
+                        _("Document number %(ref)s is already on %(number)s.")
+                        % {"ref": value, "number": other.number}
+                    )
+        if getattr(current, field) != value:
+            setattr(current, field, value)
+            changed.append(field)
+    return changed
+
+
+def edit_paper(document, *, user, header: dict) -> StockDocument:
+    """Correct the paper on a booked document, without touching its stock.
+
+    The operator writes the gate's number when the truck leaves, sometimes after
+    the paper is filed. Only the paper changes here: the lines stay as they were
+    approved, so a corrected number can never become a corrected quantity.
+    """
+    with transaction.atomic():
+        current = StockDocument.objects.select_for_update().get(pk=document.pk)
+        if current.oracle_posted_at is not None:
+            raise DocumentError(
+                "This document is already posted to Oracle and cannot be changed."
+            )
+        changed = _apply_paper(current, header, EDITABLE_PAPER_FIELDS)
         if changed:
             current.save()
             record(
