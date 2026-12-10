@@ -150,6 +150,21 @@ class TestItemUpdate:
         assert item.quantity == 42
         assert item.retail_price == Decimal("3.75")
 
+    def test_the_arabic_name_is_editable_and_audited(self, manager_client, make_item):
+        from stock_manager.models import AuditEvent
+
+        make_item(sku="UPD", arabic_name="قديم")
+        response = manager_client.put(
+            "/api/items/UPD/",
+            {"sku": "UPD", "arabic_name": "أسمنت بورتلاندي"},
+            format="json",
+        )
+
+        assert response.status_code == 200
+        assert Item.objects.get(sku="UPD").arabic_name == "أسمنت بورتلاندي"
+        event = AuditEvent.objects.filter(action=AuditEvent.ITEM_UPDATED).latest("id")
+        assert "arabic_name" in event.description
+
     def test_updating_inactive_item_reactivates_it(self, manager_client, make_item):
         make_item(sku="OLD", is_active=False)
         response = manager_client.put(

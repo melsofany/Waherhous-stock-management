@@ -27,33 +27,66 @@ class TestTheTwoPages:
 
         # The shell states the reader once, on every page.
         expect(page.locator(".sap-user__name")).to_have_text("manager")
-        # Managers get the maintenance toggle, add-item panel and editable rows.
+        # Managers get the maintenance toggle and one edit button per row; the
+        # rows themselves are read-only (the dialog is the only way in).
         expect(page.locator("#updateModeSwitch")).to_be_visible()
+        expect(page.locator("#itemTable1")).to_contain_text("Widget")
+        expect(page.locator("#itemTable1 input[data-field]")).to_have_count(0)
         expect(
-            page.locator('#itemTable1 input[data-sku="SKU-1"][data-field="description"]')
-        ).to_have_value("Widget")
+            page.locator('#itemTable1 .edit-item-btn[data-sku="SKU-1"]')
+        ).to_be_visible()
         # A manager does not request stock from itself.
         expect(page.locator("#submitTransferRequest")).to_have_count(0)
 
-    def test_manager_edits_the_oracle_code_from_the_stock_table(
+    def test_manager_edits_the_oracle_code_in_the_items_own_dialog(
         self, page, live_server, login, manager, app_config, make_item
     ):
         make_item(sku="OLD-CODE", description="Widget")
         login("manager")
         page.goto(f"{live_server.url}/stock/")
 
-        field = page.locator(
-            '#itemTable1 input[data-sku="OLD-CODE"][data-field="sku"]'
-        )
+        page.click('#itemTable1 .edit-item-btn[data-sku="OLD-CODE"]')
+        expect(page.locator("#itemEditDialog")).to_be_visible()
+        field = page.locator("#itemEditSku")
         expect(field).to_have_value("OLD-CODE")
         field.fill("NEW-CODE")
-        field.blur()
+        page.click("#itemEditSave")
 
-        expect(
-            page.locator('#itemTable1 input[data-sku="NEW-CODE"][data-field="sku"]')
-        ).to_be_visible()
+        expect(page.locator('#itemTable1 td.sap-table__sku', has_text="NEW-CODE")).to_be_visible()
         assert Item.objects.filter(pk="NEW-CODE").exists()
         assert not Item.objects.filter(pk="OLD-CODE").exists()
+
+    def test_only_the_requested_item_opens_for_editing(
+        self, page, live_server, login, manager, app_config, make_item
+    ):
+        make_item(sku="SKU-1", description="Widget", arabic_name="ودجت")
+        make_item(sku="SKU-2", description="Gadget", arabic_name="جادجت")
+        login("manager")
+        page.goto(f"{live_server.url}/stock/")
+
+        page.click('#itemTable1 .edit-item-btn[data-sku="SKU-1"]')
+
+        # One dialog, naming the one item that was asked for.
+        expect(page.locator("#itemEditDialog")).to_have_count(1)
+        expect(page.locator("#itemEditMeta")).to_contain_text("SKU-1")
+        expect(page.locator("#itemEditDescription")).to_have_value("Widget")
+        expect(page.locator("#itemEditArabic")).to_have_value("ودجت")
+        # The other row is untouched, and nothing is written until Save.
+        assert Item.objects.get(pk="SKU-2").arabic_name == "جادجت"
+
+    def test_the_arabic_name_is_saved_from_the_dialog(
+        self, page, live_server, login, manager, app_config, make_item
+    ):
+        make_item(sku="SKU-1", description="Widget")
+        login("manager")
+        page.goto(f"{live_server.url}/stock/")
+
+        page.click('#itemTable1 .edit-item-btn[data-sku="SKU-1"]')
+        page.fill("#itemEditArabic", "قطعة جديدة")
+        page.click("#itemEditSave")
+
+        expect(page.locator("#itemTable1")).to_contain_text("قطعة جديدة")
+        assert Item.objects.get(pk="SKU-1").arabic_name == "قطعة جديدة"
 
     def test_shop_user_gets_read_only_rows_and_a_transfer_field(
         self, page, live_server, login, shop_user, app_config, make_item
@@ -98,12 +131,8 @@ class TestSearch:
         page.locator("#searchBox1").press_sequentially("bird")
 
         expect(page.locator("#itemTable1 tr")).to_have_count(1)
-        expect(
-            page.locator('#itemTable1 input[data-sku="ABC"][data-field="sku"]')
-        ).to_be_visible()
-        expect(
-            page.locator('#itemTable1 input[data-sku="XYZ"][data-field="sku"]')
-        ).to_have_count(0)
+        expect(page.locator("#itemTable1")).to_contain_text("Bird feeder")
+        expect(page.locator("#itemTable1")).not_to_contain_text("Dog lead")
 
 
 class TestTransferFlow:

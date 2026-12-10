@@ -77,6 +77,66 @@ the overview and the site-request queue, so the same table is not rendered twice
     <div id="paginationControls1" class="sap-pagination"></div>
 </section>
 
+{% comment %}
+One item at a time. The table used to carry a live input in every cell of every
+row, so a stray keystroke changed a price or a balance with no save and no
+confirmation. The rows are read-only now; this dialog is the only way in, it
+names the item it is editing, and nothing is written until Save.
+{% endcomment %}
+<div class="sap-dialog-backdrop d-none" id="itemEditBackdrop">
+    <div class="sap-dialog" id="itemEditDialog" role="dialog" aria-modal="true"
+        aria-labelledby="itemEditTitle">
+        <div class="sap-dialog__header">
+            <span class="sap-dialog__icon">
+                <svg class="sap-icon" aria-hidden="true"><use href="#i-package"></use></svg>
+            </span>
+            <h2 class="sap-dialog__title" id="itemEditTitle">{% trans "Edit item" %}</h2>
+        </div>
+        <form class="sap-dialog__body" id="itemEditForm" novalidate>
+            <p class="sap-dialog__text" id="itemEditMeta"></p>
+            <div class="sap-form-grid">
+                <label class="sap-field">
+                    <span class="sap-label">{% trans "Item code" %}</span>
+                    <input class="sap-input" type="text" name="sku" id="itemEditSku" dir="ltr"
+                        maxlength="64" autocomplete="off" required>
+                </label>
+                <label class="sap-field">
+                    <span class="sap-label">{% trans "Arabic name" %}</span>
+                    <input class="sap-input" type="text" name="arabic_name" id="itemEditArabic"
+                        dir="rtl" maxlength="200" autocomplete="off">
+                </label>
+                <label class="sap-field sap-field--wide">
+                    <span class="sap-label">{% trans "Description" %}</span>
+                    <input class="sap-input" type="text" name="description" id="itemEditDescription"
+                        maxlength="200" autocomplete="off">
+                </label>
+                <label class="sap-field">
+                    <span class="sap-label">{% trans "Retail price" %}</span>
+                    <input class="sap-input" type="number" min="0" step="0.01" name="retail_price"
+                        id="itemEditPrice" dir="ltr">
+                </label>
+                <label class="sap-field">
+                    <span class="sap-label">{% trans "Warehouse qty" %}</span>
+                    <input class="sap-input" type="number" min="0" step="1" name="quantity"
+                        id="itemEditQuantity" dir="ltr">
+                </label>
+                <label class="sap-field">
+                    <span class="sap-label">{% trans "Unit of measure" %}</span>
+                    <input class="sap-input" type="text" name="unit" id="itemEditUnit"
+                        maxlength="40" autocomplete="off">
+                </label>
+            </div>
+        </form>
+        <div class="sap-dialog__footer">
+            <button type="button" class="sap-btn sap-btn--transparent" id="itemEditCancel">
+                {% trans "Cancel" %}
+            </button>
+            <button type="submit" class="sap-btn sap-btn--emphasized" id="itemEditSave"
+                form="itemEditForm">{% trans "Save" %}</button>
+        </div>
+    </div>
+</div>
+
 <section class="sap-card" id="dlStockSection">
     <div class="sap-card__header">
         <div class="sap-card__heading">

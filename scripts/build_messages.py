@@ -488,7 +488,8 @@ ARABIC = {
     "Refresh": "تحديث",
     "Remove": "حذف",
     "Requests submitted from a site account": "طلبات مقدَّمة من حساب موقع",
-    "Retail price": "سعر البيع",
+    # The operator's word: «السعر», not «سعر البيع» — one price, on the paper too.
+    "Retail price": "السعر",
     "Save": "حفظ",
     "Saved.": "تم الحفظ.",
     "Search items by code or description...": "ابحث بالكود أو الوصف...",
@@ -1437,6 +1438,11 @@ ARABIC.update(
         "The gate's number written on the paper.": "رقم تصريح إذن الخروج المكتوب على الورق.",
         # --- the receipt permit on an addition by purchase order --------------
         "Receipt permit number": "رقم إذن الاستلام",
+        # --- the item edit dialog (one item at a time) ------------------------
+        "Unit of measure": "وحدة القياس",
+        "Item saved.": "تم حفظ الصنف.",
+        "The item code is required.": "كود الصنف مطلوب.",
+        "Quantity must be a valid integer.": "الكمية لازم تكون رقم صحيح.",
         "The number on the store's receipt permit (إذن الاستلام).": "الرقم المكتوب على إذن الاستلام اللي المخزن بيوقّعه عند التسليم.",
         "The gate's number on the paper. It can be filled after saving.": "رقم تصريح إذن الخروج المكتوب على الورق. يمكن إدخاله بعد الحفظ.",
         # --- correcting the paper on a saved document -------------------------

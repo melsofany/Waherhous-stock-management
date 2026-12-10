@@ -37,9 +37,7 @@ class TestUnitOnTheAdditionForm:
 
         # The stock page states the unit beside the quantity.
         page.goto(f"{live_server.url}/stock/")
-        row = page.locator("#itemTable1 tr").filter(
-            has=page.locator('input[data-sku="NSCOM-3001"][data-field="sku"]')
-        )
+        row = page.locator("#itemTable1 tr").filter(has_text="NSCOM-3001")
         assert "لفة" in row.inner_text()
 
 
