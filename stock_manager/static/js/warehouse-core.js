@@ -295,9 +295,16 @@
         W.fetchItems(tableNum);
     };
 
-    // Search function for tables.
+    // Search function for tables. The box listens for `input`, not `keyup`, so
+    // a pasted or IME-composed Arabic description searches too; the debounce
+    // keeps one request per pause instead of one per keystroke.
+    let searchTimer = null;
     const search = (tableNum, query) => {
-        updatePageGlobals(tableNum, 1, null, null, query);
+        window.clearTimeout(searchTimer);
+        searchTimer = window.setTimeout(
+            () => updatePageGlobals(tableNum, 1, null, null, query),
+            250
+        );
     };
 
     // Sorting functionality.

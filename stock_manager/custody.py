@@ -18,6 +18,7 @@ from django.utils.translation import gettext as _
 
 from . import documents as stock_documents
 from .audit import record
+from .item_search import item_search_q
 from .models import (
     AuditEvent,
     CustodyHandover,
@@ -225,9 +226,7 @@ def open_handovers(site=None):
 def _catalogue(queryset, query):
     query = (query or "").strip()
     if query:
-        queryset = queryset.filter(sku__icontains=query) | queryset.filter(
-            description__icontains=query
-        )
+        queryset = queryset.filter(item_search_q(query))
     held = dict(
         CustodyHandover.objects.filter(returned_quantity__lt=F("quantity"))
         .values_list("item_id")

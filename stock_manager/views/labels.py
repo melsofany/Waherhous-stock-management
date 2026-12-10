@@ -18,6 +18,7 @@ from rest_framework.response import (
 
 from .. import audit
 from ..barcodes import BarcodeError, barcode_value, render_barcode_svg
+from ..item_search import item_search_q
 from ..models import (
     Admin,
     AuditEvent,
@@ -456,10 +457,7 @@ def item_card_settings(request):
     items = Item.objects.filter(is_active=True)
     if query:
         items = items.filter(
-            Q(sku__icontains=query)
-            | Q(description__icontains=query)
-            | Q(sub_inventory__icontains=query)
-            | Q(arabic_name__icontains=query)
+            item_search_q(query) | Q(sub_inventory__icontains=query)
         )
     return render(
         request,

@@ -34,7 +34,7 @@ the overview and the site-request queue, so the same table is not rendered twice
             <svg class="sap-icon" aria-hidden="true"><use href="#i-search"></use></svg>
             <input type="text" id="searchBox1" class="sap-input sap-input--search"
                 placeholder="{% trans 'Search items by code or description...' %}"
-                onkeyup="search(1, this.value)">
+                oninput="search(1, this.value)">
         </div>
         <div class="sap-toolbar__meta">
             <span id="count1"></span>

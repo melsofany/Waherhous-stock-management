@@ -6,7 +6,7 @@ import logging
 
 from django.contrib.auth.models import User  # For accessing the User model
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F
 from rest_framework import status, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -25,6 +25,7 @@ from ..models import (
     TransferItem,
 )
 from ..ordering import apply_ordering
+from ..item_search import item_search_q
 from ..pagination import CustomPagination
 from ..people import person_name
 from ..permissions import is_warehouse_manager
@@ -51,10 +52,7 @@ class TransferItemViewSet(viewsets.ReadOnlyModelViewSet):
             queryset = TransferItem.objects.filter(shop_user=user)
         search_query = self.request.query_params.get("search", None)
         if search_query:
-            queryset = queryset.filter(
-                Q(item__description__icontains=search_query)
-                | Q(item__sku__icontains=search_query)
-            )  # 🔍 Search filter
+            queryset = queryset.filter(item_search_q(search_query, prefix="item__"))
         return apply_ordering(
             queryset,
             self.request.query_params.get("ordering"),
