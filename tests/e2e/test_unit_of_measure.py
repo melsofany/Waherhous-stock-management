@@ -22,6 +22,7 @@ class TestUnitOnTheAdditionForm:
         page.select_option("#docType", "po_receipt")
         page.fill("#counterparty", "Elsewedy Electric")
         page.fill('input[name="reference"]', "PO-2026-000888")
+        page.fill('input[name="receipt_permit_no"]', "RCV-2026-000888")
         page.fill('input[name="document_date"]', "2026-11-03")
         page.fill('input[name="representative"]', "المستلم")
         page.fill('input[name="sku"]', "NSCOM-3001")

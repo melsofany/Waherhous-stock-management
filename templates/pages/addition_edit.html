@@ -52,6 +52,12 @@
                 <span class="sap-field__hint">{% trans "The number printed on the paper. Another document cannot use it." %}</span>
             </label>
             <label class="sap-field">
+                <span class="sap-label">{% trans "Receipt permit number" %}</span>
+                <input class="sap-input" type="text" name="receipt_permit_no" dir="ltr" maxlength="80"
+                    value="{{ document.receipt_permit_no|default:'' }}">
+                <span class="sap-field__hint">{% trans "The number on the store's receipt permit (إذن الاستلام)." %}</span>
+            </label>
+            <label class="sap-field">
                 <span class="sap-label">{% trans "Permit date" %}</span>
                 <input class="sap-input" type="date" name="reference_date" value="{{ document.reference_date|date:'Y-m-d'|default:'' }}">
                 <span class="sap-field__hint">{% trans "The date on the transfer permit or the purchase order." %}</span>

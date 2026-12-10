@@ -140,6 +140,7 @@ class TestThePendingEditAndTheCorrection:
                 "doc_type": StockDocument.PO_RECEIPT,
                 "counterparty": "Elsewedy",
                 "reference": "PO-800",
+                "receipt_permit_no": "RCV-800",
                 "document_date": "2026-11-03",
                 "representative": "المستلم",
                 "sku": [""],

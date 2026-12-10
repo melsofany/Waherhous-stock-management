@@ -323,6 +323,7 @@ def create_document(
     permit_date=None,
     handed_by: str = "",
     exit_permit_no: str = "",
+    receipt_permit_no: str = "",
     photo=None,
     photo_type: str = "",
     photo_name: str = "",
@@ -426,6 +427,7 @@ def create_document(
         document.permit_date = permit_date
         document.handed_by = handed_by
         document.exit_permit_no = exit_permit_no
+        document.receipt_permit_no = receipt_permit_no
         document.save(
             update_fields=[
                 "photo",
@@ -440,6 +442,7 @@ def create_document(
                 "permit_date",
                 "handed_by",
                 "exit_permit_no",
+                "receipt_permit_no",
             ]
         )
         _write_lines(document, parsed, arabic_names)
@@ -491,6 +494,7 @@ EDITABLE_ADDITION_FIELDS = (
     "reference_date",
     "permit_date",
     "handed_by",
+    "receipt_permit_no",
 )
 
 
@@ -571,6 +575,7 @@ EDITABLE_PAPER_FIELDS = (
     "engineer_name",
     "location",
     "exit_permit_no",
+    "receipt_permit_no",
     "notes",
 )
 
@@ -588,7 +593,7 @@ def _apply_paper(current, header: dict, fields) -> list:
                 value = value[:200]
             elif field in ("engineer_name", "representative", "handed_by"):
                 value = value[:120]
-            elif field == "exit_permit_no":
+            elif field in ("exit_permit_no", "receipt_permit_no"):
                 value = value[:80]
         if field == "external_ref":
             # The paper number is unique across documents: an empty one is

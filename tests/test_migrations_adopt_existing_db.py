@@ -102,6 +102,9 @@ def legacy_database(tmp_path):
         connection.execute(
             "ALTER TABLE stock_manager_stockdocument DROP COLUMN exit_permit_no"
         )
+        connection.execute(
+            "ALTER TABLE stock_manager_stockdocument DROP COLUMN receipt_permit_no"
+        )
         connection.execute("DELETE FROM django_migrations WHERE app = 'stock_manager'")
     return db_path
 
@@ -115,6 +118,7 @@ def test_a_missing_table_and_column_are_created_instead_of_failing(legacy_databa
     assert "stock_manager_transferitem" in _tables(legacy_database)
     assert "decided_at" in _columns(legacy_database, "stock_manager_stockdocument")
     assert "exit_permit_no" in _columns(legacy_database, "stock_manager_stockdocument")
+    assert "receipt_permit_no" in _columns(legacy_database, "stock_manager_stockdocument")
 
 
 def test_the_new_tables_arrive_on_the_same_run(legacy_database):

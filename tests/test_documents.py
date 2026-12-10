@@ -395,6 +395,7 @@ class TestDocumentPages:
                 "doc_type": StockDocument.PO_RECEIPT,
                 "counterparty": "Elsewedy",
                 "reference": "PO-2026-0009",
+                "receipt_permit_no": "RCV-2026-0009",
                 "document_date": "2026-11-03",
                 "representative": "المستلم",
                 "sku": ["SKU-1"],

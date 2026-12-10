@@ -70,6 +70,15 @@ TRANSFER_IN_FIELDS = (
 PO_RECEIPT_FIELDS = (
     PaperField("counterparty", _("Supplier name"), required=True),
     PaperField("reference", _("Purchase order number (PO)"), required=True, placeholder="PO-2026-000123"),
+    # The store's own paper for the delivery: the PO says what was ordered, the
+    # receipt permit says what arrived.
+    PaperField(
+        "receipt_permit_no",
+        _("Receipt permit number"),
+        required=True,
+        placeholder="RCV-2026-000123",
+        hint=_("The number on the store's receipt permit (إذن الاستلام)."),
+    ),
     PaperField("document_date", _("Receipt date"), required=True, kind="date"),
     PaperField("representative", _("Receiver name"), required=True),
     PaperField("external_ref", _("Addition permit number"), hint=_PERMIT_HINT, later=True),
@@ -272,6 +281,7 @@ def paper_rows(document):
     add("counterparty", _("Supplier / other project"), document.counterparty)
     add("location", _("Used at / installed at"), document.location)
     add("reference", _("Reference"), document.reference, ltr=True)
+    add("receipt_permit_no", _("Receipt permit number"), document.receipt_permit_no, ltr=True)
     if document.reference_date:
         add("reference_date", _("Permit date"), document.reference_date.isoformat(), ltr=True)
     if document.document_date:
@@ -296,6 +306,7 @@ CORRECTABLE = (
     "external_ref",
     "counterparty",
     "reference",
+    "receipt_permit_no",
     "reference_date",
     "document_date",
     "permit_date",
