@@ -1336,6 +1336,9 @@ msgstr "كمية الموقع"
 msgid "Item record"
 msgstr "سجل الصنف"
 
+msgid "Item saved."
+msgstr "تم حفظ الصنف."
+
 msgid "Items"
 msgstr "الأصناف"
 
@@ -2134,6 +2137,9 @@ msgstr "الكمية مختلفة"
 msgid "Quantity held"
 msgstr "الكمية تحت العهدة"
 
+msgid "Quantity must be a valid integer."
+msgstr "الكمية لازم تكون رقم صحيح."
+
 msgid "Quantity on hand"
 msgstr "الكمية المتاحة"
 
@@ -2336,7 +2342,7 @@ msgid "Restore"
 msgstr "استرجاع"
 
 msgid "Retail price"
-msgstr "سعر البيع"
+msgstr "السعر"
 
 msgid "Retail price must be a valid number with up to 2 decimal places."
 msgstr "سعر البيع يجب أن يكون رقمًا صالحًا بحد أقصى منزلتين عشريتين."
@@ -2926,6 +2932,9 @@ msgstr "سيتم حذف الصنف وسجل مخزونه."
 msgid "The item card settings were saved. %(count)s items were updated."
 msgstr "تم حفظ بيانات كارت الصنف. تم تحديث %(count)s صنف."
 
+msgid "The item code is required."
+msgstr "كود الصنف مطلوب."
+
 msgid "The item leaves the warehouse and stays with the holder until it is returned."
 msgstr "الصنف يخرج من المخزن ويبقى مع المستلم حتى يُرجع."
 
@@ -3267,6 +3276,9 @@ msgstr "الوحدة %(unit)s غير معرّفة للصنف %(sku)s. أضفها
 
 msgid "Unit not defined"
 msgstr "الوحدة غير معرّفة"
+
+msgid "Unit of measure"
+msgstr "وحدة القياس"
 
 msgid "Unknown action."
 msgstr "إجراء غير معروف."

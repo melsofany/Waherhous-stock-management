@@ -1496,6 +1496,42 @@ the gate's number (رقم تصريح إذن الخروج) had nowhere to go at a
   their order, the booking of each case, the Arabic refusal, the page labels, the
   row order, the page attached after saving, and the paper correction below.
 
+## الأصناف: the table states the catalogue, one item opens at a time
+
+The operator: «كل البيانات حرة للتعديل وهذه خطر — يجب أن يفتح التعديل للبيانات
+للبند المطلوب فقط». Every cell of every row on `/stock/` was a live `<input>` for
+a manager, saved on **blur**: a stray Tab or a mis-typed digit changed a price or
+a balance with no confirmation, no save, and no record of which row was meant.
+
+- **The rows are read-only for everyone.** `warehouse-tables.js` prints text
+  (`td.sap-table__sku`, the Arabic name under the description, `· unit`), and the
+  only live input left on a row is the site's transfer quantity — that creates a
+  request, it does not edit the catalogue.
+- **`#itemEditDialog` is the only way in**, opened by the row's «تعديل»
+  (`edit-item-btn`) and naming the item it edits (`#itemEditMeta`: internal code
+  and Oracle code). Nothing is written until «حفظ».
+- **One writer**: `saveEditor` in `warehouse-items.js` PUTs the six fields the
+  dialog offers (`sku`, `description`, `arabic_name`, `retail_price`, `quantity`,
+  `unit`) to `/api/items/<sku>/`. The old blur-save `updateItem` is gone, so there
+  is no second path that writes an item.
+- **الاسم العربي is editable now** — it was displayed but could not be changed
+  anywhere on the page, although the API and the audit already accepted it.
+- **The price is called «السعر»**, not «سعر البيع»: the operator's word, and one
+  price on the page and on the printed paper.
+- **The row's record reaches the dialog through jQuery `.data('item')`, never
+  through an attribute in the markup**, so a description with quotes cannot break
+  out of the HTML (the XSS test now drives the dialog).
+- The API was never the problem: `ItemViewSet.update` is partial, manager-only,
+  audited as `item_updated` with the changed field names, and refuses a duplicate
+  Oracle code. The danger was the UI, which is what changed.
+- Tests: `tests/test_items_page_dialog.py` (10) pins the read-only renderer, the
+  single dialog, the Arabic-name field, the one PUT, the label, and that one
+  item's write leaves the next one alone. The e2e suites were reworked to the
+  dialog (`test_only_the_requested_item_opens_for_editing`,
+  `test_the_arabic_name_is_saved_from_the_dialog`); removing `arabic_name` from
+  the dialog's field list makes the second one fail. Full suite: **1213 passed,
+  3 skipped**.
+
 ## The version is stated once, so a deploy can be recognised
 
 `v6.2.1` was typed into `base_app.html` **and** `base_auth.html`, so the two

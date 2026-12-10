@@ -1693,6 +1693,18 @@ input[type="number"] {
     white-space: pre-line;
 }
 
+/* The form variant of the body: fields keep their own spacing, and the line
+   that names the item being edited reads as a caption. */
+form.sap-dialog__body {
+    white-space: normal;
+}
+
+.sap-dialog__text {
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--sap-text-muted, var(--sap-text-secondary));
+}
+
 .sap-dialog__footer {
     display: flex;
     justify-content: flex-end;

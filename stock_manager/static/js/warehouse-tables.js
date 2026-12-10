@@ -119,22 +119,17 @@
                                 ? `<td class="sap-table__group sap-table__num" rowspan="${groupSpans[index].span}">${groupSpans[index].total}</td>`
                                 : '')
                             : `<td class="sap-table__group sap-table__num">${item.group_total}</td>`;
-                        const quantityField = isManager ?
-                            `<input type="number" min="0" value="${item.quantity}" class="sap-input wh_editable-field" data-sku="${safeSku}" data-field="quantity">` :
-                            item.quantity;
-                        const retailPriceField = isManager ?
-                            `<input type="number" min="0" step="0.01" value="${item.retail_price}" class="sap-input wh_editable-field" data-sku="${safeSku}" data-field="retail_price">` :
-                            parseFloat(item.retail_price).toFixed(2);
+                        // Read-only for everyone: a row is a statement of what the
+                        // catalogue says, not a form. The manager opens one item in
+                        // the edit dialog, and nothing is written until Save.
+                        const quantityField = item.quantity;
+                        const retailPriceField = parseFloat(item.retail_price).toFixed(2);
                         const arabicLine = item.arabic_name
                             ? `<span dir="rtl" class="sap-arabic">${W.escapeHtml(item.arabic_name)}</span>`
                             : '';
-                        const descriptionField = (isManager ?
-                            `<input type="text" value="${W.escapeHtml(item.description)}" class="sap-input wh_editable-field" data-sku="${safeSku}" data-field="description">` :
-                            W.escapeHtml(item.description)) + arabicLine;
+                        const descriptionField = W.escapeHtml(item.description) + arabicLine;
                         const unitSuffix = item.unit ? `<span class="sap-muted"> · ${W.escapeHtml(item.unit)}</span>` : '';
-                        const skuField = isManager
-                            ? `<input type="text" value="${safeSku}" class="sap-input wh_editable-field wh_sku-field" data-sku="${safeSku}" data-field="sku" dir="ltr" autocomplete="off">`
-                            : safeSku;
+                        const skuField = safeSku;
                         const transferQuantityField = `<input type="number" min="0" class="sap-input xferQntField wh_editable-field" ${window.editLock ? 'disabled' : ''} value="" placeholder="${W.tr('How many?')}" data-sku="${safeSku}" data-field="xfer_qnt">`;
                         row = `
 <tr class="${groupedMode && groupSpans[index] ? 'sap-table__groupstart' : ''}">
@@ -165,7 +160,13 @@
                     }
                     $tableBody.append(row);
                     if (tableNum === 1 && isManager) {
-                        $tableBody.find('tr:last .actions').append(`
+                        const lastRow = $tableBody.find('tr:last');
+                        // The row's own record, kept on the element (never in the
+                        // markup): the dialog reads it, so a name with quotes
+                        // cannot break out of an attribute.
+                        lastRow.data('item', item);
+                        lastRow.find('.actions').append(`
+<button class="sap-btn sap-btn--sm sap-btn--ghost edit-item-btn" type="button" data-sku="${W.escapeHtml(item.sku)}">${W.tr('Edit')}</button>
 <button class="sap-btn sap-btn--sm sap-btn--negative delete-item-btn" type="button" data-sku="${W.escapeHtml(item.sku)}">${W.tr('Delete')}</button>
 `);
                     }

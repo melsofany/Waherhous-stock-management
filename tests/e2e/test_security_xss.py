@@ -39,16 +39,19 @@ class TestStoredXSS:
         expect(page.locator("#itemTable1")).to_contain_text(IMG_PAYLOAD)
         assert xss_fired(page) is False
 
-    def test_description_in_manager_input_is_inert(
+    def test_description_in_the_edit_dialog_is_inert(
         self, page, live_server, login, manager, app_config, make_item
     ):
-        # Managers get the description inside an <input value="...">, so an
-        # attribute-breakout payload would execute if not escaped.
+        # The description reaches the dialog through jQuery data, not through an
+        # attribute in the markup, so an attribute-breakout payload has nowhere
+        # to break out of — and the row prints it as text.
         make_item(sku="SKU-1", description=ATTR_BREAKOUT_PAYLOAD)
         login("manager")
         page.goto(f"{live_server.url}/stock/")
 
-        field = page.locator('#itemTable1 input[data-field="description"]')
+        expect(page.locator("#itemTable1")).to_contain_text(ATTR_BREAKOUT_PAYLOAD)
+        page.click('#itemTable1 .edit-item-btn[data-sku="SKU-1"]')
+        field = page.locator("#itemEditDescription")
         expect(field).to_have_value(ATTR_BREAKOUT_PAYLOAD)
         assert xss_fired(page) is False
 
