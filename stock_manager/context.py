@@ -7,6 +7,7 @@ decides, not a value each view must remember to pass.
 
 from .navigation import URL_SECTIONS, visible_groups
 from .permissions import is_warehouse_manager
+from .version import APP_VERSION
 
 
 def navigation(request):
@@ -20,4 +21,6 @@ def navigation(request):
         # The shellbar states the reader's role, so it must be right on every
         # page, not only on the pages whose view happened to pass it.
         "is_manager": manager,
+        # The version a deploy can be recognised by, stated once.
+        "app_version": APP_VERSION,
     }
