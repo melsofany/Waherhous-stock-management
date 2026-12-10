@@ -1496,6 +1496,20 @@ the gate's number (رقم تصريح إذن الخروج) had nowhere to go at a
   their order, the booking of each case, the Arabic refusal, the page labels, the
   row order, the page attached after saving, and the paper correction below.
 
+## The version is stated once, so a deploy can be recognised
+
+`v6.2.1` was typed into `base_app.html` **and** `base_auth.html`, so the two
+screens could disagree about which build the operator is looking at — and the
+number was never bumped, which made "did the deploy land?" unanswerable from the
+page.
+
+- `stock_manager/version.py` holds `APP_VERSION`; the context processor exposes
+  `app_version`; both templates print `{{ app_version }}`.
+- `tests/test_ui_theme.py::TestTheVersionIsStatedOnce` fails if either template
+  hardcodes a version again, and prints the current one on the sign-in page.
+- Bump it when the operator-visible behaviour changes: the sign-in page footer
+  is the deploy check (`curl -s .../accounts/login/ | grep -o "v6\.[0-9.]*"`).
+
 ## تصحيح الورق: the gate's number is written after the truck leaves
 
 The operator's second ask on the same screen: «رقم تصريح إذن الخروج» is written at

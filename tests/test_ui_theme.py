@@ -257,3 +257,23 @@ class TestCompanyLogo:
         # would box the wide logo again.
         assert "height:" in rule
         assert "width: auto" in rule
+
+
+class TestTheVersionIsStatedOnce:
+    def test_the_shell_and_the_sign_in_page_read_one_constant(self):
+        from pathlib import Path
+
+        from stock_manager.version import APP_VERSION
+
+        root = Path(__file__).resolve().parent.parent
+        for name in ("templates/base_app.html", "templates/registration/base_auth.html"):
+            text = (root / name).read_text(encoding="utf-8")
+            assert "app_version" in text, name
+            assert f"v{APP_VERSION}" not in text, name
+
+    def test_the_sign_in_page_prints_it(self, client):
+        from stock_manager.version import APP_VERSION
+
+        page = client.get("/accounts/login/").content.decode()
+
+        assert f"v{APP_VERSION}" in page
