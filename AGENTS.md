@@ -1458,16 +1458,29 @@ the gate's number (رقم تصريح إذن الخروج) had nowhere to go at a
   its two siblings) drive `paperFieldsSpec` in `document_form.html`, so the page
   shows the case's fields in the operator's own order and hides the rest;
   `paper_rows` labels the saved document the same way **in the same order**.
-  Adding a field to a case is one `PaperField` — never a template edit.
+  Adding a field to a case is one `PaperField` **plus one `<label data-field>`
+  block** in `document_form.html`: the script can only reveal an input that
+  exists, so a spec field with no block is invisible — and the server then
+  refuses a document the operator cannot fill. (That is exactly what happened
+  to `receipt_permit_no`, and `test_every_spec_field_has_an_input_on_the_page`
+  now fails on it.)
 - **القائم بالصرف is optional and free text, with the app's users offered.**
   `people.app_user_names()` fills a `<datalist>` (`#appUserOptions`), so a name
   can be typed by hand or picked from the people who carry a phone. The field is
   not a foreign key: the keeper may be someone with no account.
 - **`StockDocument.exit_permit_no`** (migration `0028`, adopted with
-  `ensure_models`) holds the gate's number. It is **not** marked `later`: an
-  issue has no edit page, and a hint promising "fill it after saving" would be a
-  promise the product cannot keep. (An addition does have one — that is why its
-  permit number *is* `later`.)
+  `ensure_models`) holds the gate's number. It is `later=True` **because the
+  document page now carries «تصحيح الورق»** (below): the hint promises a screen
+  that exists.
+- **`StockDocument.receipt_permit_no`** (migration `0029`, adopted the same
+  way) is **رقم إذن الاستلام** — the store's own paper when a purchase order
+  arrives. It is a **different number** from the addition permit in
+  `external_ref`: one proves the goods were received, the other that they were
+  added to the books. The operator asked for it on `PO_RECEIPT` and it is
+  **required** there, because the paper is signed at the counter as the goods
+  come in. It is editable afterwards from both the addition's edit page and
+  «تصحيح الورق», and the phone payload carries `receiptPermitNo` even though the
+  app never books a `PO_RECEIPT` (it books site issues and site returns).
 - **The paper is required before the stock moves**: `validate` runs on the issues
   page and names the missing fields in Arabic («المستند ناقص البيانات دي: …»).
   The existing posts in the tests had to grow the paper for that reason.
@@ -1514,9 +1527,10 @@ number that arrived late had nowhere to go.
 - Verified in the browser, Arabic RTL: «تصحيح الورق» opens with the saved values,
   the gate number is typed and saved («تم حفظ ورق المستند ISS-2026-0001.»), the
   row changes, the lines and the item's balance do not.
-- Tests: 9 in `TestCorrectingThePaper` (the late gate number, the audit entry,
+- Tests: 11 in `TestCorrectingThePaper` (the late gate number, the audit entry,
   the form's values, the shop user refused and shown no form, a required field
   not blanked, another document's number refused, Oracle-posted closed, no card
-  for a type without paper, no printed comment). Two of them fail when the
-  manager check or the validation is removed. Full suite: **1193 passed,
-  3 skipped**.
+  for a type without paper, no printed comment, the receipt permit written on a
+  PO receipt's page, and the same number filled from the edit page). Two of them
+  fail when the manager check or the validation is removed. Full suite:
+  **1197 passed, 3 skipped**.

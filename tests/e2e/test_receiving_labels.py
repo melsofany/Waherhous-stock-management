@@ -21,6 +21,7 @@ class TestReceivingFlow:
         page.select_option("#docType", "po_receipt")
         page.fill("#counterparty", "Elsewedy Cables")
         page.fill("#documentForm input[name=reference]", "PO-2026-000777")
+        page.fill("#documentForm input[name=receipt_permit_no]", "RCV-2026-000777")
         page.fill('#documentForm input[name=document_date]', "2026-11-03")
         page.fill('#documentForm input[name=representative]', "المستلم")
         page.fill('#documentLines input[name=sku]', "NSCOM-2001")

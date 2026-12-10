@@ -2161,6 +2161,9 @@ msgstr "إيصال"
 msgid "Receipt date"
 msgstr "تاريخ الاستلام"
 
+msgid "Receipt permit number"
+msgstr "رقم إذن الاستلام"
+
 msgid "Receipts (30 days)"
 msgstr "توريدات (30 يومًا)"
 
@@ -2943,6 +2946,9 @@ msgstr "الاسم المطبوع أعلى كل كارت"
 
 msgid "The national ID must be 14 digits, not %(count)s."
 msgstr "الرقم القومي يجب أن يكون 14 رقمًا، وليس %(count)s."
+
+msgid "The number on the store's receipt permit (إذن الاستلام)."
+msgstr "الرقم المكتوب على إذن الاستلام اللي المخزن بيوقّعه عند التسليم."
 
 msgid "The number printed in the voucher book"
 msgstr "الرقم المطبوع في دفتر إذن الصرف"

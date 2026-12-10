@@ -98,6 +98,8 @@ def document_from_form(request, doc_type, *, pending=None):
         handed_by=request.POST.get("handed_by", ""),
         # The gate's own number on an issue (رقم تصريح إذن الخروج).
         exit_permit_no=request.POST.get("exit_permit_no", ""),
+        # The store's receipt permit on a delivery (رقم إذن الاستلام).
+        receipt_permit_no=request.POST.get("receipt_permit_no", ""),
     )
 
 

@@ -474,6 +474,11 @@ class StockDocument(models.Model):
     # Who handed the goods over on the other side (أمين المخزن القائم بالتحويل),
     # or the warehouse keeper who released them (القائم بالصرف) on an issue.
     handed_by = models.CharField(max_length=120, blank=True, default="")
+    # The receipt permit the store signs when a purchase order arrives
+    # (رقم إذن الاستلام). It is a different number from the addition permit in
+    # ``external_ref``: one proves the goods were received, the other that they
+    # were added to the books.
+    receipt_permit_no = models.CharField(max_length=80, blank=True, default="")
     # The exit permit the gate keeps (رقم تصريح / توقيع إذن الخروج): the number
     # the guard writes on the paper when the goods leave the store. It belongs to
     # an issue, not to an addition, and it is optional: not every gate asks.

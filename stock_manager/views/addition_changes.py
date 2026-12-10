@@ -18,6 +18,7 @@ HEADER_FIELDS = (
     "counterparty",
     "reference",
     "external_ref",
+    "receipt_permit_no",
     "notes",
     "location",
     "engineer_name",

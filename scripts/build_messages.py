@@ -1435,6 +1435,9 @@ ARABIC.update(
         "Warehouse keeper who released it": "أمين المخزن القائم بالصرف",
         "Exit permit number": "رقم تصريح إذن الخروج",
         "The gate's number written on the paper.": "رقم تصريح إذن الخروج المكتوب على الورق.",
+        # --- the receipt permit on an addition by purchase order --------------
+        "Receipt permit number": "رقم إذن الاستلام",
+        "The number on the store's receipt permit (إذن الاستلام).": "الرقم المكتوب على إذن الاستلام اللي المخزن بيوقّعه عند التسليم.",
         "The gate's number on the paper. It can be filled after saving.": "رقم تصريح إذن الخروج المكتوب على الورق. يمكن إدخاله بعد الحفظ.",
         # --- correcting the paper on a saved document -------------------------
         "Correct the paper": "تصحيح الورق",

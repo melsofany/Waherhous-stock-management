@@ -10,10 +10,12 @@ the clerk often does not have the paper when the goods are on the shelf.
 
 import json
 import re
+from datetime import date
 
 import pytest
 
 from stock_manager import document_fields
+from stock_manager import documents as stock_documents
 from stock_manager.models import StockDocument
 
 pytestmark = pytest.mark.django_db
@@ -72,12 +74,35 @@ class TestTheSpecification:
 
         fields = spec(client.get(RECEIPT).content.decode())["po_receipt"]
 
-        assert labels(fields)[:4] == [
+        assert labels(fields)[:5] == [
             "Supplier name",
             "Purchase order number (PO)",
+            # The store's own paper for the delivery, beside the order number.
+            "Receipt permit number",
             "Receipt date",
             "Receiver name",
         ]
+        receipt = fields[2]
+        assert receipt["required"] is True
+        assert "إذن الاستلام" in receipt["hint"]
+
+    def test_every_spec_field_has_an_input_on_the_page(
+        self, client, manager, app_config
+    ):
+        """The script shows the spec's fields, but it can only show an input that
+        exists in the template: a spec field with no block is invisible, and the
+        server then refuses a document the operator cannot fill."""
+        client.force_login(manager)
+
+        page = client.get(RECEIPT).content.decode()
+
+        missing = []
+        for doc_type, fields in document_fields.FIELDS_BY_TYPE.items():
+            for field in fields:
+                if f'data-field="{field.name}"' not in page:
+                    missing.append(f"{doc_type}.{field.name}")
+
+        assert missing == []
 
     def test_a_site_return_asks_for_the_place_and_the_engineer(
         self, client, manager, app_config
@@ -233,6 +258,7 @@ class TestThePaperIsStored:
                 "doc_type": StockDocument.PO_RECEIPT,
                 "counterparty": "شركة الأسمنت",
                 "reference": "PO-2026-000123",
+                "receipt_permit_no": "RCV-2026-000123",
                 "document_date": "2026-11-03",
                 "representative": "المستلم",
                 "sku": ["SKU-1"],
@@ -242,8 +268,90 @@ class TestThePaperIsStored:
 
         document = StockDocument.objects.get(doc_type=StockDocument.PO_RECEIPT)
         assert document.reference == "PO-2026-000123"
+        assert document.receipt_permit_no == "RCV-2026-000123"
         assert document.document_date.isoformat() == "2026-11-03"
         assert document.external_ref is None
+
+    def test_a_purchase_order_without_the_receipt_permit_is_refused_in_arabic(
+        self, client, manager, app_config, make_item, settings
+    ):
+        make_item(sku="SKU-1", quantity=0)
+        client.force_login(manager)
+        client.cookies[settings.LANGUAGE_COOKIE_NAME] = "ar"
+
+        response = client.post(
+            RECEIPT,
+            {
+                "doc_type": StockDocument.PO_RECEIPT,
+                "counterparty": "شركة الأسمنت",
+                "reference": "PO-2026-000123",
+                "document_date": "2026-11-03",
+                "representative": "المستلم",
+                "sku": ["SKU-1"],
+                "quantity": ["3"],
+            },
+            follow=True,
+        )
+
+        assert StockDocument.objects.count() == 0
+        assert "رقم إذن الاستلام" in response.content.decode()
+
+    def test_the_receipt_permit_is_written_on_the_document_page(
+        self, client, manager, app_config, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0)
+        client.force_login(manager)
+        client.post(
+            RECEIPT,
+            {
+                "doc_type": StockDocument.PO_RECEIPT,
+                "counterparty": "شركة الأسمنت",
+                "reference": "PO-2026-000123",
+                "receipt_permit_no": "RCV-2026-000123",
+                "document_date": "2026-11-03",
+                "representative": "المستلم",
+                "sku": ["SKU-1"],
+                "quantity": ["3"],
+            },
+        )
+        document = StockDocument.objects.get(doc_type=StockDocument.PO_RECEIPT)
+
+        page = client.get(f"/documents/{document.pk}/").content.decode()
+
+        assert "RCV-2026-000123" in page
+        assert "PO-2026-000123" in page
+        # The addition permit is a different number and stays empty here.
+        assert document.external_ref is None
+
+    def test_the_receipt_permit_is_filled_from_the_edit_page(
+        self, client, manager, app_config, make_item
+    ):
+        make_item(sku="SKU-1", quantity=0)
+        client.force_login(manager)
+        document = stock_documents.create_document(
+            doc_type=StockDocument.PO_RECEIPT,
+            lines=[{"sku": "SKU-1", "quantity": 2, "unit": ""}],
+            counterparty="شركة الأسمنت",
+            reference="PO-2026-000123",
+            document_date=date(2026, 11, 3),
+            representative="المستلم",
+            created_by=manager,
+        )
+
+        client.post(
+            f"/documents/{document.pk}/edit/",
+            {
+                "counterparty": "شركة الأسمنت",
+                "reference": "PO-2026-000123",
+                "receipt_permit_no": "RCV-LATE",
+                "document_date": "2026-11-03",
+                "representative": "المستلم",
+                "notes": "",
+            },
+        )
+
+        document.refresh_from_db()
+        assert document.receipt_permit_no == "RCV-LATE"
 
     def test_the_addition_permit_is_filled_later_from_the_edit_page(
         self, client, manager, app_config, make_item
@@ -256,6 +364,7 @@ class TestThePaperIsStored:
                 "doc_type": StockDocument.PO_RECEIPT,
                 "counterparty": "شركة الأسمنت",
                 "reference": "PO-2026-000123",
+                "receipt_permit_no": "RCV-1",
                 "document_date": "2026-11-03",
                 "representative": "المستلم",
                 "sku": ["SKU-1"],
@@ -269,6 +378,7 @@ class TestThePaperIsStored:
             {
                 "counterparty": "شركة الأسمنت",
                 "reference": "PO-2026-000123",
+                "receipt_permit_no": "RCV-1",
                 "external_ref": "ADD-556",
                 "permit_date": "2026-11-05",
                 "document_date": "2026-11-03",
