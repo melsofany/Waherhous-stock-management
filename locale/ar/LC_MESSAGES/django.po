@@ -160,6 +160,9 @@ msgstr "إضافة إلى الإذن المسجّل من قبل"
 msgid "Added or removed"
 msgstr "المضاف والمحذوف"
 
+msgid "Addition"
+msgstr "إضافة"
+
 msgid "Addition not approved"
 msgstr "إضافة غير معتمدة"
 
@@ -234,6 +237,9 @@ msgstr "حدث خطأ غير متوقع أثناء استلام التوريد."
 
 msgid "Android app"
 msgstr "تطبيق الأندرويد"
+
+msgid "Another item"
+msgstr "صنف آخر"
 
 msgid "Any phone"
 msgstr "أي هاتف"
@@ -676,6 +682,9 @@ msgstr "أرقام العهدة"
 msgid "Custody handed over"
 msgstr "تسليم عهدة"
 
+msgid "Custody handover"
+msgstr "تسليم عهدة"
+
 msgid "Custody item"
 msgstr "صنف العهدة"
 
@@ -696,6 +705,9 @@ msgstr "رقم مستند العهدة"
 
 msgid "Custody receipt"
 msgstr "إيصال عهدة"
+
+msgid "Custody return"
+msgstr "رد عهدة"
 
 msgid "Custody returned"
 msgstr "إرجاع عهدة"
@@ -1002,6 +1014,9 @@ msgstr "رقم توقيع إذن الخروج"
 
 msgid "Export"
 msgstr "تصدير"
+
+msgid "Export the record to Excel"
+msgstr "تصدير السجل إلى Excel"
 
 msgid "Export to Excel"
 msgstr "تصدير إلى Excel"
@@ -2217,6 +2232,9 @@ msgstr "آخر الإرجاعات"
 
 msgid "Recently deducted in Oracle"
 msgstr "آخر ما تم تنزيله من الأوراكل"
+
+msgid "Record"
+msgstr "سجل"
 
 msgid "Record a build by hand (fallback)"
 msgstr "تسجيل بناء يدويًا (احتياطي)"

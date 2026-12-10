@@ -1496,6 +1496,44 @@ the gate's number (رقم تصريح إذن الخروج) had nowhere to go at a
   their order, the booking of each case, the Arabic refusal, the page labels, the
   row order, the page attached after saving, and the paper correction below.
 
+## سجل الصنف: صفحة من الأصناف، وشيت إكسيل بنفس السطور
+
+The operator asked for two things in one sentence: *how do I get the item's
+record — every addition and issue — and can it come out as Excel?*
+
+- **The page is `/stock/ledger/`** (`item_ledger_page`) and it is now an entry in
+  the menu (`item_ledger`, right after Items) **and a «سجل» button on every row of
+  the items table** (`warehouse-tables.js` → `/stock/ledger/?q=<code>`). It used to
+  be reachable only by typing the address, which is why the operator asked.
+- **`GET /stock/ledger/export/?q=<code>`** returns the same record as a workbook
+  (`stock_manager/ledger_export.py`). Both the page and the sheet read
+  `ledger.item_movements()`, and `_resolve()` in `views/ledger.py` resolves the
+  typed query once for both — a download cannot describe a different item from
+  the page beside it.
+- **One row per movement, both directions**: date, document number, kind,
+  وارد/صادر, quantity, unit, quantity in the stock unit, company permit, issue
+  voucher, spending sheet, party, status. Then the three totals the page shows
+  (إجمالي الوارد / إجمالي الصادر / الرصيد الحالي). An item with no movements says
+  so in the sheet instead of printing an empty grid.
+- **The sheet is RTL, landscape A4, header row repeated and frozen**, and a
+  description beginning with `=`/`+`/`-`/`@` is neutralised (`escape_formula`).
+- **A download is audited** as `DATA_EXPORTED` / `entity="item_record"`, and a
+  site user is refused before any query — the page's own rule.
+- **The choice labels were English on the Arabic page.** `get_doc_type_display()`
+  and `get_status_display()` read `TYPE_CHOICES` / `STATUS_CHOICES`, which were
+  plain strings, so the record table said "Issue to site · Approved" in an Arabic
+  page and in the Arabic sheet. They are `gettext_lazy` now, and the three labels
+  that had no Arabic entry (`Addition`, `Custody handover`, `Custody return`) were
+  added to `scripts/build_messages.py`. `makemigrations --check` still says "No
+  changes detected" — a label is not schema.
+- Tests: `tests/test_item_record_export.py` (14) reads the workbook back with
+  openpyxl: the rows and both directions, the twelve Arabic headers, the item's
+  identity line, the totals against `ledger.totals()`, RTL/landscape/freeze,
+  formula escaping, the empty-record sentence, the download itself, the unknown
+  code returning with a sentence, the site-user refusal, the audit event, the
+  page's button, and that the row links to the record. Full suite: **1244 passed,
+  3 skipped**.
+
 ## البحث بالوصف يشمل التوصيف العربي (and every screen asks one function)
 
 The operator: «عند البحث بالوصف يجب أن يشمل التوصيف العربي». The catalogue carries

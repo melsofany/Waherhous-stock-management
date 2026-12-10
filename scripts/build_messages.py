@@ -24,6 +24,13 @@ LOCALE_DIR = BASE_DIR / "locale" / "ar" / "LC_MESSAGES"
 
 ARABIC = {
     # --- column filters (static/js/table-filter.js, base_app.html) -------
+    # --- document labels that had no Arabic yet (models.py) --------------
+    "Addition": "إضافة",
+    "Custody handover": "تسليم عهدة",
+    "Custody return": "رد عهدة",
+    "Record": "سجل",
+    "Export the record to Excel": "تصدير السجل إلى Excel",
+    "Another item": "صنف آخر",
     "Filter column": "فلتر العمود",
     "Search values": "بحث في القيم",
     "Clear filter": "مسح الفلتر",

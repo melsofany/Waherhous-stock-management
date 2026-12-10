@@ -73,6 +73,13 @@
             {% trans "Some lines are in a unit this item does not define now, so they are not in the totals." %}
         </p>
         {% endif %}
+        <p class="sap-toolbar">
+            <a class="sap-btn sap-btn--emphasized" id="downloadItemRecord" href="{{ export_url }}">
+                <svg class="sap-icon sap-icon--sm" aria-hidden="true"><use href="#i-download"></use></svg>
+                {% trans "Export the record to Excel" %}
+            </a>
+            <a class="sap-btn sap-btn--ghost" href="/stock/ledger/">{% trans "Another item" %}</a>
+        </p>
     </div>
 </section>
 
