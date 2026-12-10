@@ -166,6 +166,7 @@
                         // cannot break out of an attribute.
                         lastRow.data('item', item);
                         lastRow.find('.actions').append(`
+<a class="sap-btn sap-btn--sm sap-btn--ghost item-record-btn" href="/stock/ledger/?q=${encodeURIComponent(item.sku)}">${W.tr('Record')}</a>
 <button class="sap-btn sap-btn--sm sap-btn--ghost edit-item-btn" type="button" data-sku="${W.escapeHtml(item.sku)}">${W.tr('Edit')}</button>
 <button class="sap-btn sap-btn--sm sap-btn--negative delete-item-btn" type="button" data-sku="${W.escapeHtml(item.sku)}">${W.tr('Delete')}</button>
 `);

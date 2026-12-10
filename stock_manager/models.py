@@ -342,7 +342,7 @@ class StockDocument(models.Model):
 
     IN = "in"
     OUT = "out"
-    DIRECTION_CHOICES = ((IN, "Addition"), (OUT, "Issue"))
+    DIRECTION_CHOICES = ((IN, _lazy("Addition")), (OUT, _lazy("Issue")))
 
     PO_RECEIPT = "po_receipt"
     PROJECT_TRANSFER_IN = "project_transfer_in"
@@ -357,16 +357,16 @@ class StockDocument(models.Model):
     CUSTODY_OUT = "custody_out"
     CUSTODY_IN = "custody_in"
     TYPE_CHOICES = (
-        (PO_RECEIPT, "Purchase order receipt"),
-        (PROJECT_TRANSFER_IN, "Transfer in from another project"),
-        (SITE_RETURN, "Return from site to warehouse"),
-        (SITE_ISSUE, "Issue to site"),
-        (PROJECT_TRANSFER_OUT, "Transfer out to another project"),
-        (SUPPLIER_RETURN, "Rejected / returned to supplier"),
-        (CORRECTION_IN, "Correction of an addition: more received"),
-        (CORRECTION_OUT, "Correction of an addition: less received"),
-        (CUSTODY_OUT, "Custody handover"),
-        (CUSTODY_IN, "Custody return"),
+        (PO_RECEIPT, _lazy("Purchase order receipt")),
+        (PROJECT_TRANSFER_IN, _lazy("Transfer in from another project")),
+        (SITE_RETURN, _lazy("Return from site to warehouse")),
+        (SITE_ISSUE, _lazy("Issue to site")),
+        (PROJECT_TRANSFER_OUT, _lazy("Transfer out to another project")),
+        (SUPPLIER_RETURN, _lazy("Rejected / returned to supplier")),
+        (CORRECTION_IN, _lazy("Correction of an addition: more received")),
+        (CORRECTION_OUT, _lazy("Correction of an addition: less received")),
+        (CUSTODY_OUT, _lazy("Custody handover")),
+        (CUSTODY_IN, _lazy("Custody return")),
     )
     IN_TYPES = (PO_RECEIPT, PROJECT_TRANSFER_IN, SITE_RETURN, CORRECTION_IN, CUSTODY_IN)
     OUT_TYPES = (SITE_ISSUE, PROJECT_TRANSFER_OUT, SUPPLIER_RETURN, CORRECTION_OUT, CUSTODY_OUT)
@@ -381,9 +381,9 @@ class StockDocument(models.Model):
     APPROVED = "approved"
     REJECTED = "rejected"
     STATUS_CHOICES = (
-        (PENDING, "Pending approval"),
-        (APPROVED, "Approved"),
-        (REJECTED, "Rejected"),
+        (PENDING, _lazy("Pending approval")),
+        (APPROVED, _lazy("Approved")),
+        (REJECTED, _lazy("Rejected")),
     )
 
     WEB = "web"

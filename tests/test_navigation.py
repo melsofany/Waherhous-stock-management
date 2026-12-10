@@ -16,6 +16,7 @@ pytestmark = pytest.mark.django_db
 EXPECTED = [
     ("dashboard", "/"),
     ("items", "/stock/"),
+    ("item_ledger", "/stock/ledger/"),
     ("additions", "/receipts/"),
     ("issues", "/issues/"),
     ("custody", "/custody/"),

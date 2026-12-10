@@ -35,7 +35,7 @@ from .document_pages import (
 )
 from .attachments import attach_pages, attachment_file, remove_page
 from .addition_changes import addition_amend, addition_edit, amendment_decide
-from .ledger import item_ledger_page
+from .ledger import item_ledger_export, item_ledger_page
 from .issues import (
     issue_permits_page,
     issue_to_site,
@@ -129,6 +129,7 @@ __all__ = [
     "stock_documents_api",
     "item_lookup_api",
     "stock_page",
+    "item_ledger_export",
     "item_ledger_page",
     "addition_edit",
     "addition_amend",
