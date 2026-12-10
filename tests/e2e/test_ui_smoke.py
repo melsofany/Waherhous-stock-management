@@ -134,6 +134,22 @@ class TestSearch:
         expect(page.locator("#itemTable1")).to_contain_text("Bird feeder")
         expect(page.locator("#itemTable1")).not_to_contain_text("Dog lead")
 
+    def test_the_arabic_name_is_searchable(
+        self, page, live_server, login, manager, app_config, make_item
+    ):
+        make_item(sku="CEM-1", description="Cement bag 50kg", arabic_name="شيكارة أسمنت")
+        make_item(sku="BRK-1", description="Brick", arabic_name="طوبة")
+        login("manager")
+        page.goto(f"{live_server.url}/stock/")
+        expect(page.locator("#itemTable1 tr")).to_have_count(2)
+
+        # `fill` dispatches `input`, the same event a paste produces.
+        page.fill("#searchBox1", "أسمنت")
+
+        expect(page.locator("#itemTable1 tr")).to_have_count(1)
+        expect(page.locator("#itemTable1")).to_contain_text("CEM-1")
+        expect(page.locator("#itemTable1")).not_to_contain_text("BRK-1")
+
 
 class TestTransferFlow:
     def test_shop_user_requests_and_submits_transfer(

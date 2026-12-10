@@ -24,6 +24,7 @@ from ..models import (
     TransferItem,
 )
 from ..ordering import apply_ordering
+from ..item_search import item_search_q
 from ..pagination import CustomPagination
 from ..permissions import is_warehouse_manager
 from ..serializers import ItemSerializer, ShopItemSerializer
@@ -96,11 +97,7 @@ class ItemViewSet(viewsets.ModelViewSet):
         queryset = self.with_group_totals(Item.objects.filter(is_active=True))
         search_query = self.request.query_params.get("search", None)
         if search_query:
-            queryset = queryset.filter(
-                Q(description__icontains=search_query)
-                | Q(sku__icontains=search_query)
-                | Q(internal_group__code__icontains=search_query)
-            )  # 🔍 Search filter
+            queryset = queryset.filter(item_search_q(search_query))
         return apply_ordering(
             queryset,
             self.request.query_params.get("ordering"),
@@ -274,10 +271,7 @@ class ShopItemViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = ShopItem.objects.filter(shop_user=self.request.user).exclude(item=None)
         search_query = self.request.query_params.get("search", None)
         if search_query:
-            queryset = queryset.filter(
-                Q(item__description__icontains=search_query)
-                | Q(item__sku__icontains=search_query)
-            )  # 🔍 Search filter
+            queryset = queryset.filter(item_search_q(search_query, prefix="item__"))
         return apply_ordering(
             queryset,
             self.request.query_params.get("ordering"),

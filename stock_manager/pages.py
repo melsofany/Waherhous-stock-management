@@ -25,6 +25,7 @@ from . import audit, item_codes, lockout, mobile
 from .models import AppRelease, AuditEvent, Item, PhoneChangeRequest
 from .phones import display_phone
 from .permissions import is_warehouse_manager
+from .item_search import item_search_q
 
 AUDIT_PAGE_SIZE = 40
 MIN_PASSWORD_LENGTH = 8
@@ -739,11 +740,7 @@ def labels_page(request):
     query = (request.GET.get("q") or "").strip()
     items = Item.objects.filter(is_active=True).select_related("internal_group")
     if query:
-        items = items.filter(
-            Q(sku__icontains=query)
-            | Q(description__icontains=query)
-            | Q(internal_group__code__icontains=query)
-        )
+        items = items.filter(item_search_q(query))
     return render(
         request,
         "pages/labels_picker.html",

@@ -4,4 +4,4 @@ The shellbar and the sign-in page both print it, and the operator reads it to
 tell whether a deploy landed. Two literals drifted apart, so it lives here.
 """
 
-APP_VERSION = "6.4.0"
+APP_VERSION = "6.4.1"

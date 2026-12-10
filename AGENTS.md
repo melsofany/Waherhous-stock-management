@@ -1496,6 +1496,36 @@ the gate's number (رقم تصريح إذن الخروج) had nowhere to go at a
   their order, the booking of each case, the Arabic refusal, the page labels, the
   row order, the page attached after saving, and the paper correction below.
 
+## البحث بالوصف يشمل التوصيف العربي (and every screen asks one function)
+
+The operator: «عند البحث بالوصف يجب أن يشمل التوصيف العربي». The catalogue carries
+an English description and an Arabic name, and the person at the counter types
+whichever one is written on the paper in their hand — so a search that read only
+`description` found nothing, and the item looked missing from the warehouse.
+
+- **`stock_manager/item_search.py::item_search_q(query, prefix="")` is the one
+  filter**: Oracle code, English description, Arabic name, internal code. The
+  `prefix` reaches an item through another row (`item__` for a site request or a
+  shop row).
+- **Every screen that searches an item uses it**: the items table
+  (`/api/items/`), the site's own rows (`/api/shop_items/`), the site's requests
+  (`/api/transfer_items/`), the label picker, the card settings page, the custody
+  catalogue and the item record (`/stock/ledger/`). The card settings and the
+  label picker keep `sub_inventory` as an **extra** term on top of the helper.
+- **Two descriptions are not an item's**: a receipt line (`additions.py`) and an
+  audit event (`pages.py`) search their own text and already include the Arabic
+  line name; `tests/test_item_search_arabic.py` whitelists exactly those two, so a
+  fifth copy of `Q(description__icontains=…)` fails the suite.
+- **The search box listens for `input`, not `keyup`.** Found in the browser:
+  typing Arabic through an IME, or pasting a description from the Excel sheet,
+  never fired `keyup`, so the box looked dead. `search()` is debounced 250ms, so
+  a pause costs one request instead of one per keystroke.
+- Tests: `tests/test_item_search_arabic.py` (16) drives the filter and every
+  screen, and all seven screen cases fail when `arabic_name` is dropped from the
+  helper (checked by reverting it). The e2e
+  `test_the_arabic_name_is_searchable` fills the box with an Arabic word and
+  expects one row. Full suite: **1229 passed, 3 skipped**.
+
 ## الأصناف: the table states the catalogue, one item opens at a time
 
 The operator: «كل البيانات حرة للتعديل وهذه خطر — يجب أن يفتح التعديل للبيانات

@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import ensure_csrf_cookie
 
 from .. import ledger
+from ..item_search import item_search_q
 from ..models import Item
 from ..permissions import is_site_user
 
@@ -32,9 +33,7 @@ def item_ledger_page(request):
             .filter(
                 Q(sku__iexact=query)
                 | Q(internal_group__code__iexact=query)
-                | Q(sku__icontains=query)
-                | Q(description__icontains=query)
-                | Q(arabic_name__icontains=query)
+                | item_search_q(query)
             )
             .order_by("sku")[: MAX_MATCHES + 1]
         )
