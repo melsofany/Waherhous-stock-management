@@ -9,18 +9,37 @@
 {% trans "Approve the sites' paper requests, transfer stock to another project, or return it to the supplier." %}
 {% endblock %}
 
+{% block actions %}
+{% if is_manager %}
+<a class="sap-btn sap-btn--ghost" href="/spending/">{% trans "Spending sheets" %}</a>
+{% endif %}
+<a class="sap-btn sap-btn--ghost" href="/issues/report/">{% trans "Issues report" %}</a>
+{% endblock %}
+
 {% block content %}
-{% include "partials/site_request_queue.html" %}
-
-<h2 class="sap-subheading">{% trans "Enter a paper request" %}</h2>
-{% include "partials/document_form.html" %}
-<p class="sap-muted">
-    {% trans "Stock is deducted as soon as the request is approved. Issue voucher numbers are recorded later on the spending sheets page." %}
-</p>
-
-{% include "partials/pending_documents.html" %}
-
-<div class="sap-card">
+<div class="sap-section-tabs" data-section-tabs>
+    <div class="sap-tabs" role="tablist" aria-label="{% trans 'Issues page sections' %}">
+        <button class="sap-tab is-active" type="button" role="tab" data-tab="new"
+            aria-selected="true">{% trans "New issue" %}</button>
+        <button class="sap-tab" type="button" role="tab" data-tab="pending"
+            aria-selected="false">{% trans "Waiting for approval" %}</button>
+        <button class="sap-tab" type="button" role="tab" data-tab="recent"
+            aria-selected="false">{% trans "Recent issues" %}</button>
+    </div>
+    <div class="sap-section-tabs__panels">
+        <div data-tab-panel="new" role="tabpanel">
+            <h2 class="sap-subheading">{% trans "Enter a paper request" %}</h2>
+            {% include "partials/document_form.html" %}
+            <p class="sap-muted">
+                {% trans "Stock is deducted as soon as the request is approved. Issue voucher numbers are recorded later on the spending sheets page." %}
+            </p>
+        </div>
+        <div data-tab-panel="pending" role="tabpanel" hidden>
+            {% include "partials/site_request_queue.html" %}
+            {% include "partials/pending_documents.html" %}
+        </div>
+        <div data-tab-panel="recent" role="tabpanel" hidden>
+            <div class="sap-card">
     <div class="sap-card__header">
         <h2 class="sap-card__title">{% trans "Recent issues" %}</h2>
         <div class="sap-card__header-actions">
@@ -92,6 +111,9 @@
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
         </div>
     </div>
 </div>

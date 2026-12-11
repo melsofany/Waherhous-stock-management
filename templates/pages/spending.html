@@ -32,7 +32,22 @@
     </div>
 </form>
 
-<form method="post" action="/spending/" class="sap-card" id="openLines">
+<div class="sap-section-tabs" data-section-tabs>
+    <div class="sap-tabs" role="tablist" aria-label="{% trans 'Spending page sections' %}">
+        <button class="sap-tab is-active" type="button" role="tab" data-tab="open"
+            aria-selected="true">{% trans "Open lines" %}</button>
+        <button class="sap-tab" type="button" role="tab" data-tab="sheets"
+            aria-selected="false">{% trans "Draft sheets" %}</button>
+        <button class="sap-tab" type="button" role="tab" data-tab="oracle"
+            aria-selected="false">{% trans "Vouchers waiting for Oracle" %}</button>
+        {% if posted_vouchers %}
+        <button class="sap-tab" type="button" role="tab" data-tab="posted"
+            aria-selected="false">{% trans "Recently deducted in Oracle" %}</button>
+        {% endif %}
+    </div>
+    <div class="sap-section-tabs__panels">
+        <div data-tab-panel="open" role="tabpanel">
+            <form method="post" action="/spending/" class="sap-card" id="openLines">
     {% csrf_token %}
     <div class="sap-card__header">
         <div class="sap-card__heading">
@@ -103,8 +118,9 @@
     </div>
     {% endif %}
 </form>
-
-<div class="sap-card" id="sheetList">
+        </div>
+        <div data-tab-panel="sheets" role="tabpanel" hidden>
+            <div class="sap-card" id="sheetList">
     <div class="sap-card__header">
         <h2 class="sap-card__title">{% trans "Draft sheets" %}</h2>
     </div>
@@ -154,8 +170,9 @@
         </div>
     </div>
 </div>
-
-<div class="sap-card" id="oracleQueue">
+        </div>
+        <div data-tab-panel="oracle" role="tabpanel" hidden>
+            <div class="sap-card" id="oracleQueue">
     <div class="sap-card__header">
         <div class="sap-card__heading">
             <h2 class="sap-card__title">{% trans "Vouchers waiting for Oracle" %}</h2>
@@ -211,8 +228,10 @@
         </div>
     </div>
 </div>
-
-{% if posted_vouchers %}
+        </div>
+        {% if posted_vouchers %}
+        <div data-tab-panel="posted" role="tabpanel" hidden>
+            
 <div class="sap-card" id="postedVouchers">
     <div class="sap-card__header">
         <h2 class="sap-card__title">{% trans "Recently deducted in Oracle" %}</h2>
@@ -244,7 +263,10 @@
         </div>
     </div>
 </div>
-{% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}

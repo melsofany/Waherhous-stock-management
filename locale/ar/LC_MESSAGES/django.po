@@ -181,6 +181,9 @@ msgstr "رقم إذن الإضافة"
 msgid "Additions"
 msgstr "الإضافة"
 
+msgid "Additions page sections"
+msgstr "أقسام صفحة الإضافة"
+
 msgid "Additions to the warehouse"
 msgstr "إضافة إلى المخزن"
 
@@ -1279,6 +1282,9 @@ msgstr "الصرف"
 msgid "Issues from the warehouse"
 msgstr "الصرف من المخزن"
 
+msgid "Issues page sections"
+msgstr "أقسام صفحة الصرف"
+
 msgid "Issues report"
 msgstr "تقرير الصرف"
 
@@ -1359,6 +1365,9 @@ msgstr "الأصناف"
 
 msgid "Items of the issue"
 msgstr "بنود الصرفية"
+
+msgid "Items page sections"
+msgstr "أقسام صفحة الأصناف"
 
 msgid "Items recorded for your site"
 msgstr "أصناف مسجَّلة لموقعك"
@@ -1854,6 +1863,9 @@ msgstr "فتح بالحجم الكامل"
 
 msgid "Open handovers"
 msgstr "عهود مفتوحة"
+
+msgid "Open lines"
+msgstr "بنود مفتوحة"
 
 msgid "Open the cards"
 msgstr "فتح الكروت"
@@ -2664,6 +2676,9 @@ msgstr "حدث خطأ ما."
 
 msgid "Source file"
 msgstr "اسم الملف"
+
+msgid "Spending page sections"
+msgstr "أقسام صفحة الصرفيات"
 
 msgid "Spending sheet"
 msgstr "الصرفية"

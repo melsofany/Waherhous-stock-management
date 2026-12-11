@@ -63,7 +63,8 @@ class TestStoredXSS:
         login("shop1")
         page.goto(f"{live_server.url}/stock/")
 
-        # The site stock is rendered by the server into its own table.
+        # The site stock is rendered by the server into its own tab.
+        page.click('.sap-tab[data-tab="sites"]')
         expect(page.locator("#siteStockTable")).to_contain_text(IMG_PAYLOAD)
         assert xss_fired(page) is False
 

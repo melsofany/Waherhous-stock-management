@@ -21,6 +21,7 @@ class TestColumnFilter:
     ):
         login("manager")
         page.goto(f"{live_server.url}/stock/")
+        page.click('.sap-tab[data-tab="sites"]')
         visible = page.locator("#siteStockTable tbody tr:not(.sap-tfilter-hidden)")
         expect(visible).to_have_count(2)
 

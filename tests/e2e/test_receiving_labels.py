@@ -40,6 +40,7 @@ class TestReceivingFlow:
 
         # It is also listed among the recent additions on the form's page.
         page.goto(f"{live_server.url}/receipts/")
+        page.click('.sap-tab[data-tab="recent"]')
         assert "PO-2026-000777" in page.locator("#recentDocuments").inner_text()
 
     def test_an_incomplete_document_is_refused(

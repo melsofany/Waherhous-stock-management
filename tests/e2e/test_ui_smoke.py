@@ -101,6 +101,7 @@ class TestTheTwoPages:
         expect(page.locator("#updateModeSwitch")).to_be_hidden()
         expect(page.locator('#itemTable1 input.xferQntField[data-sku="SKU-1"]')).to_be_visible()
         # ...and the site stock is stated by the server on the same page.
+        page.click('.sap-tab[data-tab="sites"]')
         expect(page.locator("#siteStockTable")).to_contain_text("Widget")
         expect(page.locator("#siteStockTable")).to_contain_text("2")
 

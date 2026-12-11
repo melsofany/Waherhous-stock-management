@@ -2741,3 +2741,45 @@ body.sap-login {
     --sap-font: "Warehouse Sans", "Segoe UI", "Noto Sans Arabic", "Noto Sans",
         -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
+
+/* Section tabs: the page's own jobs, not the site menu. --------------------- */
+.sap-section-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.sap-section-tabs > .sap-tabs {
+    align-self: flex-start;
+    max-width: 100%;
+    margin-bottom: 0;
+    overflow-x: auto;
+}
+
+.sap-section-tabs__panels {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.sap-section-tabs__panels > * {
+    min-width: 0;
+}
+
+@media (max-width: 640px) {
+    .sap-section-tabs > .sap-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+        overflow: visible;
+    }
+
+    .sap-section-tabs .sap-tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        text-align: center;
+    }
+}

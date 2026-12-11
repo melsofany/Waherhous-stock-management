@@ -39,9 +39,21 @@
     </div>
 </div>
 
-{% include "partials/item_manager.html" %}
-
-<div class="sap-card">
+<div class="sap-section-tabs" data-section-tabs>
+    <div class="sap-tabs" role="tablist" aria-label="{% trans 'Items page sections' %}">
+        <button class="sap-tab is-active" type="button" role="tab" data-tab="stock"
+            aria-selected="true">{% trans "Warehouse stock" %}</button>
+        <button class="sap-tab" type="button" role="tab" data-tab="sites"
+            aria-selected="false">{% trans "Issued to sites" %}</button>
+        <button class="sap-tab" type="button" role="tab" data-tab="data"
+            aria-selected="false">{% trans "Data import / export" %}</button>
+    </div>
+    <div class="sap-section-tabs__panels">
+        <div data-tab-panel="stock" role="tabpanel">
+            {% include "partials/item_manager.html" %}
+        </div>
+        <div data-tab-panel="sites" role="tabpanel" hidden>
+            <div class="sap-card">
     <div class="sap-card__header">
         <div class="sap-card__heading">
             <h2 class="sap-card__title">{% trans "Issued to sites" %}</h2>
@@ -82,6 +94,12 @@
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+        </div>
+        <div data-tab-panel="data" role="tabpanel" hidden>
+            {% include "partials/data_transfer.html" %}
         </div>
     </div>
 </div>

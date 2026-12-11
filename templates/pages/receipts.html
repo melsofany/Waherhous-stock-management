@@ -10,13 +10,34 @@
 {% endblock %}
 
 {% block content %}
-{% include "partials/document_form.html" %}
-<p class="sap-muted" id="additionNoCodeHint">{% trans "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page." %}</p>
-
-{% include "partials/pending_documents.html" %}
-{% include "partials/addition_search.html" %}
-
-<div class="sap-card">
+<div class="sap-section-tabs" data-section-tabs>
+    <div class="sap-tabs" role="tablist" aria-label="{% trans 'Additions page sections' %}">
+        <button class="sap-tab is-active" type="button" role="tab" data-tab="new"
+            aria-selected="true">{% trans "New addition" %}</button>
+        {% if pending %}
+        <button class="sap-tab" type="button" role="tab" data-tab="pending"
+            aria-selected="false">{% trans "Waiting for approval" %}</button>
+        {% endif %}
+        <button class="sap-tab" type="button" role="tab" data-tab="search"
+            aria-selected="false">{% trans "Find an addition" %}</button>
+        <button class="sap-tab" type="button" role="tab" data-tab="recent"
+            aria-selected="false">{% trans "Recent additions" %}</button>
+    </div>
+    <div class="sap-section-tabs__panels">
+        <div data-tab-panel="new" role="tabpanel">
+            {% include "partials/document_form.html" %}
+            <p class="sap-muted" id="additionNoCodeHint">{% trans "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page." %}</p>
+        </div>
+        {% if pending %}
+        <div data-tab-panel="pending" role="tabpanel" hidden>
+            {% include "partials/pending_documents.html" %}
+        </div>
+        {% endif %}
+        <div data-tab-panel="search" role="tabpanel" hidden>
+            {% include "partials/addition_search.html" %}
+        </div>
+        <div data-tab-panel="recent" role="tabpanel" hidden>
+            <div class="sap-card">
     <div class="sap-card__header">
         <h2 class="sap-card__title">{% trans "Recent additions" %}</h2>
         <div class="sap-card__header-actions">
@@ -74,6 +95,9 @@
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
         </div>
     </div>
 </div>

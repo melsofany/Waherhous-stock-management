@@ -1685,3 +1685,35 @@ it had before the palette.
   `dir="ltr"` inside a normal `<dd>`**, not put on the `<dd>` itself. Putting the
   attribute on the grid cell changes its `text-align: start`, so the value jumps
   to the far side of the card.
+
+## A page with several jobs gets section tabs
+
+The job pages used to stack every card: the form, the approval queue, the search
+and the recent list all on one scroll. The operator asked for the page's own
+content to be divided, not a second site menu.
+
+- **`stock_manager/static/js/section-tabs.js` is the one implementation.** A
+  group carries `data-section-tabs`, each button `data-tab="<name>"` and each
+  panel `data-tab-panel="<name>"`; the script keeps exactly one panel visible,
+  sets `aria-selected`/`tabIndex`, handles Left/Right and opens a panel named by
+  the URL hash. Do not copy the click handler into a page.
+- **The tabs sit below the KPI/filter strip and above the panels**, never in the
+  shellbar: they divide the page, not the product.
+- **The first tab is the job the page exists for**: warehouse stock on `/stock/`,
+  the new document on `/receipts/` and `/issues/`, open lines on `/spending/`.
+  The queue and the history are tabs, not the landing panel.
+- **A tab may only be rendered when its content exists** (`{% if pending %}` on
+  the approval tab). An empty tab is a promise the page does not keep.
+- **Links that must stay reachable live in the page header**, not in a hidden
+  panel: `/issues/` puts the issues report and spending sheets in
+  `{% block actions %}` so they are visible whichever tab is open.
+- **E2E tests click the tab before reading a panel**: `#siteStockTable` is on
+  the sites tab, `#recentDocuments` on the recent-additions tab. The guards test
+  the page a person sees, so hiding a table behind a tab is a real behaviour
+  change, not a styling detail.
+- **Mobile tabs wrap; they do not scroll away.** Below `640px` the bar uses
+  `flex-wrap` with equal-width buttons, because a clipped third label looks like
+  a missing section.
+- The generic tabs are loaded from `base_app.html`; `users.js` keeps its own
+  two-tab new-user card, which is a form switch inside one card, not a page
+  section.

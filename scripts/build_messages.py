@@ -23,6 +23,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 LOCALE_DIR = BASE_DIR / "locale" / "ar" / "LC_MESSAGES"
 
 ARABIC = {
+    # --- section tabs on the job pages -----------------------------------
+    "Items page sections": "أقسام صفحة الأصناف",
+    "Issues page sections": "أقسام صفحة الصرف",
+    "Additions page sections": "أقسام صفحة الإضافة",
+    "Spending page sections": "أقسام صفحة الصرفيات",
+    "Open lines": "بنود مفتوحة",
     # --- column filters (static/js/table-filter.js, base_app.html) -------
     # --- document labels that had no Arabic yet (models.py) --------------
     "Addition": "إضافة",
