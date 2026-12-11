@@ -1656,34 +1656,28 @@ number that arrived late had nowhere to go.
 ## The UI shell is a design system, not page-by-page paint
 
 `stock_manager/static/css/ssm-sap.css` is the single stylesheet for the signed-in
-shell and the sign-in page. The current visual language is warm paper, ink navy
-and safety amber; the page header, KPI tiles, cards, tables, forms and buttons
-all read from the same tokens. The last layer in the file is the site-office
-layer that overrides the older SAP skeleton, so a token change belongs in that
-final `:root`, not in the middle of the file.
+shell and the sign-in page. The SAP Fiori skeleton owns every box, gap, grid and
+breakpoint; the site-office layer at the end of the file changes **colour and
+type only** — warm paper, ink navy and safety amber. A page must keep the layout
+it had before the palette.
 
+- **A palette change belongs in the final `:root`**, never in a new rule that
+  moves, resizes, pads or regrids a component. The earlier tokens are the
+  skeleton's defaults; the last layer overrides them so one edit recolours every
+  card, table, KPI tile, form and button.
 - **Arabic uses a self-hosted family, not a CDN.** `Warehouse Sans` is
   `noto-sans-arabic.woff2` + `noto-sans-latin.woff2` under
   `stock_manager/static/fonts/` (OFL beside them), because the production CSP
   allows `font-src 'self'`. A CDN link works locally and fails on Render.
-- **The sign-in page is a split door.** `registration/base_auth.html` renders a
-  dark brand aside beside the card; below `860px` the aside is hidden and the
-  card's own logo is shown instead. The topbar is paper with ink text, not the
-  old white-on-white login bar.
-- **The dashboard's empty site-request table is hidden by
-  `#site-requests .sap-tablewrap:has(.sap-empty:not(.d-none))`**, not by a
-  global `:has` rule: the reconciliation page keeps `#missingRows` visible even
-  when it is empty, and a global rule hid the element its E2E test reaches.
-
-- **The body names its section** (`sap-body--{{ section }}` in `base_app.html`),
-  so a page-specific rule does not need a second class on every element. The
-  reconciliation KPI row uses this to keep its five reasons on one line.
-- **The mobile drawer is fixed at `15rem`** below `860px` and the shellbar drops
-  the logout word, keeping square icon buttons. The logo keeps its whole
-  wordmark; the E2E guard measures the rendered box, not the stylesheet.
-- **Dense tables scroll; empty tables do not stretch.** A `.sap-tablewrap` with
-  a `td.sap-empty` gets `min-width: 0`, because a 46rem empty table leaves its
-  header clipped on a phone.
+- **The sign-in page is the upstream single card.** `registration/base_auth.html`
+  renders the shell topbar and one centred card; the palette only recolours
+  them. Do not reintroduce a split brand aside or a second layout.
+- **The dashboard stays the overview it was**: KPI tiles, the site-request
+  queue and quick links in the existing grid. The palette does not hide empty
+  tables, change their columns or reflow the quick links.
+- **The logo is sized by height with `width: auto`** (upstream rule); a fixed
+  width and height boxes the wide wordmark. `tests/test_ui_theme.py` pins that
+  rule, and `tests/e2e/test_ui_smoke.py` measures the rendered box on a phone.
 - **Arabic labels must not be letter-spaced.** The caps-style tracking is reset
   with `:lang(ar)`, not `[dir="rtl"]`: `tests/test_ui_theme.py` allows exactly
   three `[dir="rtl"]` rules and those are transforms.

@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#0b1f3a">
     <title>{% block title %}{% trans "Sign in" %}{% endblock %} &middot; {% trans "Warehouse management" %}</title>
     <link rel="icon" href="{% static 'img/favicon.png' %}">
-    <link rel="stylesheet" href="{% static 'css/ssm-sap.css' %}?v=20261211v3">
+    <link rel="stylesheet" href="{% static 'css/ssm-sap.css' %}?v=20261211v4">
 </head>
 
 <body class="sap-login">
@@ -22,20 +22,6 @@
     </header>
 
     <main class="sap-login__main">
-        <aside class="sap-login__aside">
-            <div>
-                <span class="sap-login__aside-logo">
-                    <img src="{% static 'img/company-logo.png' %}" alt="Orascom Construction">
-                </span>
-                <p class="sap-login__eyebrow">ORASCOM CONSTRUCTION</p>
-                <h2 class="sap-login__aside-title">{% trans "Warehouse management" %}</h2>
-                <p class="sap-login__aside-text">{% trans "Suppliers · Sites · Inventory" %}</p>
-            </div>
-            <div class="sap-login__aside-meta">
-                <span class="sap-login__aside-line"></span>
-                <span>v{{ app_version }}</span>
-            </div>
-        </aside>
         <div class="sap-login__card">
             {% block card %}{% endblock %}
         </div>
