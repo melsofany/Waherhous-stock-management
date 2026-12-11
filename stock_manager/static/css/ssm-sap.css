@@ -2644,3 +2644,749 @@ body.sap-login {
     display: inline;
     margin: 0;
 }
+
+/* ==========================================================================
+   Warehouse v3 — site-office palette and denser enterprise layout
+   --------------------------------------------------------------------------
+   The earlier layer is the SAP Fiori skeleton. This layer gives it the
+   company's own voice: warm paper, ink and safety amber, a tighter type
+   scale, and cards that read as documents rather than dashboard widgets.
+   ========================================================================== */
+
+@font-face {
+    font-family: "Warehouse Sans";
+    src: url("../fonts/noto-sans-arabic.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1,
+        U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+        U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7,
+        U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F,
+        U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37,
+        U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F,
+        U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F,
+        U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77,
+        U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3,
+        U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+
+@font-face {
+    font-family: "Warehouse Sans";
+    src: url("../fonts/noto-sans-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    --ui-canvas: #f1eee7;
+    --ui-surface: #fffdf8;
+    --ui-surface-soft: #f7f3eb;
+    --ui-line: #e2dccf;
+    --ui-line-soft: #ede8dd;
+    --ui-ink: #12202e;
+    --ui-ink-soft: #35414c;
+    --ui-muted: #6d6961;
+    --ui-faint: #989287;
+    --ui-navy: #0d1b2a;
+    --ui-navy-soft: #162a3d;
+    --ui-brand: #174a6b;
+    --ui-brand-deep: #0f3852;
+    --ui-brand-soft: #e8eff3;
+    --ui-accent: #c18a2f;
+    --ui-positive: #2e6b58;
+    --ui-critical: #a64137;
+
+    --sap-nav-width: 16rem;
+    --sap-shell-height: 3.5rem;
+    --sap-radius: 0.55rem;
+    --sap-radius-md: 0.4rem;
+    --sap-radius-sm: 0.25rem;
+    --sap-shadow-1: 0 1px 2px rgba(18, 32, 46, 0.05);
+    --sap-shadow-2: 0 18px 45px rgba(18, 32, 46, 0.12);
+
+    --sap-font: "Warehouse Sans", "Segoe UI", "Noto Sans Arabic",
+        "Noto Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial,
+        sans-serif;
+    --sap-font-mono: "SFMono-Regular", ui-monospace, "Cascadia Mono",
+        "Roboto Mono", Menlo, Consolas, monospace;
+}
+
+body.sap-body {
+    background-color: var(--ui-canvas);
+    background-image:
+        linear-gradient(rgba(18, 32, 46, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 32, 46, 0.022) 1px, transparent 1px);
+    background-size: 34px 34px;
+}
+
+/* Shell ------------------------------------------------------------------- */
+
+.sap-shellbar {
+    height: var(--sap-shell-height);
+    padding-inline: clamp(1rem, 2.4vw, 2rem);
+    background-color: rgba(255, 253, 248, 0.94);
+    border-bottom: 1px solid #d8d1c3;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.sap-shellbar__logo img {
+    height: 1.65rem;
+    max-width: 8.75rem;
+}
+
+.sap-shellbar__product {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.sap-shellbar__subtitle {
+    color: var(--ui-faint);
+    font-size: 0.58rem;
+    letter-spacing: 0.13em;
+}
+
+.sap-user__avatar {
+    background-color: var(--ui-accent);
+    color: #24180a;
+    font-weight: 800;
+}
+
+.sap-shellbar__btn {
+    height: 2.2rem !important;
+    border-radius: 0.35rem !important;
+}
+
+.sap-lang__select {
+    height: 2rem;
+    border-radius: 0.35rem;
+    background-color: transparent;
+}
+
+/* Side navigation --------------------------------------------------------- */
+
+.sap-sidenav {
+    padding: 1.35rem 0.75rem 1rem;
+    background-image:
+        radial-gradient(circle at 15% 0, rgba(193, 138, 47, 0.12), transparent 17rem),
+        linear-gradient(180deg, #0e1d2d 0%, #0a1724 100%);
+}
+
+.sap-sidenav__label {
+    padding: 0 0.65rem 0.5rem;
+    color: #9b8f7c;
+    font-size: 0.57rem;
+    letter-spacing: 0.14em;
+}
+
+.sap-sidenav__item {
+    gap: 0.65rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.35rem;
+    color: #c6d0d8;
+    font-size: 0.8rem;
+}
+
+.sap-sidenav__item.is-active {
+    background: linear-gradient(90deg, rgba(193, 138, 47, 0.2), rgba(255, 255, 255, 0.035));
+    color: #ffffff;
+}
+
+.sap-sidenav__item.is-active::before {
+    top: 0.35rem;
+    bottom: 0.35rem;
+    width: 2px;
+}
+
+.sap-sidenav__footer {
+    padding: 0.85rem 0.65rem 0.2rem;
+}
+
+/* Main column ------------------------------------------------------------- */
+
+.sap-content {
+    padding: 1.65rem clamp(1rem, 2.6vw, 2.35rem) 3.5rem;
+}
+
+.sap-content__inner {
+    max-width: 92rem;
+    gap: 1.15rem;
+}
+
+.sap-page-header {
+    align-items: flex-end;
+    gap: 1rem;
+    padding-block: 0 1rem;
+    border-bottom: 1px solid rgba(18, 32, 46, 0.1);
+}
+
+.sap-breadcrumb {
+    margin-bottom: 0.55rem;
+    color: var(--ui-faint);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+}
+
+.sap-title {
+    font-size: clamp(1.55rem, 2vw, 1.95rem);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.sap-subtitle {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.sap-page-header__actions {
+    align-self: flex-end;
+    gap: 0.5rem;
+    padding-top: 0;
+}
+
+/* KPI tiles --------------------------------------------------------------- */
+
+.sap-tiles {
+    gap: 0.85rem;
+}
+
+.sap-tile {
+    position: relative;
+    gap: 0.3rem;
+    padding: 1rem 1.05rem 0.95rem;
+    border: 1px solid var(--ui-line);
+    border-radius: 0.45rem;
+    background-color: var(--ui-surface);
+    box-shadow: var(--sap-shadow-1);
+    overflow: hidden;
+}
+
+.sap-tile::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 2px;
+    background-color: var(--ui-accent);
+    opacity: 0.85;
+}
+
+.sap-tile--positive::before {
+    background-color: var(--ui-positive);
+}
+
+.sap-tile--critical::before {
+    background-color: var(--ui-critical);
+}
+
+.sap-tile__label {
+    color: var(--ui-muted);
+    font-size: 0.63rem;
+    letter-spacing: 0.07em;
+}
+
+.sap-tile__label .sap-icon {
+    width: 0.85rem;
+    height: 0.85rem;
+    padding: 0.26rem;
+    border-radius: 0.3rem;
+    background-color: var(--ui-surface-soft);
+    color: var(--ui-brand);
+}
+
+.sap-tile__value {
+    margin-top: 0.35rem;
+    font-size: 1.95rem;
+    letter-spacing: -0.03em;
+}
+
+.sap-tile__value--text {
+    padding-top: 0.25rem;
+    font-size: 1.1rem;
+}
+
+.sap-tile__foot {
+    margin-top: 0.1rem;
+    font-size: 0.69rem;
+}
+
+/* Cards, buttons and forms ------------------------------------------------ */
+
+.sap-card {
+    border-radius: 0.55rem;
+    border-color: var(--ui-line);
+    box-shadow: var(--sap-shadow-1);
+}
+
+.sap-card__header {
+    padding: 1rem 1.15rem 0.85rem;
+}
+
+.sap-card__title {
+    font-size: 0.95rem;
+}
+
+.sap-card__subtitle {
+    font-size: 0.76rem;
+    line-height: 1.55;
+}
+
+.sap-card__body {
+    padding: 1.15rem;
+}
+
+.sap-btn {
+    height: 2.35rem;
+    border-radius: 0.35rem;
+    font-size: 0.78rem;
+}
+
+.sap-btn--emphasized {
+    background-color: var(--ui-ink);
+    border-color: var(--ui-ink);
+    box-shadow: none;
+}
+
+.sap-btn--emphasized:hover:not(:disabled) {
+    background-color: var(--ui-brand-deep);
+    border-color: var(--ui-brand-deep);
+}
+
+.sap-btn--ghost {
+    border-color: var(--ui-line);
+    background-color: var(--ui-surface);
+}
+
+.sap-btn--sm {
+    height: 1.95rem;
+    border-radius: 0.3rem;
+}
+
+.sap-input {
+    height: 2.45rem;
+    border-radius: 0.35rem;
+    background-color: #fffefb;
+}
+
+.sap-label {
+    font-size: 0.73rem;
+}
+
+.sap-field {
+    gap: 0.32rem;
+}
+
+input[type="file"] {
+    width: 100%;
+    color: var(--ui-muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+}
+
+input[type="file"]::file-selector-button {
+    height: 2rem;
+    margin-inline-end: 0.6rem;
+    padding-inline: 0.7rem;
+    border: 1px solid var(--ui-line);
+    border-radius: 0.3rem;
+    background-color: var(--ui-surface-soft);
+    color: var(--ui-ink);
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Tables ------------------------------------------------------------------ */
+
+.sap-table thead th {
+    padding: 0.6rem 0.85rem;
+    background-color: #f6f2e9;
+    border-bottom: 1px solid #ddd5c6;
+    color: #6d675c;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+}
+
+.sap-table tbody td {
+    padding: 0.55rem 0.85rem;
+    border-bottom-color: var(--ui-line-soft);
+}
+
+.sap-table tbody tr:hover td {
+    background-color: #fbf8f1;
+}
+
+.sap-table .sap-table__num,
+.sap-table td[dir="ltr"] {
+    font-family: var(--sap-font-mono);
+    font-size: 0.76rem;
+}
+
+.sap-table .sap-btn--negative {
+    padding-inline: 0.45rem;
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--ui-critical);
+}
+
+.sap-table .sap-btn--negative:hover:not(:disabled) {
+    border-color: #e7c3bd;
+    background-color: #fdf1ef;
+}
+
+.sap-empty {
+    gap: 0.45rem;
+    padding: 2rem 1rem;
+}
+
+.sap-empty .sap-icon {
+    width: 2rem;
+    height: 2rem;
+}
+
+#site-requests .sap-tablewrap:has(.sap-empty:not(.d-none)) .sap-table {
+    display: none;
+}
+
+/* Quick links ------------------------------------------------------------- */
+
+.sap-quicklinks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+
+.sap-quicklink {
+    display: grid;
+    grid-template-columns: 1.9rem minmax(0, 1fr);
+    grid-template-areas:
+        "icon title"
+        "icon text";
+    column-gap: 0.7rem;
+    row-gap: 0.12rem;
+    align-items: start;
+    padding: 0.8rem 0.9rem;
+    border-radius: 0.4rem;
+    border-color: var(--ui-line-soft);
+    background-color: #fffefb;
+}
+
+.sap-quicklink:hover,
+.sap-quicklink:focus-visible {
+    border-color: #cdbf9f;
+    box-shadow: 0 4px 12px rgba(18, 32, 46, 0.06);
+    transform: none;
+}
+
+.sap-quicklink .sap-icon {
+    grid-area: icon;
+    width: 0.95rem;
+    height: 0.95rem;
+    margin-top: 0.08rem;
+    padding: 0.3rem;
+    border-radius: 0.3rem;
+    background-color: var(--ui-surface-soft);
+}
+
+.sap-quicklink__title {
+    grid-area: title;
+    font-size: 0.78rem;
+}
+
+.sap-quicklink__text {
+    grid-area: text;
+    font-size: 0.69rem;
+    line-height: 1.5;
+}
+
+/* Sign-in: a site-office door, not a floating web form -------------------- */
+
+body.sap-login {
+    background-color: var(--ui-canvas);
+    background-image:
+        linear-gradient(rgba(18, 32, 46, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 32, 46, 0.03) 1px, transparent 1px);
+    background-size: 34px 34px;
+}
+
+.sap-login__topbar {
+    min-height: 3.5rem;
+    background-color: rgba(255, 253, 248, 0.94);
+    border-bottom: 1px solid #d8d1c3;
+}
+
+.sap-login__topbar .sap-shellbar__logo img {
+    height: 1.65rem;
+}
+
+.sap-login__topbar-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.sap-login__topbar-sub {
+    color: var(--ui-faint);
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+}
+
+.sap-login__main {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    width: min(66rem, calc(100% - 2rem));
+    min-height: 32rem;
+    margin: clamp(1.5rem, 5vh, 3.5rem) auto;
+    padding: 0;
+    align-items: stretch;
+}
+
+.sap-login__aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2.6rem;
+    border-start-start-radius: 0.75rem;
+    border-end-start-radius: 0.75rem;
+    background-color: var(--ui-navy);
+    background-image:
+        radial-gradient(circle at 18% 8%, rgba(193, 138, 47, 0.2), transparent 18rem),
+        linear-gradient(180deg, #102235 0%, #0a1724 100%);
+    color: #e8edf1;
+}
+
+.sap-login__aside-logo {
+    display: inline-flex;
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.3rem;
+    background-color: #fffdf8;
+}
+
+.sap-login__aside-logo img {
+    height: 2.1rem;
+    width: auto;
+}
+
+.sap-login__eyebrow {
+    margin-top: 2.4rem;
+    color: var(--ui-accent);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+}
+
+.sap-login__aside-title {
+    max-width: 22rem;
+    margin-top: 0.55rem;
+    color: #ffffff;
+    font-size: clamp(1.7rem, 2.7vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.sap-login__aside-text {
+    margin-top: 0.7rem;
+    color: #aab8c4;
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+}
+
+.sap-login__aside-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: #8798a7;
+    font-family: var(--sap-font-mono);
+    font-size: 0.65rem;
+}
+
+.sap-login__aside-line {
+    width: 2.4rem;
+    height: 1px;
+    background-color: var(--ui-accent);
+}
+
+.sap-login__card {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 2.6rem;
+    border: 1px solid var(--ui-line);
+    border-inline-start: 0;
+    border-start-end-radius: 0.75rem;
+    border-end-end-radius: 0.75rem;
+    background-color: var(--ui-surface);
+    box-shadow: 0 18px 45px rgba(18, 32, 46, 0.08);
+}
+
+.sap-login__card .sap-login__logo {
+    display: none;
+}
+
+.sap-login__title {
+    color: var(--ui-ink);
+    font-size: 1.55rem;
+    font-weight: 700;
+}
+
+.sap-login__subtitle {
+    color: var(--ui-muted);
+    font-size: 0.8rem;
+}
+
+.sap-login__form {
+    margin-top: 1.5rem;
+}
+
+.sap-login__hint {
+    border-top: 1px solid var(--ui-line-soft);
+}
+
+@media (max-width: 860px) {
+    .sap-login__main {
+        display: block;
+        width: min(28rem, calc(100% - 1.5rem));
+        min-height: 0;
+        margin: 1.5rem auto;
+    }
+
+    .sap-login__aside {
+        display: none;
+    }
+
+    .sap-login__card {
+        padding: 1.5rem;
+        border-inline-start: 1px solid var(--ui-line);
+        border-start-end-radius: 0.55rem;
+        border-end-end-radius: 0.55rem;
+        border-start-start-radius: 0.55rem;
+        border-end-start-radius: 0.55rem;
+    }
+
+    .sap-login__card .sap-login__logo {
+        display: inline-flex;
+    }
+
+    .sap-title {
+        font-size: 1.45rem;
+    }
+
+    .sap-content {
+        padding-top: 1.15rem;
+    }
+
+    .sap-page-header {
+        padding-bottom: 0.8rem;
+    }
+
+    .sap-quicklinks {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 540px) {
+    .sap-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sap-tile__value {
+        font-size: 1.7rem;
+    }
+
+    .sap-quicklinks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sap-table thead th,
+    .sap-table tbody td {
+        padding-inline: 0.65rem;
+    }
+}
+
+/* The sign-in bar sits on paper, not on the old dark brand bar. */
+.sap-login__topbar {
+    color: var(--ui-ink);
+}
+
+.sap-login__topbar-title {
+    color: var(--ui-ink);
+}
+
+.sap-login__topbar .sap-lang__label {
+    color: var(--ui-muted);
+}
+
+.sap-login__topbar .sap-lang__select {
+    border-color: var(--ui-line);
+    background-color: var(--ui-surface-soft);
+    color: var(--ui-ink);
+}
+
+.sap-login__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.sap-table td[dir="ltr"] {
+    font-size: 0.7rem;
+}
+
+.sap-empty {
+    padding-block: 1.6rem;
+}
+
+@media (max-width: 540px) {
+    .sap-login__topbar-sub {
+        display: none;
+    }
+
+    .sap-login__topbar-title {
+        font-size: 0.78rem;
+    }
+}
+
+@media (max-width: 860px) {
+    .sap-shellbar__logo {
+        padding-inline: 0;
+    }
+
+    .sap-shellbar__logo img {
+        height: 1.45rem;
+        max-width: 5.5rem;
+    }
+}
+
+.sap-table td[dir="ltr"] {
+    font-size: 0.66rem;
+    white-space: nowrap;
+}
+
+/* The site-office shellbar is paper, so its text must be ink, not the
+   white-on-navy text of the old shell. */
+.sap-shellbar,
+.sap-shellbar a,
+.sap-shellbar__product,
+.sap-user__name {
+    color: var(--ui-ink);
+}
+
+.sap-shellbar__subtitle,
+.sap-user__role,
+.sap-shellbar .sap-lang__label {
+    color: var(--ui-muted);
+}
+
+.sap-shellbar .sap-shellbar__btn,
+.sap-shellbar .sap-shellbar__btn:hover {
+    color: var(--ui-ink) !important;
+    border-color: var(--ui-line) !important;
+    background-color: transparent !important;
+}
+
+.sap-shellbar .sap-lang__select {
+    color: var(--ui-ink);
+    background-color: var(--ui-surface);
+    border-color: var(--ui-line);
+}
