@@ -1717,3 +1717,11 @@ content to be divided, not a second site menu.
 - The generic tabs are loaded from `base_app.html`; `users.js` keeps its own
   two-tab new-user card, which is a form switch inside one card, not a page
   section.
+
+## Finding an addition by its receipt permit
+
+The receipt permit number (`StockDocument.receipt_permit_no`) is searchable from
+the additions screen: the free-text box matches it, and `?receipt_permit=` is a
+dedicated filter. The results table states the permit on each row. A submitted
+search opens the search tab (`search_results is not None`) instead of landing on
+the new-addition form and hiding the answer.
