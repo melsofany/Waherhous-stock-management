@@ -1,5 +1,5 @@
-"""Finding an addition: by its number, its reference, its supplier or project,
-the item it brings in, its type, its status and its date."""
+"""Finding an addition: by its number, its receipt permit, its reference, its
+supplier or project, the item it brings in, its type, its status and its date."""
 
 from datetime import date
 
@@ -31,11 +31,15 @@ def search(params):
             Q(number__icontains=text)
             | Q(reference__icontains=text)
             | Q(external_ref__icontains=text)
+            | Q(receipt_permit_no__icontains=text)
             | Q(counterparty__icontains=text)
             | Q(lines__sku__icontains=text)
             | Q(lines__description__icontains=text)
             | Q(lines__arabic_name__icontains=text)
         ).distinct()
+    receipt_permit = (params.get("receipt_permit") or "").strip()[:80]
+    if receipt_permit:
+        documents = documents.filter(receipt_permit_no__icontains=receipt_permit)
     doc_type = params.get("doc_type") or ""
     if doc_type in StockDocument.IN_TYPES:
         documents = documents.filter(doc_type=doc_type)
@@ -56,5 +60,5 @@ def search(params):
 
 
 def has_filter(params) -> bool:
-    keys = ("q", "doc_type", "status", "date_from", "date_to")
+    keys = ("q", "receipt_permit", "doc_type", "status", "date_from", "date_to")
     return any((params.get(key) or "").strip() for key in keys)

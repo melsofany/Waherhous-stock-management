@@ -195,9 +195,19 @@ class TestSearch:
     @pytest.fixture
     def three(self, manager, stock_item, make_item):
         make_item(sku="SKU-2", quantity=0, unit="متر")
-        first = addition(manager, [{"sku": "SKU-1", "quantity": 1}], reference="PO-AAA")
-        second = addition(manager, [{"sku": "SKU-2", "quantity": 1}], reference="PO-BBB", counterparty="Orascom")
-        pending = addition(manager, [{"sku": "SKU-1", "quantity": 2}], reference="PO-CCC", pending=True)
+        first = addition(
+            manager, [{"sku": "SKU-1", "quantity": 1}], reference="PO-AAA", receipt_permit_no="RCV-AAA"
+        )
+        second = addition(
+            manager,
+            [{"sku": "SKU-2", "quantity": 1}],
+            reference="PO-BBB",
+            counterparty="Orascom",
+            receipt_permit_no="RCV-BBB",
+        )
+        pending = addition(
+            manager, [{"sku": "SKU-1", "quantity": 2}], reference="PO-CCC", pending=True
+        )
         StockDocument.objects.filter(pk=first.pk).update(document_date=date(2026, 11, 1))
         StockDocument.objects.filter(pk=second.pk).update(document_date=date(2026, 11, 20))
         StockDocument.objects.filter(pk=pending.pk).update(document_date=date(2026, 11, 25))
@@ -211,6 +221,12 @@ class TestSearch:
 
     def test_by_supplier(self, three):
         assert self.numbers({"q": "orascom"}) == [three["second"].number]
+
+    def test_by_receipt_permit_number_in_the_text_box(self, three):
+        assert self.numbers({"q": "RCV-BBB"}) == [three["second"].number]
+
+    def test_by_the_receipt_permit_field(self, three):
+        assert self.numbers({"receipt_permit": "RCV-AAA"}) == [three["first"].number]
 
     def test_by_item_code_finds_every_addition_of_that_item(self, three):
         found = self.numbers({"q": "SKU-2"})
@@ -309,6 +325,27 @@ class TestPages:
 
         assert 'id="additionSearchResults"' in html
         assert doc.number in html
+
+    def test_the_additions_page_finds_an_addition_by_its_receipt_permit(
+        self, client, manager, stock_item
+    ):
+        doc = addition(
+            manager,
+            [{"sku": "SKU-1", "quantity": 4}],
+            reference="PO-PERMIT",
+            receipt_permit_no="RCV-2026-777",
+        )
+        client.force_login(manager)
+
+        response = client.get("/receipts/", {"receipt_permit": "RCV-2026-777"})
+        html = response.content.decode()
+
+        assert 'id="additionSearchResults"' in html
+        assert doc.number in html
+        assert "RCV-2026-777" in html
+        assert 'name="receipt_permit"' in html
+        # A submitted search opens on its own tab; the form is not the landing panel.
+        assert 'data-tab="search" aria-selected="true"' in html
 
     def test_the_document_page_links_to_edit_for_the_manager(self, client, manager, stock_item):
         doc = addition(manager, [{"sku": "SKU-1", "quantity": 4}])

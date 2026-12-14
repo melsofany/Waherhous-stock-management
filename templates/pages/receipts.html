@@ -12,19 +12,19 @@
 {% block content %}
 <div class="sap-section-tabs" data-section-tabs>
     <div class="sap-tabs" role="tablist" aria-label="{% trans 'Additions page sections' %}">
-        <button class="sap-tab is-active" type="button" role="tab" data-tab="new"
-            aria-selected="true">{% trans "New addition" %}</button>
+        <button class="sap-tab{% if search_results is None %} is-active{% endif %}" type="button" role="tab"
+            data-tab="new" aria-selected="{% if search_results is None %}true{% else %}false{% endif %}">{% trans "New addition" %}</button>
         {% if pending %}
         <button class="sap-tab" type="button" role="tab" data-tab="pending"
             aria-selected="false">{% trans "Waiting for approval" %}</button>
         {% endif %}
-        <button class="sap-tab" type="button" role="tab" data-tab="search"
-            aria-selected="false">{% trans "Find an addition" %}</button>
+        <button class="sap-tab{% if search_results is not None %} is-active{% endif %}" type="button" role="tab"
+            data-tab="search" aria-selected="{% if search_results is not None %}true{% else %}false{% endif %}">{% trans "Find an addition" %}</button>
         <button class="sap-tab" type="button" role="tab" data-tab="recent"
             aria-selected="false">{% trans "Recent additions" %}</button>
     </div>
     <div class="sap-section-tabs__panels">
-        <div data-tab-panel="new" role="tabpanel">
+        <div data-tab-panel="new" role="tabpanel"{% if search_results is not None %} hidden{% endif %}>
             {% include "partials/document_form.html" %}
             <p class="sap-muted" id="additionNoCodeHint">{% trans "An article that has no Oracle code yet: type its name and leave the code empty. It is given a temporary code (TMP-00001), and you replace it with the Oracle code on the Items page." %}</p>
         </div>
@@ -33,7 +33,7 @@
             {% include "partials/pending_documents.html" %}
         </div>
         {% endif %}
-        <div data-tab-panel="search" role="tabpanel" hidden>
+        <div data-tab-panel="search" role="tabpanel"{% if search_results is None %} hidden{% endif %}>
             {% include "partials/addition_search.html" %}
         </div>
         <div data-tab-panel="recent" role="tabpanel" hidden>

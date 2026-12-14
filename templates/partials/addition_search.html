@@ -11,6 +11,11 @@
                 <input class="sap-input" type="search" name="q" value="{{ search.q|default:'' }}" dir="auto">
             </label>
             <label class="sap-field">
+                <span class="sap-label">{% trans "Receipt permit number" %}</span>
+                <input class="sap-input" type="search" name="receipt_permit"
+                    value="{{ search.receipt_permit|default:'' }}" dir="ltr">
+            </label>
+            <label class="sap-field">
                 <span class="sap-label">{% trans "Type" %}</span>
                 <select class="sap-input" name="doc_type">
                     <option value="">{% trans "All types" %}</option>
@@ -53,6 +58,7 @@
                         <th scope="col">{% trans "Type" %}</th>
                         <th scope="col">{% trans "Site / supplier" %}</th>
                         <th scope="col">{% trans "Reference" %}</th>
+                        <th scope="col">{% trans "Receipt permit number" %}</th>
                         <th scope="col">{% trans "Items" %}</th>
                         <th scope="col">{% trans "Quantity" %}</th>
                         <th scope="col">{% trans "Status" %}</th>
@@ -66,6 +72,7 @@
                         <td>{{ document.type_label }}</td>
                         <td>{% if document.site %}{{ document.site|person }}{% else %}{{ document.counterparty|default:"—" }}{% endif %}</td>
                         <td>{{ document.reference|default:"—" }}</td>
+                        <td dir="ltr">{{ document.receipt_permit_no|default:"—" }}</td>
                         <td>{{ document.lines.all|length }}</td>
                         <td>{{ document.total_quantity }}</td>
                         <td>
@@ -81,7 +88,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="8" class="sap-empty">
+                        <td colspan="9" class="sap-empty">
                             <span class="sap-empty__title">{% trans "No addition matches the search." %}</span>
                         </td>
                     </tr>
